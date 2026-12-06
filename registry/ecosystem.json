@@ -538,5 +538,45 @@
       "status": "indexed-external",
       "note": "Metadata and lean-toolchain read from the GitHub repository."
     }
+  },
+  {
+    "slug": "foundra-spend-quota",
+    "packageName": "Foundra-Labs/spend_quota",
+    "version": "main",
+    "tier": "ecosystem",
+    "category": "agent",
+    "summary": "Lean 4 Solana program that enforces per-request and lifetime agent reservation limits with replay-protected sequencing.",
+    "license": "MIT",
+    "repository": {
+      "url": "https://github.com/Foundra-Labs/spend_quota",
+      "owner": "Foundra-Labs",
+      "repo": "spend_quota",
+      "defaultBranch": "main"
+    },
+    "github": {
+      "stars": 0,
+      "language": "Lean",
+      "pushedAt": "2026-12-06T05:07:03Z",
+      "indexedAt": "2026-12-06T05:21:23.322Z"
+    },
+    "lean": {
+      "toolchain": "leanprover/lean4:v4.36.0",
+      "rootModule": "FoundraSpendQuota",
+      "requiresMathlib": false
+    },
+    "solana": {
+      "programs": [
+        "System"
+      ],
+      "useCase": "Apply a fixed agent budget and reject duplicate or out-of-order spending reservations."
+    },
+    "install": {
+      "cli": "git clone https://github.com/Foundra-Labs/spend_quota.git && cd spend_quota && lake build",
+      "lakeRequire": "[[require]]\nname = \"foundra-spend-quota\"\ngit = \"https://github.com/Foundra-Labs/spend_quota\"\nrev = \"main\""
+    },
+    "verification": {
+      "status": "indexed-external",
+      "note": "Repository metadata and Lean toolchain checked. See the README for the local Solana VM tests."
+    }
   }
 ]
