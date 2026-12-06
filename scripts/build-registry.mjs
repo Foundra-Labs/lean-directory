@@ -6,6 +6,7 @@ import { join, relative, resolve, delimiter } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { boundedReader, validateDataDir } from '../registry/program-ci.mjs';
 import { programEntry } from '../registry/program-schema.mjs';
+import { checkEcosystem } from '../registry/ecosystem-check.mjs';
 import { VALID_TEMPLATES } from '../registry/templates.mjs';
 
 const ROOT = resolve(import.meta.dirname, '..');
@@ -270,6 +271,8 @@ function buildRegistry() {
 
   const ecosystemPath = join(ROOT, 'registry', 'ecosystem.json');
   const ecosystemTools = existsSync(ecosystemPath) ? JSON.parse(readFileSync(ecosystemPath, 'utf8')) : [];
+  const ecosystemErrors = checkEcosystem(ecosystemTools, coreTools.map((t) => t.slug));
+  if (ecosystemErrors.length) throw new Error(`registry/ecosystem.json failed validation:\n${ecosystemErrors.join('\n')}`);
   const tools = [...coreTools, ...ecosystemTools];
   const programs = buildProgramsIndex();
 

@@ -1,0 +1,141 @@
+[
+  {
+    "pr": 2,
+    "head": "a3890c328f4ed0a0e4d7861b108af11ee6e77a54",
+    "entry": {
+      "slug": "solanaos-lean",
+      "packageName": "Solizardking/solanaOS-lean",
+      "version": "main",
+      "tier": "ecosystem",
+      "category": "svm-model",
+      "summary": "Executable sBPF semantics in Lean 4: ALU64 proved, memory regions modelled, differential oracle vs solana-sbpf; ALU32, shifts, jumps, calls, loads undefined.",
+      "license": "Apache-2.0",
+      "repository": {
+        "url": "https://github.com/Solizardking/solanaOS-lean",
+        "owner": "Solizardking",
+        "repo": "solanaOS-lean",
+        "defaultBranch": "main"
+      },
+      "github": {
+        "stars": 0,
+        "language": "Lean",
+        "pushedAt": "2026-12-05T04:32:15Z",
+        "indexedAt": "2026-12-06T04:49:31Z"
+      },
+      "lean": {
+        "toolchain": "leanprover/lean4:v4.36.0",
+        "rootModule": "Sbpf",
+        "requiresMathlib": false
+      },
+      "solana": {
+        "programs": [
+          "sBPF Semantics",
+          "SVM Model",
+          "Differential Oracle"
+        ],
+        "useCase": "Test generated sBPF instruction streams against a kernel-checked Lean semantics and the solana-sbpf reference before trusting a program's behaviour."
+      },
+      "install": {
+        "cli": "git clone https://github.com/Solizardking/solanaOS-lean.git && cd solanaOS-lean && lake build",
+        "lakeRequire": "[[require]]\\nname = \"solana-os-lean\"\\ngit = \"https://github.com/Solizardking/solanaOS-lean\"\\nrev = \"main\""
+      },
+      "verification": {
+        "status": "indexed-external",
+        "note": "Metadata and lean-toolchain read from the GitHub repository."
+      }
+    }
+  },
+  {
+    "pr": 3,
+    "head": "600423b0dfcc59f7b216708ee071b8a7919c9b86",
+    "entry": {
+      "slug": "solana-os-pq",
+      "packageName": "Solizardking/solana-os-pq",
+      "version": "main",
+      "tier": "ecosystem",
+      "category": "cryptography",
+      "summary": "Experimental, unaudited post-quantum key registry for Solana: records key commitments, not verified signatures; Lean model proves 29 of 35 statements.",
+      "license": "Apache-2.0",
+      "repository": {
+        "url": "https://github.com/Solizardking/solana-os-pq",
+        "owner": "Solizardking",
+        "repo": "solana-os-pq",
+        "defaultBranch": "main"
+      },
+      "github": {
+        "stars": 0,
+        "language": "Rust",
+        "pushedAt": "2026-12-06T00:53:38Z",
+        "indexedAt": "2026-12-06T04:44:22Z"
+      },
+      "lean": {
+        "toolchain": "leanprover/lean4:v4.36.0",
+        "rootModule": "PqRegistry",
+        "requiresMathlib": false
+      },
+      "solana": {
+        "programs": [
+          "PQ Key Registry",
+          "SLH-DSA",
+          "Falcon-512",
+          "ML-DSA-44"
+        ],
+        "useCase": "Anchor post-quantum public-key commitments on-chain now, so an authority's PQ keys are on record before any runtime can verify PQ signatures."
+      },
+      "install": {
+        "cli": "git clone https://github.com/Solizardking/solana-os-pq.git && cd solana-os-pq/formal && lake build",
+        "lakeRequire": "[[require]]\\nname = \"PqRegistry\"\\ngit = \"https://github.com/Solizardking/solana-os-pq\"\\nsubDir = \"formal\"\\nrev = \"main\""
+      },
+      "verification": {
+        "status": "indexed-external",
+        "note": "Metadata and lean-toolchain read from the GitHub repository."
+      }
+    }
+  },
+  {
+    "pr": 4,
+    "head": "e0421fbb8434454bdbeff2b0605fb00f426eb90f",
+    "entry": {
+      "slug": "clawd-lean-solana-client",
+      "packageName": "Solizardking/lean-solana-client",
+      "version": "master",
+      "tier": "ecosystem",
+      "category": "svm-model",
+      "summary": "Lean 4 Solana client library — RPC, gossip and vote tooling with proof-of-concept apps. In development; mainnet voting is not yet supported.",
+      "license": "MIT",
+      "repository": {
+        "url": "https://github.com/Solizardking/lean-solana-client",
+        "owner": "Solizardking",
+        "repo": "lean-solana-client",
+        "defaultBranch": "master"
+      },
+      "github": {
+        "stars": 0,
+        "language": "Lean",
+        "pushedAt": "2026-12-05T21:33:56Z",
+        "indexedAt": "2026-12-06T05:11:37Z"
+      },
+      "lean": {
+        "toolchain": "leanprover/lean4:v4.36.0",
+        "rootModule": "Lsc",
+        "requiresMathlib": false
+      },
+      "solana": {
+        "programs": [
+          "Gossip",
+          "Voting",
+          "RPC"
+        ],
+        "useCase": "Build Solana client tooling — RPC, gossip and vote-account handling — in Lean 4, with the client's protocol logic open to kernel-checked proofs."
+      },
+      "install": {
+        "cli": "git clone https://github.com/Solizardking/lean-solana-client.git && cd lean-solana-client && lake build",
+        "lakeRequire": "[[require]]\\nname = \"lsc\"\\ngit = \"https://github.com/Solizardking/lean-solana-client\"\\nrev = \"master\""
+      },
+      "verification": {
+        "status": "indexed-external",
+        "note": "Metadata and lean-toolchain read from the GitHub repository."
+      }
+    }
+  }
+]

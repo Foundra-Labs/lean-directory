@@ -5,7 +5,7 @@ export const REGISTRY = {
   "origin": "https://lean.directory",
   "tagline": "Every Lean tool for Solana, one API.",
   "altTagline": "The permissionless API for Lean on Solana.",
-  "generatedAt": "2026-12-06T05:21:40.201Z",
+  "generatedAt": "2026-12-06T05:39:32.934Z",
   "toolchain": "leanprover/lean4:v4.36.0",
   "registrySha256": "1a398c95640d83b76e94ded6bfcb7484d61cab267d46cdf8f527a60c2194894d",
   "stats": {
@@ -120,11 +120,11 @@ export const REGISTRY = {
       ],
       "verification": {
         "status": "verified",
-        "verifiedAt": "2026-12-06T05:21:27.075Z",
+        "verifiedAt": "2026-12-06T05:38:45.553Z",
         "toolchain": "leanprover/lean4:v4.36.0",
         "lakeBuildExitCode": 0,
-        "lakeBuildMs": 3161,
-        "axiomAuditMs": 245,
+        "lakeBuildMs": 3266,
+        "axiomAuditMs": 34463,
         "leanFileCount": 8,
         "theoremCount": 46,
         "checkedTheoremCount": 46,
@@ -288,11 +288,11 @@ export const REGISTRY = {
       ],
       "verification": {
         "status": "verified",
-        "verifiedAt": "2026-12-06T05:21:29.603Z",
+        "verifiedAt": "2026-12-06T05:38:47.168Z",
         "toolchain": "leanprover/lean4:v4.36.0",
         "lakeBuildExitCode": 0,
-        "lakeBuildMs": 2275,
-        "axiomAuditMs": 235,
+        "lakeBuildMs": 295,
+        "axiomAuditMs": 1288,
         "leanFileCount": 5,
         "theoremCount": 25,
         "checkedTheoremCount": 25,
@@ -413,11 +413,11 @@ export const REGISTRY = {
       ],
       "verification": {
         "status": "verified",
-        "verifiedAt": "2026-12-06T05:21:32.055Z",
+        "verifiedAt": "2026-12-06T05:39:17.186Z",
         "toolchain": "leanprover/lean4:v4.36.0",
         "lakeBuildExitCode": 0,
-        "lakeBuildMs": 2186,
-        "axiomAuditMs": 263,
+        "lakeBuildMs": 498,
+        "axiomAuditMs": 29510,
         "leanFileCount": 3,
         "theoremCount": 25,
         "checkedTheoremCount": 25,
@@ -552,11 +552,11 @@ export const REGISTRY = {
       ],
       "verification": {
         "status": "verified",
-        "verifiedAt": "2026-12-06T05:21:34.131Z",
+        "verifiedAt": "2026-12-06T05:39:21.339Z",
         "toolchain": "leanprover/lean4:v4.36.0",
         "lakeBuildExitCode": 0,
-        "lakeBuildMs": 1854,
-        "axiomAuditMs": 212,
+        "lakeBuildMs": 798,
+        "axiomAuditMs": 3280,
         "leanFileCount": 6,
         "theoremCount": 37,
         "checkedTheoremCount": 37,
@@ -697,11 +697,11 @@ export const REGISTRY = {
       ],
       "verification": {
         "status": "verified",
-        "verifiedAt": "2026-12-06T05:21:36.429Z",
+        "verifiedAt": "2026-12-06T05:39:25.859Z",
         "toolchain": "leanprover/lean4:v4.36.0",
         "lakeBuildExitCode": 0,
-        "lakeBuildMs": 2046,
-        "axiomAuditMs": 250,
+        "lakeBuildMs": 416,
+        "axiomAuditMs": 3154,
         "leanFileCount": 6,
         "theoremCount": 17,
         "checkedTheoremCount": 17,
@@ -819,11 +819,11 @@ export const REGISTRY = {
       ],
       "verification": {
         "status": "verified",
-        "verifiedAt": "2026-12-06T05:21:38.061Z",
+        "verifiedAt": "2026-12-06T05:39:31.260Z",
         "toolchain": "leanprover/lean4:v4.36.0",
         "lakeBuildExitCode": 0,
-        "lakeBuildMs": 1347,
-        "axiomAuditMs": 283,
+        "lakeBuildMs": 397,
+        "axiomAuditMs": 4993,
         "leanFileCount": 4,
         "theoremCount": 24,
         "checkedTheoremCount": 24,
@@ -947,11 +947,11 @@ export const REGISTRY = {
       ],
       "verification": {
         "status": "verified",
-        "verifiedAt": "2026-12-06T05:21:40.199Z",
+        "verifiedAt": "2026-12-06T05:39:32.911Z",
         "toolchain": "leanprover/lean4:v4.36.0",
         "lakeBuildExitCode": 0,
-        "lakeBuildMs": 1869,
-        "axiomAuditMs": 267,
+        "lakeBuildMs": 286,
+        "axiomAuditMs": 916,
         "leanFileCount": 6,
         "theoremCount": 28,
         "checkedTheoremCount": 28,
@@ -1054,8 +1054,8 @@ export const REGISTRY = {
       "github": {
         "stars": 10,
         "language": "Lean",
-        "pushedAt": "2026-12-03T00:07:26Z",
-        "indexedAt": "2026-12-03T03:58:31Z"
+        "pushedAt": "2026-12-04T19:12:43Z",
+        "indexedAt": "2026-12-06T02:56:11.760Z"
       },
       "lean": {
         "toolchain": "leanprover/lean4:v4.34.0",
@@ -1094,10 +1094,10 @@ export const REGISTRY = {
         "defaultBranch": "main"
       },
       "github": {
-        "stars": 1330,
+        "stars": 1349,
         "language": "OCaml",
-        "pushedAt": "2026-12-02T10:05:59Z",
-        "indexedAt": "2026-12-03T03:58:31Z"
+        "pushedAt": "2026-12-06T04:08:00Z",
+        "indexedAt": "2026-12-06T04:30:43.103Z"
       },
       "lean": {
         "toolchain": "lean4-backend",
@@ -1136,10 +1136,10 @@ export const REGISTRY = {
         "defaultBranch": "main"
       },
       "github": {
-        "stars": 503,
+        "stars": 507,
         "language": "Rust",
-        "pushedAt": "2026-12-03T03:18:00Z",
-        "indexedAt": "2026-12-03T03:58:31Z"
+        "pushedAt": "2026-12-05T17:35:09Z",
+        "indexedAt": "2026-12-06T02:56:13.730Z"
       },
       "lean": {
         "toolchain": "aeneas-frontend",
@@ -1178,9 +1178,9 @@ export const REGISTRY = {
       },
       "github": {
         "stars": 11,
-        "language": "Python",
-        "pushedAt": "2026-12-02T17:35:47Z",
-        "indexedAt": "2026-12-03T03:58:31Z"
+        "language": "Rust",
+        "pushedAt": "2026-12-03T20:36:35Z",
+        "indexedAt": "2026-12-06T02:56:14.529Z"
       },
       "lean": {
         "toolchain": "charon+aeneas+lean4",
@@ -1301,10 +1301,10 @@ export const REGISTRY = {
         "defaultBranch": "main"
       },
       "github": {
-        "stars": 20,
+        "stars": 23,
         "language": "Lean",
-        "pushedAt": "2026-12-02T23:41:32Z",
-        "indexedAt": "2026-12-03T03:58:31Z"
+        "pushedAt": "2026-12-06T01:17:13Z",
+        "indexedAt": "2026-12-06T02:56:17.545Z"
       },
       "lean": {
         "toolchain": "leanprover/lean4:v4.36.0",
@@ -1331,7 +1331,7 @@ export const REGISTRY = {
     {
       "slug": "lean-solana-kit",
       "packageName": "MidTermDev/lean-solana-kit",
-      "version": "main",
+      "version": "v0.2.0",
       "tier": "ecosystem",
       "category": "svm-model",
       "summary": "Write Solana programs in Lean and prove them: proven building blocks, the lsk CLI (new, build, test, prove, deploy, verify) and automatic proofs that the compiled sBPF refines the Lean source for programs within the prover's reach.",
@@ -1345,8 +1345,8 @@ export const REGISTRY = {
       "github": {
         "stars": 0,
         "language": "Lean",
-        "pushedAt": "2026-12-05T04:17:23Z",
-        "indexedAt": "2026-12-05T07:20:01Z"
+        "pushedAt": "2026-12-06T01:15:36Z",
+        "indexedAt": "2026-12-06T09:00:00Z"
       },
       "lean": {
         "toolchain": "leanprover/lean4:v4.36.0",
@@ -1359,15 +1359,15 @@ export const REGISTRY = {
           "lsk",
           "Spec (sBPF v3 refinement)"
         ],
-        "useCase": "Programs written in Lean and compiled to sBPF by lean-svm. Bytecode proofs cover account checks, arithmetic and account data today; calls to other programs and most loops are tested, not proven."
+        "useCase": "Programs written in Lean and compiled to sBPF by lean-svm. Bytecode proofs cover account checks, arithmetic, account data and System or SPL Token calls (under two runtime assumptions stated in the theorem) for small programs; most loops and large programs are tested, not proven."
       },
       "install": {
-        "cli": "git clone https://github.com/MidTermDev/lean-solana-kit.git && cd lean-solana-kit && lake build",
-        "lakeRequire": "[[require]]\nname = \"lean-solana-kit\"\ngit = \"https://github.com/MidTermDev/lean-solana-kit\"\nrev = \"main\""
+        "cli": "git clone --branch v0.2.0 https://github.com/MidTermDev/lean-solana-kit.git && export PATH=\"$PWD/lean-solana-kit/bin:$PATH\" && lsk new hello && cd hello && lsk test && lsk prove",
+        "lakeRequire": "[[require]]\nname = \"lean-solana-kit\"\ngit = \"https://github.com/MidTermDev/lean-solana-kit\"\nrev = \"v0.2.0\""
       },
       "verification": {
         "status": "indexed-external",
-        "note": "Metadata and matching Lean 4.36.0 toolchain read from the GitHub API on 5 Dec 2026. Depends on aeyakovenko/lean-svm, no Mathlib in its lake manifest."
+        "note": "v0.2.0 read from the repository's README, CHANGELOG and lakefile on 6 Dec 2026. v0.2.0 corrects the CpiSeesContents assumption that v0.1.x stated too strongly. Depends on aeyakovenko/lean-svm, no Mathlib in its lake manifest."
       }
     },
     {
@@ -1453,10 +1453,10 @@ export const REGISTRY = {
     {
       "slug": "vcvio",
       "packageName": "Verified-zkEVM/VCVio",
-      "version": "main",
+      "version": "v4.36.0",
       "tier": "ecosystem",
       "category": "cryptography",
-      "summary": "Lean 4.36.0 library for machine-checked cryptographic protocol proofs via oracle game-hopping.",
+      "summary": "Machine-checked proofs about cryptographic games and protocols in Lean, with post-quantum signatures (ML-DSA, Falcon, SLH-DSA, XMSS) and ML-KEM.",
       "license": "Apache-2.0",
       "repository": {
         "url": "https://github.com/Verified-zkEVM/VCVio",
@@ -1465,10 +1465,10 @@ export const REGISTRY = {
         "defaultBranch": "main"
       },
       "github": {
-        "stars": 184,
+        "stars": 185,
         "language": "Lean",
-        "pushedAt": "2026-12-03T03:55:33Z",
-        "indexedAt": "2026-12-03T03:58:31Z"
+        "pushedAt": "2026-12-06T04:18:09Z",
+        "indexedAt": "2026-12-06T04:30:43.103Z"
       },
       "lean": {
         "toolchain": "leanprover/lean4:v4.36.0",
@@ -1484,12 +1484,12 @@ export const REGISTRY = {
         "useCase": "Proving cryptographic security reductions for on-chain commit-reveal, VRF, and zero-knowledge Solana protocols."
       },
       "install": {
-        "cli": "git clone https://github.com/Verified-zkEVM/VCVio.git && cd VCVio && lake build",
-        "lakeRequire": "[[require]]\nname = \"VCVio\"\ngit = \"https://github.com/Verified-zkEVM/VCVio\"\nrev = \"main\""
+        "cli": "git clone --branch v4.36.0 https://github.com/Verified-zkEVM/VCVio.git && cd VCVio && lake build",
+        "lakeRequire": "[[require]]\nname = \"VCVio\"\ngit = \"https://github.com/Verified-zkEVM/VCVio\"\nrev = \"v4.36.0\""
       },
       "verification": {
         "status": "indexed-external",
-        "note": "Metadata and matching Lean 4.36.0 toolchain verified via live GitHub API."
+        "note": "README read 6 Dec 2026: it asks downstream projects to pin the latest stable toolchain tag (v4.36.0) because names can change on main, and lists generalized XMSS alongside SLH-DSA."
       }
     },
     {
@@ -1551,8 +1551,8 @@ export const REGISTRY = {
       "github": {
         "stars": 70,
         "language": "Lean",
-        "pushedAt": "2026-12-03T20:28:38Z",
-        "indexedAt": "2026-12-04T03:45:29Z"
+        "pushedAt": "2026-12-06T03:47:36Z",
+        "indexedAt": "2026-12-06T04:30:43.103Z"
       },
       "lean": {
         "toolchain": "leanprover/lean4:v4.36.0",
@@ -1578,43 +1578,45 @@ export const REGISTRY = {
       }
     },
     {
-      "slug": "foundra-spend-quota",
-      "packageName": "Foundra-Labs/spend_quota",
+      "slug": "solanaos-lean",
+      "packageName": "Solizardking/solanaOS-lean",
       "version": "main",
       "tier": "ecosystem",
-      "category": "agent",
-      "summary": "Lean 4 Solana program that enforces per-request and lifetime agent reservation limits with replay-protected sequencing.",
-      "license": "MIT",
+      "category": "svm-model",
+      "summary": "Executable sBPF semantics in Lean 4: ALU64 proved, memory regions modelled, differential oracle vs solana-sbpf; ALU32, shifts, jumps, calls, loads undefined.",
+      "license": "Apache-2.0",
       "repository": {
-        "url": "https://github.com/Foundra-Labs/spend_quota",
-        "owner": "Foundra-Labs",
-        "repo": "spend_quota",
+        "url": "https://github.com/Solizardking/solanaOS-lean",
+        "owner": "Solizardking",
+        "repo": "solanaOS-lean",
         "defaultBranch": "main"
       },
       "github": {
         "stars": 0,
         "language": "Lean",
-        "pushedAt": "2026-12-06T05:07:03Z",
-        "indexedAt": "2026-12-06T05:21:23.322Z"
+        "pushedAt": "2026-12-05T04:32:15Z",
+        "indexedAt": "2026-12-06T04:49:31Z"
       },
       "lean": {
         "toolchain": "leanprover/lean4:v4.36.0",
-        "rootModule": "FoundraSpendQuota",
+        "rootModule": "Sbpf",
         "requiresMathlib": false
       },
       "solana": {
         "programs": [
-          "System"
+          "sBPF Semantics",
+          "SVM Model",
+          "Differential Oracle"
         ],
-        "useCase": "Apply a fixed agent budget and reject duplicate or out-of-order spending reservations."
+        "useCase": "Test generated sBPF instruction streams against a kernel-checked Lean semantics and the solana-sbpf reference before trusting a program's behaviour."
       },
       "install": {
-        "cli": "git clone https://github.com/Foundra-Labs/spend_quota.git && cd spend_quota && lake build",
-        "lakeRequire": "[[require]]\nname = \"foundra-spend-quota\"\ngit = \"https://github.com/Foundra-Labs/spend_quota\"\nrev = \"main\""
+        "cli": "git clone https://github.com/Solizardking/solanaOS-lean.git && cd solanaOS-lean && lake build",
+        "lakeRequire": "[[require]]\nname = \"solana-os-lean\"\ngit = \"https://github.com/Solizardking/solanaOS-lean\"\nrev = \"main\""
       },
       "verification": {
         "status": "indexed-external",
-        "note": "Repository metadata and Lean toolchain checked. See the README for the local Solana VM tests."
+        "note": "Metadata and lean-toolchain read from the GitHub repository."
       }
     }
   ]

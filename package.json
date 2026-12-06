@@ -12,6 +12,7 @@
   "scripts": {
     "build:registry": "node scripts/build-registry.mjs",
     "check:registry": "node scripts/build-registry.mjs --check",
+    "check:ecosystem": "node registry/ecosystem-check.mjs",
     "test:registry": "node --test scripts/test/registry.test.mjs",
     "test:mint-proof": "node --test packages/mint-proof/test/mint-proof.test.mjs packages/mint-proof/test/transfer-fee.test.mjs",
     "test:agent-guard": "node --test packages/agent-guard/test/agent-guard.test.mjs packages/agent-guard/test/differential-web3.test.mjs packages/agent-guard/test/firewall.test.mjs",

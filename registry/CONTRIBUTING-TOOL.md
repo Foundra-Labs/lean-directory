@@ -23,7 +23,8 @@ If you're unsure, start with an ecosystem listing. A listed tool can move to cor
 ```bash
 git clone https://github.com/<you>/lean-directory
 cd lean-directory
-npm test          # should pass before you change anything
+npm run check:ecosystem   # ecosystem listing: checks registry/ecosystem.json in a second, no Lean needed
+npm test                  # core library: builds and tests everything (needs Lean)
 ```
 
 ## Path 1: an ecosystem listing
@@ -31,11 +32,12 @@ npm test          # should pass before you change anything
 Use this for a Lean 4 project about Solana that lives in its own repository: a model of the SVM, a Rust-to-Lean pipeline, a verified library, a client.
 
 **What gets accepted**
-- The repository is public on GitHub and its main language is Lean.
-- It has a `lean-toolchain` file.
+- The repository is public on GitHub and holds a Lean 4 package with a `lean-toolchain` file of the form `leanprover/lean4:v...`. The package can sit in a subfolder: say which with `subDir` in `install.lakeRequire`.
+- The package builds with `lake build` at the version you list.
 - Its licence is MIT, Apache-2.0 or BSD-3-Clause.
 - It relates to Solana: programs, the runtime, serialization, tokens, cryptography Solana uses, or tooling for any of those.
 - The summary describes what the code does today. Claims the repository doesn't back up are edited out in review.
+- The repository carries no token contract address or buy link, and the listing itself never mentions a token. Naming your own token's ticker in the repository's credits is fine. Lean Directory lists code, not coins.
 
 **Steps**
 
@@ -49,7 +51,7 @@ Use this for a Lean 4 project about Solana that lives in its own repository: a m
   "version": "main",
   "tier": "ecosystem",
   "category": "svm-model",
-  "summary": "One sentence on what the code does, under 160 characters.",
+  "summary": "One sentence on what the code does, at most 240 characters.",
   "license": "MIT",
   "repository": {
     "url": "https://github.com/owner/repo",
@@ -86,18 +88,18 @@ Use this for a Lean 4 project about Solana that lives in its own repository: a m
 Field notes:
 - `slug`: lowercase letters, numbers and hyphens. It must not match an existing slug (`GET https://lean.directory/v1/tools` lists them).
 - `category`: one of `svm-model`, `serialization`, `token`, `vault`, `defi`, `agent`, `cryptography`, `rust-bridge`.
-- `github.stars` and `github.pushedAt`: copy from the repository page. `indexedAt` is today's date. Reviewers refresh both before merging.
+- `github.stars` and `github.pushedAt`: copy from the repository page. `indexedAt` is today's date. After merging, a daily job (`scripts/refresh-ecosystem.mjs`) keeps stars, `pushedAt`, language, licence and toolchain current, and opens an issue when your README, CHANGELOG or latest tag changes so a reviewer can update the summary.
 - `lean.toolchain`: the exact contents of the repository's `lean-toolchain` file.
-- `install.lakeRequire`: the block a user pastes into their own `lakefile.toml`. `name` must match the package name in your lakefile.
+- `version`: the branch, tag or commit you want listed. A tag or commit pins the listing; a branch tracks it. The `rev` in `install.lakeRequire` must be the same value.
+- `install.lakeRequire`: the block a user pastes into their own `lakefile.toml`, as one JSON string. `name` must match the package name in your lakefile. Write each line break as `\n` once; `\\n` shows up as a literal backslash.
 
-3. Rebuild the registry and run the tests:
+3. Check the entry:
 
 ```bash
-npm run build:registry
-npm test
+npm run check:ecosystem
 ```
 
-`build:registry` rewrites `registry/index.json` and `registry/index.mjs`. Commit both along with `ecosystem.json`.
+Commit only `registry/ecosystem.json`. Don't run `build:registry` or commit `registry/index.*`: CI rebuilds them, so listing pull requests never conflict with each other.
 
 4. Push the branch and open a pull request. The template asks for the checklist below.
 
@@ -152,15 +154,17 @@ Core libraries don't get their own `lean-solana init` template automatically. Th
 The pull request template repeats this list.
 
 - [ ] One tool per pull request.
-- [ ] `npm test` passes locally.
-- [ ] `registry/index.json` and `registry/index.mjs` are regenerated with `npm run build:registry` and committed.
+- [ ] Ecosystem listing: `npm run check:ecosystem` passes, and only `registry/ecosystem.json` changed.
+- [ ] Core library: `npm test` passes, and the regenerated `registry/index.json` and `registry/index.mjs` are committed.
 - [ ] The licence is MIT, Apache-2.0 or BSD-3-Clause.
 - [ ] The summary says what the code does today.
 - [ ] Core only: the `VERIFIED [core]` line from `build:registry` is pasted in the description.
 
 ## What happens next
 
-1. CI (`.github/workflows/verify.yml`) installs Lean, builds every core package and runs every test. A red check means the pull request can't merge yet; the log shows which step failed.
+1. Two checks run on your pull request:
+   - **Lean Directory verify** (`.github/workflows/verify.yml`) validates `ecosystem.json`, rebuilds the registry index, builds every core package and runs every test.
+   - **Verify listing** (`.github/workflows/verify-listing.yml`, ecosystem listings) builds your repository at the version you listed, on GitHub's machines with no secrets, and checks every theorem it built with Lean's kernel. A theorem that rests on `sorry`, `native_decide` or an axiom of your own is named in the run summary. That alone doesn't block a listing, but the summary must then say which parts are unproved.
 2. A maintainer reviews the entry: the repository is real and public, the licence matches, the summary is accurate and the category fits. Expect edits to the summary.
 3. After merge, the tool appears at `https://lean.directory/v1/tools/<slug>` from the next deploy.
 

@@ -20,7 +20,14 @@ jobs:
           curl https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh -sSf | sh -s -- -y --default-toolchain leanprover/lean4:v4.36.0
           echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
 
+      # Submitters don't commit registry/index.*: a PR rebuilds it here (which also validates ecosystem.json),
+      # so two listing PRs never conflict over generated files. main must hold the committed, matching index.
+      - name: Rebuild the registry index (pull request)
+        if: github.event_name == 'pull_request'
+        run: npm run build:registry
+
       - name: Check the committed registry index matches a fresh kernel-audited build
+        if: github.event_name != 'pull_request'
         run: npm run check:registry
 
       - name: Verify Lean 4 builds (0 sorrys) and Node test suites
