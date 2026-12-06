@@ -618,7 +618,7 @@
     },
     "verification": {
       "status": "indexed-external",
-      "note": "Repository metadata and Lean toolchain checked. See the README for the verified devnet deployment and reproduction steps."
+      "note": "Lean proofs show that a successful publish with a well-formed buffer stores the exact 32-byte publisher key and digest. The modeled entrypoint rejects attempts to overwrite a sealed receipt. The README links the verified devnet example."
     }
   },
   {
