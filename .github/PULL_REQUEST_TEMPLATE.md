@@ -13,8 +13,8 @@
 See [registry/CONTRIBUTING-TOOL.md](https://github.com/kaylum54/lean-directory/blob/main/registry/CONTRIBUTING-TOOL.md).
 
 - [ ] One tool per pull request
-- [ ] `npm test` passes locally
-- [ ] `registry/index.json` and `registry/index.mjs` regenerated with `npm run build:registry` and committed
+- [ ] Ecosystem listing: `npm run check:ecosystem` passes and only `registry/ecosystem.json` changed (CI rebuilds the index)
+- [ ] Core library: `npm test` passes and the regenerated `registry/index.json` and `registry/index.mjs` are committed
 - [ ] Licence is MIT, Apache-2.0 or BSD-3-Clause
 - [ ] The summary describes what the code does today
 - [ ] Core library only: the `VERIFIED [core]` line from `npm run build:registry` is pasted below

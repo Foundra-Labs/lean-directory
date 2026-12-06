@@ -16,8 +16,8 @@
     "github": {
       "stars": 10,
       "language": "Lean",
-      "pushedAt": "2026-12-03T00:07:26Z",
-      "indexedAt": "2026-12-03T03:58:31Z"
+      "pushedAt": "2026-12-04T19:12:43Z",
+      "indexedAt": "2026-12-06T02:56:11.760Z"
     },
     "lean": {
       "toolchain": "leanprover/lean4:v4.34.0",
@@ -56,10 +56,10 @@
       "defaultBranch": "main"
     },
     "github": {
-      "stars": 1330,
+      "stars": 1349,
       "language": "OCaml",
-      "pushedAt": "2026-12-02T10:05:59Z",
-      "indexedAt": "2026-12-03T03:58:31Z"
+      "pushedAt": "2026-12-06T04:08:00Z",
+      "indexedAt": "2026-12-06T04:30:43.103Z"
     },
     "lean": {
       "toolchain": "lean4-backend",
@@ -98,10 +98,10 @@
       "defaultBranch": "main"
     },
     "github": {
-      "stars": 503,
+      "stars": 507,
       "language": "Rust",
-      "pushedAt": "2026-12-03T03:18:00Z",
-      "indexedAt": "2026-12-03T03:58:31Z"
+      "pushedAt": "2026-12-05T17:35:09Z",
+      "indexedAt": "2026-12-06T02:56:13.730Z"
     },
     "lean": {
       "toolchain": "aeneas-frontend",
@@ -140,9 +140,9 @@
     },
     "github": {
       "stars": 11,
-      "language": "Python",
-      "pushedAt": "2026-12-02T17:35:47Z",
-      "indexedAt": "2026-12-03T03:58:31Z"
+      "language": "Rust",
+      "pushedAt": "2026-12-03T20:36:35Z",
+      "indexedAt": "2026-12-06T02:56:14.529Z"
     },
     "lean": {
       "toolchain": "charon+aeneas+lean4",
@@ -263,10 +263,10 @@
       "defaultBranch": "main"
     },
     "github": {
-      "stars": 20,
+      "stars": 23,
       "language": "Lean",
-      "pushedAt": "2026-12-02T23:41:32Z",
-      "indexedAt": "2026-12-03T03:58:31Z"
+      "pushedAt": "2026-12-06T01:17:13Z",
+      "indexedAt": "2026-12-06T02:56:17.545Z"
     },
     "lean": {
       "toolchain": "leanprover/lean4:v4.36.0",
@@ -293,7 +293,7 @@
   {
     "slug": "lean-solana-kit",
     "packageName": "MidTermDev/lean-solana-kit",
-    "version": "main",
+    "version": "v0.2.0",
     "tier": "ecosystem",
     "category": "svm-model",
     "summary": "Write Solana programs in Lean and prove them: proven building blocks, the lsk CLI (new, build, test, prove, deploy, verify) and automatic proofs that the compiled sBPF refines the Lean source for programs within the prover's reach.",
@@ -307,8 +307,8 @@
     "github": {
       "stars": 0,
       "language": "Lean",
-      "pushedAt": "2026-12-05T04:17:23Z",
-      "indexedAt": "2026-12-05T07:20:01Z"
+      "pushedAt": "2026-12-06T01:15:36Z",
+      "indexedAt": "2026-12-06T09:00:00Z"
     },
     "lean": {
       "toolchain": "leanprover/lean4:v4.36.0",
@@ -321,15 +321,15 @@
         "lsk",
         "Spec (sBPF v3 refinement)"
       ],
-      "useCase": "Programs written in Lean and compiled to sBPF by lean-svm. Bytecode proofs cover account checks, arithmetic and account data today; calls to other programs and most loops are tested, not proven."
+      "useCase": "Programs written in Lean and compiled to sBPF by lean-svm. Bytecode proofs cover account checks, arithmetic, account data and System or SPL Token calls (under two runtime assumptions stated in the theorem) for small programs; most loops and large programs are tested, not proven."
     },
     "install": {
-      "cli": "git clone https://github.com/MidTermDev/lean-solana-kit.git && cd lean-solana-kit && lake build",
-      "lakeRequire": "[[require]]\nname = \"lean-solana-kit\"\ngit = \"https://github.com/MidTermDev/lean-solana-kit\"\nrev = \"main\""
+      "cli": "git clone --branch v0.2.0 https://github.com/MidTermDev/lean-solana-kit.git && export PATH=\"$PWD/lean-solana-kit/bin:$PATH\" && lsk new hello && cd hello && lsk test && lsk prove",
+      "lakeRequire": "[[require]]\nname = \"lean-solana-kit\"\ngit = \"https://github.com/MidTermDev/lean-solana-kit\"\nrev = \"v0.2.0\""
     },
     "verification": {
       "status": "indexed-external",
-      "note": "Metadata and matching Lean 4.36.0 toolchain read from the GitHub API on 5 Dec 2026. Depends on aeyakovenko/lean-svm, no Mathlib in its lake manifest."
+      "note": "v0.2.0 read from the repository's README, CHANGELOG and lakefile on 6 Dec 2026. v0.2.0 corrects the CpiSeesContents assumption that v0.1.x stated too strongly. Depends on aeyakovenko/lean-svm, no Mathlib in its lake manifest."
     }
   },
   {
@@ -415,10 +415,10 @@
   {
     "slug": "vcvio",
     "packageName": "Verified-zkEVM/VCVio",
-    "version": "main",
+    "version": "v4.36.0",
     "tier": "ecosystem",
     "category": "cryptography",
-    "summary": "Lean 4.36.0 library for machine-checked cryptographic protocol proofs via oracle game-hopping.",
+    "summary": "Machine-checked proofs about cryptographic games and protocols in Lean, with post-quantum signatures (ML-DSA, Falcon, SLH-DSA, XMSS) and ML-KEM.",
     "license": "Apache-2.0",
     "repository": {
       "url": "https://github.com/Verified-zkEVM/VCVio",
@@ -427,10 +427,10 @@
       "defaultBranch": "main"
     },
     "github": {
-      "stars": 184,
+      "stars": 185,
       "language": "Lean",
-      "pushedAt": "2026-12-03T03:55:33Z",
-      "indexedAt": "2026-12-03T03:58:31Z"
+      "pushedAt": "2026-12-06T04:18:09Z",
+      "indexedAt": "2026-12-06T04:30:43.103Z"
     },
     "lean": {
       "toolchain": "leanprover/lean4:v4.36.0",
@@ -446,12 +446,12 @@
       "useCase": "Proving cryptographic security reductions for on-chain commit-reveal, VRF, and zero-knowledge Solana protocols."
     },
     "install": {
-      "cli": "git clone https://github.com/Verified-zkEVM/VCVio.git && cd VCVio && lake build",
-      "lakeRequire": "[[require]]\nname = \"VCVio\"\ngit = \"https://github.com/Verified-zkEVM/VCVio\"\nrev = \"main\""
+      "cli": "git clone --branch v4.36.0 https://github.com/Verified-zkEVM/VCVio.git && cd VCVio && lake build",
+      "lakeRequire": "[[require]]\nname = \"VCVio\"\ngit = \"https://github.com/Verified-zkEVM/VCVio\"\nrev = \"v4.36.0\""
     },
     "verification": {
       "status": "indexed-external",
-      "note": "Metadata and matching Lean 4.36.0 toolchain verified via live GitHub API."
+      "note": "README read 6 Dec 2026: it asks downstream projects to pin the latest stable toolchain tag (v4.36.0) because names can change on main, and lists generalized XMSS alongside SLH-DSA."
     }
   },
   {
@@ -513,8 +513,8 @@
     "github": {
       "stars": 70,
       "language": "Lean",
-      "pushedAt": "2026-12-03T20:28:38Z",
-      "indexedAt": "2026-12-04T03:45:29Z"
+      "pushedAt": "2026-12-06T03:47:36Z",
+      "indexedAt": "2026-12-06T04:30:43.103Z"
     },
     "lean": {
       "toolchain": "leanprover/lean4:v4.36.0",
@@ -533,6 +533,48 @@
     "install": {
       "cli": "git clone https://github.com/aeyakovenko/lean-svm.git && cd lean-svm && lake build",
       "lakeRequire": "[[require]]\nname = \"lean-svm\"\ngit = \"https://github.com/aeyakovenko/lean-svm\"\nrev = \"main\""
+    },
+    "verification": {
+      "status": "indexed-external",
+      "note": "Metadata and lean-toolchain read from the GitHub repository."
+    }
+  },
+  {
+    "slug": "solanaos-lean",
+    "packageName": "Solizardking/solanaOS-lean",
+    "version": "main",
+    "tier": "ecosystem",
+    "category": "svm-model",
+    "summary": "Executable sBPF semantics in Lean 4: ALU64 proved, memory regions modelled, differential oracle vs solana-sbpf; ALU32, shifts, jumps, calls, loads undefined.",
+    "license": "Apache-2.0",
+    "repository": {
+      "url": "https://github.com/Solizardking/solanaOS-lean",
+      "owner": "Solizardking",
+      "repo": "solanaOS-lean",
+      "defaultBranch": "main"
+    },
+    "github": {
+      "stars": 0,
+      "language": "Lean",
+      "pushedAt": "2026-12-05T04:32:15Z",
+      "indexedAt": "2026-12-06T04:49:31Z"
+    },
+    "lean": {
+      "toolchain": "leanprover/lean4:v4.36.0",
+      "rootModule": "Sbpf",
+      "requiresMathlib": false
+    },
+    "solana": {
+      "programs": [
+        "sBPF Semantics",
+        "SVM Model",
+        "Differential Oracle"
+      ],
+      "useCase": "Test generated sBPF instruction streams against a kernel-checked Lean semantics and the solana-sbpf reference before trusting a program's behaviour."
+    },
+    "install": {
+      "cli": "git clone https://github.com/Solizardking/solanaOS-lean.git && cd solanaOS-lean && lake build",
+      "lakeRequire": "[[require]]\nname = \"solana-os-lean\"\ngit = \"https://github.com/Solizardking/solanaOS-lean\"\nrev = \"main\""
     },
     "verification": {
       "status": "indexed-external",

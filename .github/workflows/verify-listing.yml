@@ -1,0 +1,162 @@
+name: Verify listing
+
+# Builds the repository a listing points at, at its listed version, and runs Lean Directory's kernel
+# axiom audit over every theorem the build produced. The result is in the run summary and as a
+# receipt artifact. It does not change the listing or comment on the pull request.
+#
+# Trust model
+# - pull_request_target runs THIS file and scripts/audit-listing.mjs from the base branch. The PR's
+#   registry/ecosystem.json is read as data (git show); nothing from the PR is executed.
+# - Job "build" runs the listed repository's own code (its lakefile and build) with no token
+#   permissions, no secrets and credentials not persisted. Inputs reach the shell only as
+#   environment variables, after audit-listing.mjs has checked them against strict patterns.
+# - Job "audit" runs on a fresh machine and never runs the repository's code: it takes the built
+#   .olean files as data and runs the toolchain's own `lean` on a generated file that imports them.
+# - Limit: .olean files are trusted as Lean wrote them. A hand-forged .olean would need lean4checker.
+#   No listing carries a "built" badge from this yet.
+
+on:
+  pull_request_target:
+    paths:
+      - 'registry/ecosystem.json'
+  workflow_dispatch:
+    inputs:
+      repo:
+        description: 'owner/repo on GitHub'
+        required: true
+      ref:
+        description: 'Commit, tag or branch'
+        required: true
+        default: main
+      subdir:
+        description: 'Folder holding lean-toolchain, if not the repository root'
+        required: false
+        default: ''
+
+permissions: {}
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    permissions:
+      contents: read
+    outputs:
+      slug: ${{ steps.pick.outputs.slug }}
+      repo: ${{ steps.pick.outputs.repo }}
+      ref: ${{ steps.pick.outputs.ref }}
+      commit: ${{ steps.build.outputs.commit }}
+      toolchain: ${{ steps.build.outputs.toolchain }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+
+      - name: Pick the listing to build
+        id: pick
+        env:
+          PR: ${{ github.event.pull_request.number }}
+          REPO: ${{ inputs.repo }}
+          REF: ${{ inputs.ref }}
+          SUBDIR: ${{ inputs.subdir }}
+        run: |
+          if [ -n "$PR" ]; then
+            git fetch --quiet --depth 1 origin "pull/$PR/head"
+            git show FETCH_HEAD:registry/ecosystem.json > "$RUNNER_TEMP/head.json"
+            node scripts/audit-listing.mjs target registry/ecosystem.json "$RUNNER_TEMP/head.json" >> "$GITHUB_OUTPUT"
+          else
+            node scripts/audit-listing.mjs target >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Build the listed repository
+        id: build
+        env:
+          REPO: ${{ steps.pick.outputs.repo }}
+          REF: ${{ steps.pick.outputs.ref }}
+          SUBDIR: ${{ steps.pick.outputs.subdir }}
+        run: |
+          set -euo pipefail
+          src="$RUNNER_TEMP/src"
+          git -c core.hooksPath=/dev/null clone --quiet --no-tags "https://github.com/$REPO" "$src"
+          git -C "$src" -c advice.detachedHead=false checkout --quiet "$REF" --
+          w="$src/$SUBDIR"
+          tc="$(tr -d '[:space:]' < "$w/lean-toolchain")"
+          [[ "$tc" =~ ^leanprover/lean4:v[0-9A-Za-z.+-]+$ ]] || { echo "lean-toolchain must be leanprover/lean4:v..., got '$tc'"; exit 1; }
+          echo "commit=$(git -C "$src" rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+          echo "toolchain=$tc" >> "$GITHUB_OUTPUT"
+          curl -sSf https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          export PATH="$HOME/.elan/bin:$PATH"
+          elan toolchain install "$tc"
+          (cd "$w" && env -i PATH="$PATH" HOME="$HOME" timeout 45m lake build)
+          mkdir -p "$RUNNER_TEMP/out/.lake"
+          cp "$w/lean-toolchain" "$RUNNER_TEMP/out/"
+          cp -r "$w/.lake/build" "$RUNNER_TEMP/out/.lake/"
+          rm -rf "$RUNNER_TEMP/out/.lake/build/ir" "$RUNNER_TEMP/out/.lake/build/bin"
+          if [ -d "$w/.lake/packages" ]; then
+            for p in "$w"/.lake/packages/*/; do
+              n="$(basename "$p")"
+              [ -d "$p.lake/build/lib/lean" ] || continue
+              mkdir -p "$RUNNER_TEMP/out/.lake/packages/$n/.lake/build/lib"
+              cp -r "$p.lake/build/lib/lean" "$RUNNER_TEMP/out/.lake/packages/$n/.lake/build/lib/"
+            done
+          fi
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: built
+          path: ${{ runner.temp }}/out
+          include-hidden-files: true
+          retention-days: 7
+
+  audit:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+      - uses: actions/download-artifact@v4
+        with:
+          name: built
+          path: ${{ runner.temp }}/built
+
+      - name: Kernel axiom audit
+        env:
+          TC: ${{ needs.build.outputs.toolchain }}
+          SLUG: ${{ needs.build.outputs.slug }}
+          REPO: ${{ needs.build.outputs.repo }}
+          COMMIT: ${{ needs.build.outputs.commit }}
+        run: |
+          set -euo pipefail
+          [[ "$TC" =~ ^leanprover/lean4:v[0-9A-Za-z.+-]+$ ]]
+          curl -sSf https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain "$TC"
+          export PATH="$HOME/.elan/bin:$PATH"
+          set +e
+          node scripts/audit-listing.mjs "$RUNNER_TEMP/built" --out "$RUNNER_TEMP/receipt.json" | tee "$RUNNER_TEMP/audit.txt"
+          status=${PIPESTATUS[0]}
+          set -e
+          {
+            echo "## $SLUG"
+            echo "Repository \`$REPO\` at commit \`$COMMIT\`, toolchain \`$TC\`."
+            echo
+            echo '```'
+            cat "$RUNNER_TEMP/audit.txt"
+            echo '```'
+            echo "Allowed axioms: propext, Quot.sound, Classical.choice. Theorem counts include ones Lean generates (equation lemmas, auxiliary proofs)."
+          } >> "$GITHUB_STEP_SUMMARY"
+          exit "$status"
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: receipt
+          path: ${{ runner.temp }}/receipt.json
