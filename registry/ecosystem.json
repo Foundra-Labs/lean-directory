@@ -912,6 +912,48 @@
     }
   },
   {
+    "slug": "noventia-protected-transfer",
+    "packageName": "noventiaproject-ops/protected-transfer",
+    "version": "f071f955300ff00a32efa12379f0f520ec1f3180",
+    "tier": "ecosystem",
+    "category": "vault",
+    "summary": "Two Solana vault programs written in Lean 4 and compiled with lean-svm: a timed, cancellable transfer for SOL and classic SPL Token. Kernel-checked theorems cover the payout decision function; handlers and bytecode are tested.",
+    "license": "Apache-2.0",
+    "repository": {
+      "url": "https://github.com/noventiaproject-ops/protected-transfer",
+      "owner": "noventiaproject-ops",
+      "repo": "protected-transfer",
+      "defaultBranch": "main"
+    },
+    "github": {
+      "stars": 0,
+      "language": "Lean",
+      "pushedAt": "2026-12-07T20:29:59Z",
+      "indexedAt": "2026-12-07T20:36:09.964Z"
+    },
+    "lean": {
+      "toolchain": "leanprover/lean4:v4.36.0",
+      "rootModule": "ProtectedTransfer",
+      "requiresMathlib": false
+    },
+    "solana": {
+      "programs": [
+        "System",
+        "SPL-Token",
+        "sBPF"
+      ],
+      "useCase": "Read or reuse a small Lean 4 vault: a sender locks funds with a timer, can cancel before it ends, anyone can release after it, and the sender can reclaim after 7 more days. Devnet prototype."
+    },
+    "install": {
+      "cli": "git clone https://github.com/noventiaproject-ops/protected-transfer.git && cd protected-transfer/program && lake build",
+      "lakeRequire": "[[require]]\nname = \"protected-transfer\"\ngit = \"https://github.com/noventiaproject-ops/protected-transfer\"\nrev = \"f071f955300ff00a32efa12379f0f520ec1f3180\"\nsubDir = \"program\""
+    },
+    "verification": {
+      "status": "indexed-external",
+      "note": "Pinned to a source commit. The Lean package is in program/. The theorems are about one function, payoutStep; handlers, calls into other programs and the compiled sBPF are tested and are not covered by a theorem. No third-party audit."
+    }
+  },
+  {
     "slug": "foundra-aura",
     "packageName": "Foundra-Labs/Aura",
     "version": "v0.1.0",
