@@ -74,6 +74,36 @@
     ],
     "run": "https://github.com/kaylum54/lean-directory/actions/runs/47631465280"
   },
+  "noventia-protected-transfer": {
+    "commit": "f071f955300ff00a32efa12379f0f520ec1f3180",
+    "toolchain": "leanprover/lean4:v4.36.0",
+    "checkedAt": "2026-12-07T20:38:05.167Z",
+    "modules": 5,
+    "theorems": 28,
+    "named": 19,
+    "ok": true,
+    "axioms": [
+      "propext",
+      "Quot.sound",
+      "Classical.choice"
+    ],
+    "run": "https://github.com/kaylum54/lean-directory/actions/runs/47913377070"
+  },
+  "percolator-lean": {
+    "commit": "08abab6c2c06cc5646a2ca9d5747bb5da31343a8",
+    "toolchain": "leanprover/lean4:v4.36.0",
+    "checkedAt": "2026-12-08T03:45:42.895Z",
+    "modules": 37,
+    "theorems": 16387,
+    "named": 1235,
+    "ok": true,
+    "axioms": [
+      "propext",
+      "Quot.sound",
+      "Classical.choice"
+    ],
+    "run": null
+  },
   "thewatchers-pq-vault": {
     "commit": "5ef1c16b94792180525cb0f5747b94c2cb10b882",
     "toolchain": "leanprover/lean4:v4.36.0",

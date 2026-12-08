@@ -4,13 +4,13 @@
   "origin": "https://lean.directory",
   "tagline": "Every Lean tool for Solana, one API.",
   "altTagline": "The permissionless API for Lean on Solana.",
-  "generatedAt": "2026-12-07T06:27:57.442Z",
+  "generatedAt": "2026-12-08T03:58:05.215Z",
   "toolchain": "leanprover/lean4:v4.36.0",
   "registrySha256": "d13c599e49b78100295474d61bebd91068afeda0b381881fd9ec475d259bbf67",
   "stats": {
-    "totalTools": 30,
+    "totalTools": 32,
     "coreTools": 8,
-    "ecosystemTools": 22,
+    "ecosystemTools": 24,
     "communityTools": 0,
     "totalLeanFiles": 41,
     "totalTheorems": 213,
@@ -119,11 +119,11 @@
       ],
       "verification": {
         "status": "verified",
-        "verifiedAt": "2026-12-07T06:27:47.557Z",
+        "verifiedAt": "2026-12-08T03:57:59.376Z",
         "toolchain": "leanprover/lean4:v4.36.0",
         "lakeBuildExitCode": 0,
-        "lakeBuildMs": 572,
-        "axiomAuditMs": 31772,
+        "lakeBuildMs": 230,
+        "axiomAuditMs": 619,
         "leanFileCount": 8,
         "theoremCount": 46,
         "checkedTheoremCount": 46,
@@ -287,11 +287,11 @@
       ],
       "verification": {
         "status": "verified",
-        "verifiedAt": "2026-12-07T06:27:49.270Z",
+        "verifiedAt": "2026-12-08T03:58:00.149Z",
         "toolchain": "leanprover/lean4:v4.36.0",
         "lakeBuildExitCode": 0,
-        "lakeBuildMs": 729,
-        "axiomAuditMs": 960,
+        "lakeBuildMs": 180,
+        "axiomAuditMs": 584,
         "leanFileCount": 5,
         "theoremCount": 25,
         "checkedTheoremCount": 25,
@@ -412,11 +412,11 @@
       ],
       "verification": {
         "status": "verified",
-        "verifiedAt": "2026-12-07T06:27:50.737Z",
+        "verifiedAt": "2026-12-08T03:58:00.925Z",
         "toolchain": "leanprover/lean4:v4.36.0",
         "lakeBuildExitCode": 0,
-        "lakeBuildMs": 343,
-        "axiomAuditMs": 1113,
+        "lakeBuildMs": 185,
+        "axiomAuditMs": 588,
         "leanFileCount": 3,
         "theoremCount": 25,
         "checkedTheoremCount": 25,
@@ -551,11 +551,11 @@
       ],
       "verification": {
         "status": "verified",
-        "verifiedAt": "2026-12-07T06:27:51.943Z",
+        "verifiedAt": "2026-12-08T03:58:01.691Z",
         "toolchain": "leanprover/lean4:v4.36.0",
         "lakeBuildExitCode": 0,
-        "lakeBuildMs": 349,
-        "axiomAuditMs": 840,
+        "lakeBuildMs": 182,
+        "axiomAuditMs": 578,
         "leanFileCount": 6,
         "theoremCount": 37,
         "checkedTheoremCount": 37,
@@ -695,11 +695,11 @@
       ],
       "verification": {
         "status": "verified",
-        "verifiedAt": "2026-12-07T06:27:52.966Z",
+        "verifiedAt": "2026-12-08T03:58:02.464Z",
         "toolchain": "leanprover/lean4:v4.36.0",
         "lakeBuildExitCode": 0,
-        "lakeBuildMs": 237,
-        "axiomAuditMs": 777,
+        "lakeBuildMs": 195,
+        "axiomAuditMs": 574,
         "leanFileCount": 3,
         "theoremCount": 11,
         "checkedTheoremCount": 11,
@@ -792,11 +792,11 @@
       ],
       "verification": {
         "status": "verified",
-        "verifiedAt": "2026-12-07T06:27:54.946Z",
+        "verifiedAt": "2026-12-08T03:58:03.410Z",
         "toolchain": "leanprover/lean4:v4.36.0",
         "lakeBuildExitCode": 0,
-        "lakeBuildMs": 480,
-        "axiomAuditMs": 806,
+        "lakeBuildMs": 186,
+        "axiomAuditMs": 575,
         "leanFileCount": 6,
         "theoremCount": 17,
         "checkedTheoremCount": 17,
@@ -914,11 +914,11 @@
       ],
       "verification": {
         "status": "verified",
-        "verifiedAt": "2026-12-07T06:27:55.986Z",
+        "verifiedAt": "2026-12-08T03:58:04.170Z",
         "toolchain": "leanprover/lean4:v4.36.0",
         "lakeBuildExitCode": 0,
-        "lakeBuildMs": 319,
-        "axiomAuditMs": 712,
+        "lakeBuildMs": 180,
+        "axiomAuditMs": 574,
         "leanFileCount": 4,
         "theoremCount": 24,
         "checkedTheoremCount": 24,
@@ -1042,11 +1042,11 @@
       ],
       "verification": {
         "status": "verified",
-        "verifiedAt": "2026-12-07T06:27:57.437Z",
+        "verifiedAt": "2026-12-08T03:58:05.213Z",
         "toolchain": "leanprover/lean4:v4.36.0",
         "lakeBuildExitCode": 0,
-        "lakeBuildMs": 326,
-        "axiomAuditMs": 763,
+        "lakeBuildMs": 191,
+        "axiomAuditMs": 580,
         "leanFileCount": 6,
         "theoremCount": 28,
         "checkedTheoremCount": 28,
@@ -2132,6 +2132,118 @@
           "Classical.choice"
         ],
         "run": "https://github.com/kaylum54/lean-directory/actions/runs/47637697451"
+      }
+    },
+    {
+      "slug": "percolator-lean",
+      "packageName": "aeyakovenko/percolator-lean",
+      "version": "08abab6c2c06cc5646a2ca9d5747bb5da31343a8",
+      "tier": "ecosystem",
+      "category": "defi",
+      "summary": "Research cross-margin perpetual futures engine for Solana in Lean 4, compiled to sBPF v3 through lean-svm, with proofs about its token vault, per-market isolation and bankruptcy waterfall.",
+      "license": "Apache-2.0",
+      "repository": {
+        "url": "https://github.com/aeyakovenko/percolator-lean",
+        "owner": "aeyakovenko",
+        "repo": "percolator-lean",
+        "defaultBranch": "main"
+      },
+      "github": {
+        "stars": 16,
+        "language": "Lean",
+        "pushedAt": "2026-12-07T21:03:54Z",
+        "indexedAt": "2026-12-07T16:03:15Z"
+      },
+      "lean": {
+        "toolchain": "leanprover/lean4:v4.36.0",
+        "rootModule": "Percolator",
+        "requiresMathlib": false
+      },
+      "solana": {
+        "programs": [
+          "SPL-Token"
+        ],
+        "useCase": "Read how a perp DEX margin, settlement and bad-debt engine can be written in Lean 4 and proved, as a reference for building one on lean-svm."
+      },
+      "install": {
+        "cli": "git clone https://github.com/aeyakovenko/percolator-lean.git && cd percolator-lean && git checkout 08abab6c2c06cc5646a2ca9d5747bb5da31343a8 && lake build",
+        "lakeRequire": "[[require]]\nname = \"percolator-lean\"\ngit = \"https://github.com/aeyakovenko/percolator-lean\"\nrev = \"08abab6c2c06cc5646a2ca9d5747bb5da31343a8\""
+      },
+      "verification": {
+        "status": "indexed-external",
+        "note": "Metadata and lean-toolchain read from the GitHub repository."
+      },
+      "kernelCheck": {
+        "commit": "08abab6c2c06cc5646a2ca9d5747bb5da31343a8",
+        "toolchain": "leanprover/lean4:v4.36.0",
+        "checkedAt": "2026-12-08T03:45:42.895Z",
+        "modules": 37,
+        "theorems": 16387,
+        "named": 1235,
+        "ok": true,
+        "axioms": [
+          "propext",
+          "Quot.sound",
+          "Classical.choice"
+        ],
+        "run": null
+      }
+    },
+    {
+      "slug": "noventia-protected-transfer",
+      "packageName": "noventiaproject-ops/protected-transfer",
+      "version": "f071f955300ff00a32efa12379f0f520ec1f3180",
+      "tier": "ecosystem",
+      "category": "vault",
+      "summary": "Two Solana vault programs written in Lean 4 and compiled with lean-svm: a timed, cancellable transfer for SOL and classic SPL Token. Kernel-checked theorems cover the payout decision function; handlers and bytecode are tested.",
+      "license": "Apache-2.0",
+      "repository": {
+        "url": "https://github.com/noventiaproject-ops/protected-transfer",
+        "owner": "noventiaproject-ops",
+        "repo": "protected-transfer",
+        "defaultBranch": "main"
+      },
+      "github": {
+        "stars": 0,
+        "language": "Lean",
+        "pushedAt": "2026-12-07T20:29:59Z",
+        "indexedAt": "2026-12-07T20:36:09.964Z"
+      },
+      "lean": {
+        "toolchain": "leanprover/lean4:v4.36.0",
+        "rootModule": "ProtectedTransfer",
+        "requiresMathlib": false
+      },
+      "solana": {
+        "programs": [
+          "System",
+          "SPL-Token",
+          "sBPF"
+        ],
+        "useCase": "Read or reuse a small Lean 4 vault: a sender locks funds with a timer, can cancel before it ends, anyone can release after it, and the sender can reclaim after 7 more days. Devnet prototype."
+      },
+      "install": {
+        "cli": "git clone https://github.com/noventiaproject-ops/protected-transfer.git && cd protected-transfer/program && lake build",
+        "lakeRequire": "[[require]]\nname = \"protected-transfer\"\ngit = \"https://github.com/noventiaproject-ops/protected-transfer\"\nrev = \"f071f955300ff00a32efa12379f0f520ec1f3180\"\nsubDir = \"program\""
+      },
+      "verification": {
+        "status": "indexed-external",
+        "note": "Pinned to a source commit. The Lean package is in program/. The theorems are about one function, payoutStep; handlers, calls into other programs and the compiled sBPF are tested and are not covered by a theorem. No third-party audit."
+      },
+      "kernelCheck": {
+        "commit": "f071f955300ff00a32efa12379f0f520ec1f3180",
+        "toolchain": "leanprover/lean4:v4.36.0",
+        "checkedAt": "2026-12-07T20:38:05.167Z",
+        "modules": 5,
+        "theorems": 28,
+        "named": 19,
+        "ok": true,
+        "axioms": [
+          "propext",
+          "Quot.sound",
+          "Classical.choice"
+        ],
+        "run": "https://github.com/kaylum54/lean-directory/actions/runs/47913377070"
       }
     }
   ]

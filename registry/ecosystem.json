@@ -869,6 +869,46 @@
     }
   },
   {
+    "slug": "foundra-aura",
+    "packageName": "Foundra-Labs/Aura",
+    "version": "v0.1.0",
+    "tier": "ecosystem",
+    "category": "defi",
+    "summary": "Peer-to-peer predictions on Solana devnet with two-wallet signed terms, matching publisher evidence, and Lean-compiled payout and refund checks.",
+    "license": "MIT",
+    "repository": {
+      "url": "https://github.com/Foundra-Labs/Aura",
+      "owner": "Foundra-Labs",
+      "repo": "Aura",
+      "defaultBranch": "main"
+    },
+    "github": {
+      "stars": 0,
+      "language": "JavaScript",
+      "pushedAt": "2026-12-08T03:51:05Z",
+      "indexedAt": "2026-12-08T03:50:01Z"
+    },
+    "lean": {
+      "toolchain": "leanprover/lean4:v4.36.0",
+      "rootModule": "Foundra",
+      "requiresMathlib": false
+    },
+    "solana": {
+      "programs": [
+        "System"
+      ],
+      "useCase": "Reproduce a finalized devnet payout and test alternate payout and refund paths in LiteSVM."
+    },
+    "install": {
+      "cli": "git clone https://github.com/Foundra-Labs/Aura.git && cd Aura && git checkout v0.1.0 && lake build",
+      "lakeRequire": "[[require]]\nname = \"foundra-aura\"\ngit = \"https://github.com/Foundra-Labs/Aura\"\nrev = \"v0.1.0\""
+    },
+    "verification": {
+      "status": "indexed-external",
+      "note": "The repository checks the certified LeanSVM build against the devnet program, replays one finalized payout, and tests payout and refund paths in LiteSVM. For Lake 4.36 dependencies, first clone the SHA-256 repository at v0.1.0 into .lake/packages/foundra-aura, then run lake update."
+    }
+  },
+  {
     "slug": "geppetto",
     "packageName": "lean4kim/geppetto",
     "version": "41d90fec54d28ec3459ac7b71daa7643e7d48082",
@@ -905,6 +945,46 @@
     "install": {
       "cli": "git clone https://github.com/lean4kim/geppetto.git && cd geppetto && git checkout 41d90fec54d28ec3459ac7b71daa7643e7d48082 && lake build",
       "lakeRequire": "[[require]]\nname = \"geppetto\"\ngit = \"https://github.com/lean4kim/geppetto\"\nrev = \"41d90fec54d28ec3459ac7b71daa7643e7d48082\""
+    },
+    "verification": {
+      "status": "indexed-external",
+      "note": "Metadata and lean-toolchain read from the GitHub repository."
+    }
+  },
+  {
+    "slug": "percolator-lean",
+    "packageName": "aeyakovenko/percolator-lean",
+    "version": "08abab6c2c06cc5646a2ca9d5747bb5da31343a8",
+    "tier": "ecosystem",
+    "category": "defi",
+    "summary": "Research cross-margin perpetual futures engine for Solana in Lean 4, compiled to sBPF v3 through lean-svm, with proofs about its token vault, per-market isolation and bankruptcy waterfall.",
+    "license": "Apache-2.0",
+    "repository": {
+      "url": "https://github.com/aeyakovenko/percolator-lean",
+      "owner": "aeyakovenko",
+      "repo": "percolator-lean",
+      "defaultBranch": "main"
+    },
+    "github": {
+      "stars": 16,
+      "language": "Lean",
+      "pushedAt": "2026-12-07T21:03:54Z",
+      "indexedAt": "2026-12-07T16:03:15Z"
+    },
+    "lean": {
+      "toolchain": "leanprover/lean4:v4.36.0",
+      "rootModule": "Percolator",
+      "requiresMathlib": false
+    },
+    "solana": {
+      "programs": [
+        "SPL-Token"
+      ],
+      "useCase": "Read how a perp DEX margin, settlement and bad-debt engine can be written in Lean 4 and proved, as a reference for building one on lean-svm."
+    },
+    "install": {
+      "cli": "git clone https://github.com/aeyakovenko/percolator-lean.git && cd percolator-lean && git checkout 08abab6c2c06cc5646a2ca9d5747bb5da31343a8 && lake build",
+      "lakeRequire": "[[require]]\nname = \"percolator-lean\"\ngit = \"https://github.com/aeyakovenko/percolator-lean\"\nrev = \"08abab6c2c06cc5646a2ca9d5747bb5da31343a8\""
     },
     "verification": {
       "status": "indexed-external",
@@ -951,46 +1031,6 @@
     "verification": {
       "status": "indexed-external",
       "note": "Pinned to a source commit. The Lean package is in program/. The theorems are about one function, payoutStep; handlers, calls into other programs and the compiled sBPF are tested and are not covered by a theorem. No third-party audit."
-    }
-  },
-  {
-    "slug": "foundra-aura",
-    "packageName": "Foundra-Labs/Aura",
-    "version": "v0.1.0",
-    "tier": "ecosystem",
-    "category": "defi",
-    "summary": "Peer-to-peer predictions on Solana devnet with two-wallet signed terms, matching publisher evidence, and Lean-compiled payout and refund checks.",
-    "license": "MIT",
-    "repository": {
-      "url": "https://github.com/Foundra-Labs/Aura",
-      "owner": "Foundra-Labs",
-      "repo": "Aura",
-      "defaultBranch": "main"
-    },
-    "github": {
-      "stars": 0,
-      "language": "JavaScript",
-      "pushedAt": "2026-12-08T03:51:05Z",
-      "indexedAt": "2026-12-08T03:50:01Z"
-    },
-    "lean": {
-      "toolchain": "leanprover/lean4:v4.36.0",
-      "rootModule": "Foundra",
-      "requiresMathlib": false
-    },
-    "solana": {
-      "programs": [
-        "System"
-      ],
-      "useCase": "Reproduce a finalized devnet payout and test alternate payout and refund paths in LiteSVM."
-    },
-    "install": {
-      "cli": "git clone https://github.com/Foundra-Labs/Aura.git && cd Aura && git checkout v0.1.0 && lake build",
-      "lakeRequire": "[[require]]\nname = \"foundra-aura\"\ngit = \"https://github.com/Foundra-Labs/Aura\"\nrev = \"v0.1.0\""
-    },
-    "verification": {
-      "status": "indexed-external",
-      "note": "The repository checks the certified LeanSVM build against the devnet program, replays one finalized payout, and tests payout and refund paths in LiteSVM. For Lake 4.36 dependencies, first clone the SHA-256 repository at v0.1.0 into .lake/packages/foundra-aura, then run lake update."
     }
   }
 ]
