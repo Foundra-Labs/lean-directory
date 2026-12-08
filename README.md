@@ -2,6 +2,8 @@
 
 The permissionless API for Lean on Solana. Lean Directory lists Lean 4 formal-verification tools for Solana and serves them as JSON at [lean.directory](https://lean.directory). Seven core libraries live in this repository and are built and kernel-checked on every commit. Other Lean projects for Solana are indexed from GitHub. The same API runs live checks on mints, deployed programs and unsigned transactions, and an MCP server exposes all of it to agents.
 
+**Lean 4 GitHub integration.** Look up a public repository’s declared Lean toolchain and compare its Lean and Lake pins at two commits. [Lean CI tools](#lean-ci-tools) · [Integration and replay guide](docs/LEAN-CI-EVIDENCE.md)
+
 No API key, no sign-up. Anyone can add a tool with a pull request: see [Add a tool](#add-a-tool).
 
 Lean Directory is independent and not affiliated with the Lean FRO or the Solana Foundation.
