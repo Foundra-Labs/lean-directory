@@ -25,9 +25,13 @@ cd leansvm-full && lake build
 
 `lake build` needs Lean 4 through [elan](https://github.com/leanprover/elan). The project pins its own toolchain.
 
-## GitHub toolchain lookup
+## Lean CI tools
 
-Enter an `owner/repo` or a GitHub repository URL in the Lean Directory workbench. The GitHub REST API resolves the default branch to a commit, then reads the root `lean-toolchain` file at that commit. The result shows the project's declaration and links to the file at the inspected commit. Build and dependency compatibility checks require running Lean separately. Email [Lean Directory support](mailto:info@foundralabs.com) for help with the integration.
+- **Toolchain lookup.** Enter an `owner/repo` or a GitHub URL. Lean Directory resolves the default branch with GitHub REST, then reads the root `lean-toolchain` file and links to it at the inspected commit.
+- **CI pin comparison.** Enter the checked-out and candidate commit SHAs to compare the exact root `lean-toolchain` and `lake-manifest.json` bytes returned by GitHub. The view includes SHA-256 fingerprints and source links for each available file.
+- **CI log capture.** Record the original stdout, stderr and exit result of one Lake build or test. Verify the saved logs against their receipt offline. [Setup, replay example and research sources](docs/LEAN-CI-EVIDENCE.md)
+
+Email [Lean Directory support](mailto:info@foundralabs.com) for help with the integration.
 
 ## Tools
 
@@ -56,6 +60,7 @@ Base URL `https://lean.directory`. Defined in `apps/workbench/src/worker.mjs`.
 | `GET /v1/diff/:slug?from=&to=` | Release changes between two versions, a `breaking` flag and migration notes |
 | `GET /v1/schema` | Submission schema plus the acceptance rules (`sorryCount`, `allowedAxioms`, licenses) |
 | `GET /v1/github/toolchain?repo=<owner>/<repo>` | A public GitHub repository's declared Lean toolchain, inspected commit and source link |
+| `GET /v1/github/pins?repo=<owner>/<repo>&tested=<sha>&candidate=<sha>` | Exact root pin-file comparison for two public GitHub commits, with per-file evidence |
 | `GET /v1/mint/:address` | Live mint facts, `extensionScanStatus`, `feeConfigStatus` and `flags`. No overall pass or fail. `?includeLean=1` adds a certificate to compile with `lean` |
 | `GET /v1/programs` | Submitted program attestations, each with `ciReproduced` true or false |
 | `GET /v1/programs/:programId` | Program status, verified-build evidence, upgrade authority and attestation binding |

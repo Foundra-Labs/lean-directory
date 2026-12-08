@@ -151,7 +151,12 @@ function toolRow(t, href, figure) {
     </${tag.split(' ')[0]}></li>`;
 }
 
-const GITHUB_TOOLCHAIN_SOURCE = /^https:\/\/github\.com\/[a-z0-9-]+\/[a-z0-9_.-]+\/blob\/[a-f0-9]{40}\/lean-toolchain$/i;
+const GITHUB_PIN_SOURCE = /^https:\/\/github\.com\/[a-z0-9-]+\/[a-z0-9_.-]+\/blob\/[a-f0-9]{40}\/(?:lean-toolchain|lake-manifest\.json)$/i;
+
+function pinnedGitHubSource(url, repository, commit, path) {
+  const expected = `https://github.com/${repository}/blob/${commit}/${path}`;
+  return url === expected && GITHUB_PIN_SOURCE.test(expected) ? expected : null;
+}
 
 $('github-form').addEventListener('submit', async (event) => {
   event.preventDefault();
@@ -191,8 +196,9 @@ $('github-form').addEventListener('submit', async (event) => {
     $('github-toolchain-row').hidden = data.status !== 'declared';
     result.hidden = false;
 
-    if (typeof data.sourceUrl === 'string' && GITHUB_TOOLCHAIN_SOURCE.test(data.sourceUrl)) {
-      source.href = data.sourceUrl;
+    const sourceUrl = pinnedGitHubSource(data.sourceUrl, data.repository, data.commit, 'lean-toolchain');
+    if (sourceUrl) {
+      source.href = sourceUrl;
       source.hidden = false;
     }
   } catch (error) {
@@ -208,6 +214,81 @@ $('github-form').addEventListener('submit', async (event) => {
         break;
       default:
         status.textContent = 'GitHub could not be checked. Try again shortly.';
+    }
+  } finally {
+    button.disabled = false;
+  }
+});
+
+const PIN_COMPARISON_SUMMARY = {
+  same: 'Both pin files match byte for byte.',
+  different: 'The commits have different pin inputs.',
+  indeterminate: 'The available files do not establish whether the pins match.',
+};
+const PIN_FILE_COMPARISON = { same: 'Identical', different: 'Different', indeterminate: 'Undetermined' };
+
+function pinEvidence(side, label, repository, commit, path) {
+  if (side.status !== 'present') {
+    const detail = side.status === 'missing' ? 'Missing at this commit' : 'Could not read at this commit';
+    return `<div><dt>${label}</dt><dd>${detail}</dd></div>`;
+  }
+
+  const sourceUrl = pinnedGitHubSource(side.sourceUrl, repository, commit, path);
+  const source = sourceUrl
+    ? `<a href="${esc(sourceUrl)}" target="_blank" rel="noopener" aria-label="View ${esc(path)} at the ${label.toLowerCase()} commit on GitHub">View on GitHub</a>`
+    : 'Present';
+  return `<div><dt>${label}</dt><dd>${source}<span class="pin-hash">SHA-256 <code>${esc(side.sha256)}</code></span></dd></div>`;
+}
+
+$('pins-example').addEventListener('click', () => {
+  const example = new URL($('pins-example-api').dataset.href, location.origin).searchParams;
+  $('pins-repo').value = example.get('repo');
+  $('pins-tested').value = example.get('tested');
+  $('pins-candidate').value = example.get('candidate');
+  $('pins-repo').focus();
+});
+
+$('pins-form').addEventListener('submit', async (event) => {
+  event.preventDefault();
+  const button = $('pins-submit');
+  const status = $('pins-status');
+  const result = $('pins-result');
+  const params = new URLSearchParams({
+    repo: $('pins-repo').value.trim(),
+    tested: $('pins-tested').value.trim(),
+    candidate: $('pins-candidate').value.trim(),
+  });
+
+  button.disabled = true;
+  result.hidden = true;
+  status.textContent = 'Reading pin files from GitHub…';
+
+  try {
+    const data = await get(`/v1/github/pins?${params}`);
+    if (!Object.hasOwn(PIN_COMPARISON_SUMMARY, data.status)) throw new Error('Unexpected pin comparison');
+
+    $('pins-compared-repo').textContent = data.repository;
+    $('pins-compared-tested').textContent = data.tested;
+    $('pins-compared-candidate').textContent = data.candidate;
+    $('pins-files').innerHTML = data.files.map(({ path, status: comparison, tested, candidate }) => `<li class="pin-file">
+      <div class="pin-file-title"><h4><code>${esc(path)}</code></h4><span>${esc(PIN_FILE_COMPARISON[comparison])}</span></div>
+      <dl>${pinEvidence(tested, 'Tested', data.repository, data.tested, path)}${pinEvidence(candidate, 'Candidate', data.repository, data.candidate, path)}</dl>
+    </li>`).join('');
+    result.hidden = false;
+    status.textContent = PIN_COMPARISON_SUMMARY[data.status];
+  } catch (error) {
+    switch (error.status) {
+      case 400:
+        status.textContent = 'Enter a public GitHub repository and two full 40-character commit SHAs.';
+        break;
+      case 404:
+        status.textContent = 'GitHub could not find the public repository or one of the commits.';
+        break;
+      case 429:
+        status.textContent = 'Too many checks. Try again in a minute.';
+        break;
+      default:
+        status.textContent = 'The pins could not be compared. Try again shortly.';
     }
   } finally {
     button.disabled = false;

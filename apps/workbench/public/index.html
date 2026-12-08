@@ -124,6 +124,7 @@
       <li><a class="row" data-href="/v1/tools/svm-model" target="_blank" rel="noopener"><span class="c-name mono">/v1/tools/:slug</span><span class="c-what">One tool: summary, licence, Lean toolchain, install commands and changelog.</span><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></svg></a></li>
       <li><a class="row" data-href="/v1/tools/svm-model/verify" target="_blank" rel="noopener"><span class="c-name mono">/v1/tools/:slug/verify</span><span class="c-what">The kernel check: build result, theorem count, axioms, <code>sorry</code> count and SHA-256 hashes.</span><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></svg></a></li>
       <li><a class="row" data-href="/v1/github/toolchain?repo=Foundra-Labs%2Freceipt_anchor" target="_blank" rel="noopener"><span class="c-name mono">/v1/github/toolchain</span><span class="c-what">Read the Lean toolchain declared at a public GitHub repository’s default-branch commit.</span><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></svg></a></li>
+      <li><a class="row" id="pins-example-api" data-href="/v1/github/pins?repo=cslib-community%2Fcslib-frontier&amp;tested=8688088ac2aaccae4ea4db46bd1edd854e6477f6&amp;candidate=86db49125a312a80d41994b6bba233384a4888dd" target="_blank" rel="noopener"><span class="c-name mono">/v1/github/pins</span><span class="c-what">Compare <code>lean-toolchain</code> and <code>lake-manifest.json</code> across two GitHub commits.</span><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></svg></a></li>
       <li><a class="row" data-href="/v1/init?template=full" target="_blank" rel="noopener"><span class="c-name mono">/v1/init?template=</span><span class="c-what">A starter Lake project as a list of files, pinned to Core source hashes.</span><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></svg></a></li>
       <li><a class="row" data-href="/v1/diff/svm-model" target="_blank" rel="noopener"><span class="c-name mono">/v1/diff/:slug</span><span class="c-what">Changes between two versions, with a breaking flag and migration notes.</span><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></svg></a></li>
       <li><a class="row" data-href="/v1/schema" target="_blank" rel="noopener"><span class="c-name mono">/v1/schema</span><span class="c-what">The JSON Schema for a tool manifest, with the acceptance rules.</span><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></svg></a></li>
@@ -157,6 +158,41 @@
       </dl>
       <a class="ep" id="github-source" target="_blank" rel="noopener" hidden>View lean-toolchain on GitHub</a>
     </form>
+
+    <section class="github-pins" aria-labelledby="pins-h">
+      <div class="sec-head">
+        <h3 class="sec-h" id="pins-h">Compare Lean CI pins</h3>
+        <p class="sec-p">Check whether the root <code>lean-toolchain</code> and <code>lake-manifest.json</code> files match at two commits in a public GitHub repository.</p>
+      </div>
+      <form class="github-check" id="pins-form" action="/v1/github/pins" method="get">
+        <label for="pins-repo">GitHub repository</label>
+        <input class="mono" id="pins-repo" name="repo" type="text" placeholder="owner/repo" autocapitalize="off" autocomplete="off" spellcheck="false" maxlength="160" required>
+        <div class="pin-inputs">
+          <div>
+            <label for="pins-tested">Tested commit SHA</label>
+            <input class="mono" id="pins-tested" name="tested" type="text" autocapitalize="off" autocomplete="off" spellcheck="false" pattern="[0-9a-fA-F]{40}" maxlength="40" aria-describedby="pins-hint" required>
+          </div>
+          <div>
+            <label for="pins-candidate">Candidate commit SHA</label>
+            <input class="mono" id="pins-candidate" name="candidate" type="text" autocapitalize="off" autocomplete="off" spellcheck="false" pattern="[0-9a-fA-F]{40}" maxlength="40" aria-describedby="pins-hint" required>
+          </div>
+        </div>
+        <p class="github-hint" id="pins-hint">Use two full SHAs. Get the tested SHA with <code>git rev-parse HEAD</code> in the CI job.</p>
+        <div class="pin-actions">
+          <button class="btn" id="pins-submit" type="submit">Compare pins</button>
+          <button class="btn-text" id="pins-example" type="button">Use cslib example</button>
+        </div>
+        <p class="github-status" id="pins-status" role="status"></p>
+      </form>
+      <div id="pins-result" hidden>
+        <dl class="github-result pin-commits">
+          <div><dt>Repository</dt><dd id="pins-compared-repo"></dd></div>
+          <div><dt>Tested commit</dt><dd><code id="pins-compared-tested"></code></dd></div>
+          <div><dt>Candidate commit</dt><dd><code id="pins-compared-candidate"></code></dd></div>
+        </dl>
+        <ul class="pin-files" id="pins-files" aria-label="Pin file comparisons"></ul>
+      </div>
+    </section>
   </section>
 
   <section class="sec" id="registry" aria-labelledby="reg-h">

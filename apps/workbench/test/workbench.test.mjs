@@ -369,6 +369,53 @@ describe('GitHub toolchain endpoint', () => {
   });
 });
 
+describe('GitHub pin comparison endpoint', () => {
+  const tested = 'a'.repeat(40);
+  const candidate = 'b'.repeat(40);
+  const path = '/v1/github/pins';
+  const request = (params = {}) => new Request(`https://lean.directory${path}?${new URLSearchParams({
+    repo: 'Foundra-Labs/receipt_anchor', tested, candidate, ...params,
+  })}`);
+
+  it('advertises the endpoint and rejects mutable references before calling GitHub', async () => {
+    const index = await handleApiRequest(new Request('https://lean.directory/v1'));
+    assert.equal((await index.json()).endpoints.githubPins, `${path}?repo=<owner>/<repo>&tested=<sha>&candidate=<sha>`);
+    const invalid = await handleApiRequest(request({ candidate: 'main' }), {}, {
+      fetchImpl: () => assert.fail('branches must not cause upstream requests'),
+    });
+    assert.equal(invalid.status, 400);
+  });
+
+  it('shows a proven mismatch with partial evidence and leaves it uncached', async () => {
+    const fetchImpl = async (url) => {
+      const { pathname, searchParams } = new URL(url);
+      const tail = pathname.split('/').at(-1);
+      if (pathname.includes('/commits/')) return new Response(tail);
+      if (tail === 'lake-manifest.json') return new Response(null, { status: 429 });
+      const bytes = Buffer.from(searchParams.get('ref') === tested ? 'v4.35.0\n' : 'v4.36.0\n');
+      return Response.json({ type: 'file', path: tail, encoding: 'base64', content: bytes.toString('base64'), size: bytes.length });
+    };
+    const response = await handleApiRequest(request(), {}, { fetchImpl });
+    assert.equal(response.status, 200);
+    assert.equal(response.headers.get('cache-control'), 'no-store');
+    const result = await response.json();
+    assert.equal(result.status, 'different');
+    assert.deepEqual(result.files.map((file) => [file.path, file.status]), [
+      ['lean-toolchain', 'different'], ['lake-manifest.json', 'indeterminate'],
+    ]);
+  });
+
+  it('distinguishes an absent commit from an unavailable GitHub API', async () => {
+    for (const [upstream, status, evidence] of [[404, 404, 'not_found'], [429, 503, 'indeterminate']]) {
+      const response = await handleApiRequest(request(), {}, {
+        fetchImpl: async () => new Response(null, { status: upstream }),
+      });
+      assert.equal(response.status, status);
+      assert.equal((await response.json()).status, evidence);
+    }
+  });
+});
+
 describe('UI-BAR.md and DESIGN.md static compliance', () => {
   const html = readFileSync(resolve(PUBLIC, 'index.html'), 'utf8');
   const css = readFileSync(resolve(PUBLIC, 'styles.css'), 'utf8');
