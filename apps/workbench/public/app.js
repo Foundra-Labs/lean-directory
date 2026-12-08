@@ -16,11 +16,10 @@ const plural = (n, one, many) => `${fmt(n)} ${n === 1 ? one : many}`;
 const sum = (xs) => xs.reduce((a, b) => a + b, 0);
 const ICON_COPY = '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>';
 
-// Local review reads the workbench dev server; anywhere else the Worker serves /v1 on the page's own origin.
+// The dev server and the Worker both serve /v1 on the page's own origin.
 function apiBase(raw) {
-  const local = ['localhost', '127.0.0.1', '[::1]'].includes(location.hostname);
   try {
-    const u = new URL(raw || (local ? 'http://127.0.0.1:4322' : location.origin));
+    const u = new URL(raw || location.origin);
     if (u.protocol === 'http:' || u.protocol === 'https:') return u.href.replace(/\/+$/, '');
   } catch { /* fall through */ }
   return null; // not http(s): shown as the down state, never used as a link
@@ -33,7 +32,11 @@ async function get(path) {
   catch (e) { throw new Error(e.name === 'TimeoutError' ? 'no answer within 8 seconds' : 'nothing answered at that address'); }
   let body = null;
   try { body = await res.json(); } catch { /* not JSON */ }
-  if (!res.ok || !body || body.ok === false) throw new Error(body?.error || `HTTP ${res.status}`);
+  if (!res.ok || !body || body.ok === false) {
+    const error = new Error(body?.error || `HTTP ${res.status}`);
+    error.status = res.status;
+    throw error;
+  }
   return body;
 }
 
@@ -147,6 +150,69 @@ function toolRow(t, href, figure) {
       <span class="c-num">${figure == null ? '' : fmt(figure)}</span>
     </${tag.split(' ')[0]}></li>`;
 }
+
+const GITHUB_TOOLCHAIN_SOURCE = /^https:\/\/github\.com\/[a-z0-9-]+\/[a-z0-9_.-]+\/blob\/[a-f0-9]{40}\/lean-toolchain$/i;
+
+$('github-form').addEventListener('submit', async (event) => {
+  event.preventDefault();
+  const input = $('github-repo');
+  const button = $('github-submit');
+  const status = $('github-status');
+  const result = $('github-result');
+  const source = $('github-source');
+  const repo = input.value.trim();
+
+  button.disabled = true;
+  result.hidden = true;
+  source.hidden = true;
+  source.removeAttribute('href');
+  status.textContent = 'Checking GitHub…';
+
+  try {
+    const data = await get(`/v1/github/toolchain?${new URLSearchParams({ repo })}`);
+    switch (data.status) {
+      case 'declared':
+        status.textContent = 'Found a toolchain declaration.';
+        break;
+      case 'missing':
+        status.textContent = 'No root lean-toolchain file at this commit.';
+        break;
+      case 'invalid':
+        status.textContent = 'The root lean-toolchain file has no valid toolchain declaration.';
+        break;
+      default:
+        status.textContent = 'GitHub could not be checked. Try again shortly.';
+        return;
+    }
+
+    $('github-repository').textContent = data.repository;
+    $('github-commit').textContent = data.commit;
+    $('github-toolchain').textContent = data.toolchain;
+    $('github-toolchain-row').hidden = data.status !== 'declared';
+    result.hidden = false;
+
+    if (typeof data.sourceUrl === 'string' && GITHUB_TOOLCHAIN_SOURCE.test(data.sourceUrl)) {
+      source.href = data.sourceUrl;
+      source.hidden = false;
+    }
+  } catch (error) {
+    switch (error.status) {
+      case 400:
+        status.textContent = 'Enter a GitHub repository as owner/repo or a GitHub repository URL.';
+        break;
+      case 404:
+        status.textContent = 'GitHub could not find a public repository at that address.';
+        break;
+      case 429:
+        status.textContent = 'Too many checks. Try again in a minute.';
+        break;
+      default:
+        status.textContent = 'GitHub could not be checked. Try again shortly.';
+    }
+  } finally {
+    button.disabled = false;
+  }
+});
 
 /* ---------------- the example: one real request, its real response ---------------- */
 // shortcut: a regex painter, fine for this response; it would mis-colour a string holding an escaped quote.

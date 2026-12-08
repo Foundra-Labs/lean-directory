@@ -184,6 +184,18 @@ a.row:hover, button.row:hover { background: var(--color-bg-subtle); box-shadow: 
 .eps .row:hover .ic { color: var(--link); }
 .c-what { text-wrap: pretty; }
 
+.github-check { max-width: var(--size-search-w); }
+.github-check label { display: block; margin-bottom: var(--space-2); font-weight: 600; }
+.github-controls { display: flex; flex-wrap: wrap; gap: var(--space-3); }
+.github-controls input { flex: 1 1 14em; min-width: 0; height: var(--size-control); padding: 0 var(--space-4); color: var(--color-text); background: var(--surface); border: var(--size-hair) solid var(--color-line-strong); border-radius: var(--radius-control); }
+.github-controls .btn { flex: 0 0 auto; }
+.github-hint { margin-top: var(--space-2); color: var(--color-text-subtle); }
+.github-status:not(:empty) { margin-top: var(--space-4); font-weight: 500; }
+.github-result { margin: var(--space-2) 0 0; }
+.github-result div { display: grid; grid-template-columns: minmax(7em, auto) minmax(0, 1fr); gap: var(--space-2) var(--space-4); padding: var(--space-2) 0; border-bottom: var(--size-hair) solid var(--color-line); }
+.github-result dt { color: var(--color-text-subtle); }
+.github-result dd { margin: 0; overflow-wrap: anywhere; }
+
 .group + .group { margin-top: var(--space-10); }
 .group-head { align-items: baseline; padding-bottom: var(--space-3); border-bottom: var(--size-hair) solid var(--color-line-strong); color: var(--color-text-subtle); }
 .group-title { grid-column: 1 / 3; display: grid; grid-template-columns: subgrid; align-items: baseline; }
@@ -191,6 +203,8 @@ a.row:hover, button.row:hover { background: var(--color-bg-subtle); box-shadow: 
 
 /* while searching, the matching rows sit straight under the search bar */
 body[data-searching] #api, body[data-searching] #endpoints { display: none; }
+body[data-searching] .main { display: flex; flex-direction: column; }
+body[data-searching] #github { order: 1; }
 body[data-searching] #registry { margin-top: 0; }
 
 /* ---------- footer, toast ---------- */
@@ -246,5 +260,5 @@ body[data-phase="down"] .hero { padding-bottom: var(--space-20); }
 }
 
 @media (max-width: 480px) {
-  .nav-jump { display: none; }
+  .nav-jump:not(.nav-toolchain) { display: none; }
 }

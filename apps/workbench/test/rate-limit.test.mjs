@@ -10,6 +10,8 @@ it('isRateLimited covers POSTs and live lookups, not badges or registry reads', 
   assert.equal(isRateLimited('GET', '/v1/mint/EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v'), true);
   assert.equal(isRateLimited('GET', '/api/inspect'), true);
   assert.equal(isRateLimited('GET', PROG), true);
+  assert.equal(isRateLimited('GET', '/v1/github/toolchain'), true);
+  assert.equal(isRateLimited('OPTIONS', '/v1/github/toolchain'), false);
   assert.equal(isRateLimited('GET', `${PROG}/badge.svg`), false);
   assert.equal(isRateLimited('GET', '/v1/tools'), false);
   assert.equal(isRateLimited('OPTIONS', '/mcp'), false);

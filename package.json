@@ -21,7 +21,7 @@
     "test:prove": "node --test \"packages/prove/test/*.test.mjs\"",
     "test:mcp": "node --test packages/mcp/test/mcp.test.mjs packages/mcp/test/listings.test.mjs",
     "test:cli": "node --test packages/cli/test/cli.test.mjs",
-    "test:workbench": "node --test apps/workbench/test/workbench.test.mjs apps/workbench/test/mint-route.test.mjs apps/workbench/test/programs.test.mjs apps/workbench/test/rate-limit.test.mjs apps/workbench/test/status.test.mjs",
+    "test:workbench": "npm test --workspace @leansvm/workbench",
     "test": "node scripts/run-all.mjs"
   }
 }

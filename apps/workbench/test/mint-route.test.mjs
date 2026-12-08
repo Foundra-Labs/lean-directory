@@ -107,6 +107,19 @@ describe('upstream budget', () => {
     await get(`/v1/mint/${USDC}`, { fetchImpl });
     assert.equal(rpc.calls.length, 2);
   });
+
+  it('cancels an oversized upstream stream before buffering a response snapshot', async () => {
+    let cancelled = false;
+    const body = new ReadableStream({
+      start(controller) { controller.enqueue(new Uint8Array(9)); },
+      cancel() { cancelled = true; },
+    });
+    const fetchImpl = createUpstreamBudget({ fetchImpl: async () => new Response(body), maxResponseBytes: 8 });
+    const res = await fetchImpl('https://example.test/body');
+    assert.equal(res.status, 413);
+    assert.equal(res.body, null);
+    assert.equal(cancelled, true);
+  });
 });
 
 describe('mint route', () => {

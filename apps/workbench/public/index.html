@@ -33,6 +33,7 @@
     </a>
     <span class="nav-gap"></span>
     <a class="nav-link nav-jump" href="#endpoints">Endpoints</a>
+    <a class="nav-link nav-jump nav-toolchain" href="#github">Toolchain</a>
     <a class="nav-link nav-jump" href="#registry">Registry</a>
     <a class="nav-link" data-href="/v1" target="_blank" rel="noopener">API<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></svg></a>
     <button class="theme" type="button" id="theme" aria-label="Dark theme" aria-pressed="false">
@@ -122,6 +123,7 @@
       <li><a class="row" data-href="/v1/tools" target="_blank" rel="noopener"><span class="c-name mono">/v1/tools</span><span class="c-what">Every tool with its manifest. Filter with <code>q</code>, <code>tier</code> or <code>category</code>.</span><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></svg></a></li>
       <li><a class="row" data-href="/v1/tools/svm-model" target="_blank" rel="noopener"><span class="c-name mono">/v1/tools/:slug</span><span class="c-what">One tool: summary, licence, Lean toolchain, install commands and changelog.</span><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></svg></a></li>
       <li><a class="row" data-href="/v1/tools/svm-model/verify" target="_blank" rel="noopener"><span class="c-name mono">/v1/tools/:slug/verify</span><span class="c-what">The kernel check: build result, theorem count, axioms, <code>sorry</code> count and SHA-256 hashes.</span><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></svg></a></li>
+      <li><a class="row" data-href="/v1/github/toolchain?repo=Foundra-Labs%2Freceipt_anchor" target="_blank" rel="noopener"><span class="c-name mono">/v1/github/toolchain</span><span class="c-what">Read the Lean toolchain declared at a public GitHub repository’s default-branch commit.</span><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></svg></a></li>
       <li><a class="row" data-href="/v1/init?template=full" target="_blank" rel="noopener"><span class="c-name mono">/v1/init?template=</span><span class="c-what">A starter Lake project as a list of files, pinned to Core source hashes.</span><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></svg></a></li>
       <li><a class="row" data-href="/v1/diff/svm-model" target="_blank" rel="noopener"><span class="c-name mono">/v1/diff/:slug</span><span class="c-what">Changes between two versions, with a breaking flag and migration notes.</span><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></svg></a></li>
       <li><a class="row" data-href="/v1/schema" target="_blank" rel="noopener"><span class="c-name mono">/v1/schema</span><span class="c-what">The JSON Schema for a tool manifest, with the acceptance rules.</span><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></svg></a></li>
@@ -133,6 +135,28 @@
       <li><div class="row"><span class="c-name mono">POST /v1/firewall/check</span><span class="c-what">Static pre-sign check on top-level Solana transaction instructions. No RPC; prefer <code>lean-solana firewall</code> to keep transactions local.</span><span></span></div></li>
       <li><div class="row"><span class="c-name mono">POST /mcp</span><span class="c-what">Stateless Streamable HTTP MCP server with the registry, mint, program and transaction tools.</span><span></span></div></li>
     </ul>
+  </section>
+
+  <section class="sec" id="github" aria-labelledby="github-h">
+    <div class="sec-head">
+      <h2 class="sec-h" id="github-h">Check a Lean 4 toolchain on GitHub</h2>
+      <p class="sec-p">Read the root <code>lean-toolchain</code> file at the current default-branch commit of a public repository.</p>
+    </div>
+    <form class="github-check" id="github-form" action="/v1/github/toolchain" method="get">
+      <label for="github-repo">GitHub repository</label>
+      <div class="github-controls">
+        <input class="mono" id="github-repo" name="repo" type="text" value="Foundra-Labs/receipt_anchor" autocapitalize="off" autocomplete="off" spellcheck="false" maxlength="160" aria-describedby="github-hint" required>
+        <button class="btn" id="github-submit" type="submit">Check toolchain</button>
+      </div>
+      <p class="github-hint" id="github-hint">Enter <code>owner/repo</code> or a GitHub repository URL.</p>
+      <p class="github-status" id="github-status" role="status"></p>
+      <dl class="github-result" id="github-result" hidden>
+        <div><dt>Repository</dt><dd id="github-repository"></dd></div>
+        <div><dt>Commit</dt><dd><code id="github-commit"></code></dd></div>
+        <div id="github-toolchain-row" hidden><dt>Declared toolchain</dt><dd><code id="github-toolchain"></code></dd></div>
+      </dl>
+      <a class="ep" id="github-source" target="_blank" rel="noopener" hidden>View lean-toolchain on GitHub</a>
+    </form>
   </section>
 
   <section class="sec" id="registry" aria-labelledby="reg-h">
@@ -204,6 +228,7 @@
 <footer class="foot">
   <p class="status-line" data-state="stale" aria-live="polite"><a id="status-line" data-href="/v1/status" target="_blank" rel="noopener"><span class="status-mark" aria-hidden="true"></span><span id="status-text">Live checks: loading.</span></a></p>
   <p><a href="/case-studies/raydium-cp-swap/">Case study: three functions from Raydium CP-Swap, checked against a Lean spec</a></p>
+  <p><a href="mailto:info@foundralabs.com">Lean Directory support</a></p>
   <p><span data-name></span> is independent and not affiliated with the Lean FRO or the Solana Foundation.</p>
 </footer>
 

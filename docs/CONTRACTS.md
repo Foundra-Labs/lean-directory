@@ -61,6 +61,7 @@ All seven Lean libraries pin `leanprover/lean4:v4.36.0` in `lean-toolchain`, use
 - `scripts/dev-server.mjs` streams each request into the same `handleApiRequest` on `http://127.0.0.1:4321` (`PORT` overrides), with no Wrangler login.
 - Routes (`handleApiRequest`):
   - `GET /v1`, `/v1/tools`, `/v1/tools/:slug`, `/v1/tools/:slug/verify`, `/v1/init`, `/v1/diff/:slug`, `/v1/schema`
+  - `GET /v1/github/toolchain?repo=<owner>/<repo>` accepts a public GitHub repository coordinate or `https://github.com/owner/repo` URL. It resolves the default commit through GitHub REST and reads the repository's root `lean-toolchain` at that SHA. The result contains `status`, `repository`, `commit`, `toolchain`, `sourceUrl`, and `checkedAt`. `declared`, `missing`, and `invalid` return `200` and are cached for up to five minutes. Bad input returns `400`, no public default commit returns `404`, and GitHub or upstream quota failures return `503`. The public client rate limit returns `429`.
   - `GET /v1/mint/:address` and the legacy `GET /api/inspect?mint=`: one handler, one cache key, status from the result's `httpStatus`
   - `GET /v1/programs`, `GET /v1/programs/:programId`, `GET /v1/programs/:programId/badge.svg`
   - `POST /v1/firewall/check`: `evaluateTxFirewall`, no RPC (`resolveAltsViaRpc` is refused with `400`)

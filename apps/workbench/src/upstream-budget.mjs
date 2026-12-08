@@ -8,6 +8,7 @@
 // - failures (network error, 429, 5xx) are replayed for `negativeTtlMs` without a new call
 // - nothing is ever retried, 429 included
 // Errors never carry the request URL: it can hold an RPC API key.
+import { readBodyLimited } from './body-limit.mjs';
 
 export const RETRY_AFTER_SECONDS = 5;
 
@@ -51,6 +52,7 @@ export function createUpstreamBudget({
   negativeTtlMs = RETRY_AFTER_SECONDS * 1000,
   maxNegativeEntries = 512,
   maxNegativeBytes = 256 * 1024,
+  maxResponseBytes = Infinity,
   now = Date.now,
 } = {}) {
   const inflight = new Map(); // key -> Promise<snapshot>; bounded by maxConcurrent
@@ -112,7 +114,17 @@ export function createUpstreamBudget({
     let snapshot;
     try {
       const res = await fetchImpl(input, init);
-      snapshot = { status: res.status, headers: [...res.headers], body: await res.arrayBuffer() };
+      if (maxResponseBytes === Infinity) {
+        snapshot = { status: res.status, headers: [...res.headers], body: await res.arrayBuffer() };
+      } else {
+        const read = await readBodyLimited(res, maxResponseBytes);
+        if (read.ok) {
+          snapshot = { status: res.status, headers: [...res.headers], body: read.bytes };
+        } else {
+          if (res.body && !res.body.locked) void res.body.cancel().catch(() => {});
+          snapshot = { status: 413 };
+        }
+      }
     } catch (err) {
       // Keep only the error class; the message may embed the URL.
       snapshot = { error: err?.name === 'AbortError' ? 'AbortError' : 'NetworkError' };

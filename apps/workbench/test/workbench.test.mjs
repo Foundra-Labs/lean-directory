@@ -319,6 +319,56 @@ describe('Wave 1 routes wired in the Worker', () => {
   });
 });
 
+describe('GitHub toolchain endpoint', () => {
+  const path = '/v1/github/toolchain';
+  const request = (repo) => new Request(`https://lean.directory${path}?${new URLSearchParams({ repo })}`);
+  const commit = '760cef1d4ad4839643bb6e34a7f7fca5ebf73bca';
+
+  it('publishes the endpoint and shares the five-minute cache across valid input formats', async () => {
+    const index = await handleApiRequest(new Request('https://lean.directory/v1'));
+    assert.equal((await index.json()).endpoints.githubToolchain, `${path}?repo=<owner>/<repo>`);
+
+    const store = new Map();
+    const cache = {
+      match: async (key) => store.get(key)?.clone(),
+      put: async (key, res) => store.set(key, res),
+    };
+    const calls = [];
+    const fetchImpl = async (url) => {
+      calls.push(url);
+      return new Response(calls.length === 1 ? commit : 'leanprover/lean4:v4.36.0\n');
+    };
+
+    const first = await handleApiRequest(request('Foundra-Labs/receipt_anchor'), {}, { cache, fetchImpl });
+    assert.equal(first.status, 200);
+    assert.equal(first.headers.get('cache-control'), 'public, max-age=300');
+    assert.equal(first.headers.get('access-control-allow-origin'), '*');
+    const body = await first.json();
+    assert.equal(body.toolchain, 'leanprover/lean4:v4.36.0');
+    assert.equal(body.commit, commit);
+
+    const alias = await handleApiRequest(request('https://github.com/Foundra-Labs/Receipt_Anchor/'), {}, { cache, fetchImpl });
+    assert.deepEqual(await alias.json(), body);
+    assert.equal(calls.length, 2);
+  });
+
+  it('rejects bad repository URLs before fetching and reports missing or unavailable upstream results', async () => {
+    const invalid = await handleApiRequest(request('https://example.com/owner/repo'), {}, {
+      fetchImpl: () => assert.fail('invalid URL must not cause an upstream request'),
+    });
+    assert.equal(invalid.status, 400);
+
+    for (const [upstream, status, outcome] of [[404, 404, 'not_found'], [429, 503, 'unavailable']]) {
+      const res = await handleApiRequest(request('owner/repo'), {}, {
+        fetchImpl: async () => new Response(null, { status: upstream }),
+      });
+      assert.equal(res.status, status);
+      assert.equal((await res.json()).status, outcome);
+      assert.equal(res.headers.get('cache-control'), 'no-store');
+    }
+  });
+});
+
 describe('UI-BAR.md and DESIGN.md static compliance', () => {
   const html = readFileSync(resolve(PUBLIC, 'index.html'), 'utf8');
   const css = readFileSync(resolve(PUBLIC, 'styles.css'), 'utf8');
