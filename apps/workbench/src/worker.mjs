@@ -14,6 +14,8 @@ import { PROGRAMS_INDEX } from '../../../registry/programs.index.mjs';
 import { TOOL_SCHEMA } from '../../../registry/schema.mjs';
 import { VALID_TEMPLATES, buildStarterProject, buildToolDiff } from '../../../registry/templates.mjs';
 import { readJsonLimited } from './body-limit.mjs';
+import { compareGitHubLeanPins, parseGitHubCommit } from './github-lean-pins.mjs';
+import { parseGitHubRepository, readGitHubToolchain } from './github-toolchain.mjs';
 import { handleMintRequest, mintCacheKey } from './mint-route.mjs';
 import { handleProgramsRequest, programCacheKey } from './programs.mjs';
 import { getStatus } from './status.mjs';
@@ -21,6 +23,10 @@ import { createUpstreamBudget } from './upstream-budget.mjs';
 
 // One upstream budget per isolate, shared by /v1/mint, /api/inspect, /v1/programs and /mcp.
 let isolateBudget = null;
+let githubBudget = null;
+
+const GITHUB_TOOLCHAIN_PATH = '/v1/github/toolchain';
+const GITHUB_PINS_PATH = '/v1/github/pins';
 
 const JSON_HEADERS = {
   'content-type': 'application/json; charset=utf-8',
@@ -38,9 +44,10 @@ function json(data, status = 200) {
 /** Paths the Worker answers itself; everything else is a static asset. dev-server.mjs uses the same test. */
 export const isApiPath = (p) => p === '/mcp' || p === '/v1' || p.startsWith('/v1/') || p.startsWith('/api/');
 
-/** Requests that cost an upstream call or a parse: every POST, plus live mint and program lookups. Badges stay open (GitHub fetches them from a few shared IPs). */
+/** Rate-limit POSTs and live lookups. Badges stay open because GitHub fetches them from a few shared IPs. */
 export const isRateLimited = (method, p) =>
   method === 'POST' || p.startsWith('/v1/mint/') || p === '/api/inspect' ||
+  (method === 'GET' && (p === GITHUB_TOOLCHAIN_PATH || p === GITHUB_PINS_PATH)) ||
   (p.startsWith('/v1/programs/') && !p.endsWith('/badge.svg'));
 
 const DEMO_POST_ROUTES = {
@@ -120,6 +127,58 @@ export async function handleApiRequest(request, env = {}, opts = {}) {
   const programsRes = await handleProgramsRequest(request, env, upstream);
   if (programsRes) return programsRes;
 
+  if (path === GITHUB_TOOLCHAIN_PATH || path === GITHUB_PINS_PATH) {
+    const comparing = path === GITHUB_PINS_PATH;
+    if (request.method !== 'GET') {
+      const response = json({ error: 'Method not allowed' }, 405);
+      response.headers.set('allow', 'GET, OPTIONS');
+      return response;
+    }
+    const repository = parseGitHubRepository(url.searchParams.get('repo'));
+    if (!repository) return json({ error: 'Enter a GitHub repository as owner/repo or its https://github.com URL.' }, 400);
+
+    // Normalize aliases and discard query parameters that cannot affect the lookup.
+    const cacheUrl = new URL(path, url.origin);
+    cacheUrl.searchParams.set('repo', repository);
+    let tested;
+    let candidate;
+    if (comparing) {
+      tested = parseGitHubCommit(url.searchParams.get('tested'));
+      candidate = parseGitHubCommit(url.searchParams.get('candidate'));
+      if (!tested || !candidate) return json({ error: 'Enter full 40-character Git commit SHAs for both revisions.' }, 400);
+      cacheUrl.searchParams.set('tested', tested);
+      cacheUrl.searchParams.set('candidate', candidate);
+    }
+    const cached = await upstream.cache?.match(cacheUrl.href);
+    if (cached) return cached;
+
+    // Keep GitHub lookups on their own budget so a GitHub outage cannot exhaust the RPC budget.
+    const fetchImpl = opts.fetchImpl ?? (githubBudget ??= createUpstreamBudget({
+      maxConcurrent: 4,
+      maxCalls: 20,
+      maxResponseBytes: 256 * 1024,
+    }));
+    const result = comparing
+      ? await compareGitHubLeanPins({ repository, tested, candidate, fetchImpl })
+      : await readGitHubToolchain({ repository, fetchImpl, now: opts.now });
+    if (result.status === 'unavailable' || (result.status === 'indeterminate' && result.files.length === 0)) {
+      return json({ ...result, error: 'GitHub lookup is temporarily unavailable.' }, 503);
+    }
+    if (result.status === 'not_found') {
+      const error = comparing ? 'At least one commit could not be found in that public GitHub repository.'
+        : 'No public GitHub repository with a default commit was found.';
+      return json({ ...result, error }, 404);
+    }
+    if (result.status === 'indeterminate' || result.files?.some(
+      (file) => file.tested.status === 'unavailable' || file.candidate.status === 'unavailable',
+    )) return json(result);
+
+    const response = json(result);
+    response.headers.set('cache-control', 'public, max-age=300');
+    await upstream.cache?.put(cacheUrl.href, response.clone());
+    return response;
+  }
+
   // Not rate limited: at most one source read per RAW_CACHE_MS per cache, the rest is arithmetic.
   // no-store: every answer is evaluated against the clock, so no copy may outlive it.
   if (path === '/v1/status') {
@@ -150,7 +209,11 @@ export async function handleApiRequest(request, env = {}, opts = {}) {
       registrySha256: REGISTRY.registrySha256,
       generatedAt: REGISTRY.generatedAt,
       stats: REGISTRY.stats,
-      endpoints: REGISTRY.endpoints,
+      endpoints: {
+        ...REGISTRY.endpoints,
+        githubToolchain: `${GITHUB_TOOLCHAIN_PATH}?repo=<owner>/<repo>`,
+        githubPins: `${GITHUB_PINS_PATH}?repo=<owner>/<repo>&tested=<sha>&candidate=<sha>`,
+      },
       templates: VALID_TEMPLATES,
     });
   }

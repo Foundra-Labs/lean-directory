@@ -16,11 +16,10 @@ const plural = (n, one, many) => `${fmt(n)} ${n === 1 ? one : many}`;
 const sum = (xs) => xs.reduce((a, b) => a + b, 0);
 const ICON_COPY = '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>';
 
-// Local review reads the workbench dev server; anywhere else the Worker serves /v1 on the page's own origin.
+// The dev server and the Worker both serve /v1 on the page's own origin.
 function apiBase(raw) {
-  const local = ['localhost', '127.0.0.1', '[::1]'].includes(location.hostname);
   try {
-    const u = new URL(raw || (local ? 'http://127.0.0.1:4322' : location.origin));
+    const u = new URL(raw || location.origin);
     if (u.protocol === 'http:' || u.protocol === 'https:') return u.href.replace(/\/+$/, '');
   } catch { /* fall through */ }
   return null; // not http(s): shown as the down state, never used as a link
@@ -33,7 +32,11 @@ async function get(path) {
   catch (e) { throw new Error(e.name === 'TimeoutError' ? 'no answer within 8 seconds' : 'nothing answered at that address'); }
   let body = null;
   try { body = await res.json(); } catch { /* not JSON */ }
-  if (!res.ok || !body || body.ok === false) throw new Error(body?.error || `HTTP ${res.status}`);
+  if (!res.ok || !body || body.ok === false) {
+    const error = new Error(body?.error || `HTTP ${res.status}`);
+    error.status = res.status;
+    throw error;
+  }
   return body;
 }
 
@@ -147,6 +150,150 @@ function toolRow(t, href, figure) {
       <span class="c-num">${figure == null ? '' : fmt(figure)}</span>
     </${tag.split(' ')[0]}></li>`;
 }
+
+const GITHUB_PIN_SOURCE = /^https:\/\/github\.com\/[a-z0-9-]+\/[a-z0-9_.-]+\/blob\/[a-f0-9]{40}\/(?:lean-toolchain|lake-manifest\.json)$/i;
+
+function pinnedGitHubSource(url, repository, commit, path) {
+  const expected = `https://github.com/${repository}/blob/${commit}/${path}`;
+  return url === expected && GITHUB_PIN_SOURCE.test(expected) ? expected : null;
+}
+
+$('github-form').addEventListener('submit', async (event) => {
+  event.preventDefault();
+  const input = $('github-repo');
+  const button = $('github-submit');
+  const status = $('github-status');
+  const result = $('github-result');
+  const source = $('github-source');
+  const repo = input.value.trim();
+
+  button.disabled = true;
+  result.hidden = true;
+  source.hidden = true;
+  source.removeAttribute('href');
+  status.textContent = 'Checking GitHub…';
+
+  try {
+    const data = await get(`/v1/github/toolchain?${new URLSearchParams({ repo })}`);
+    switch (data.status) {
+      case 'declared':
+        status.textContent = 'Found a toolchain declaration.';
+        break;
+      case 'missing':
+        status.textContent = 'No root lean-toolchain file at this commit.';
+        break;
+      case 'invalid':
+        status.textContent = 'The root lean-toolchain file has no valid toolchain declaration.';
+        break;
+      default:
+        status.textContent = 'GitHub could not be checked. Try again shortly.';
+        return;
+    }
+
+    $('github-repository').textContent = data.repository;
+    $('github-commit').textContent = data.commit;
+    $('github-toolchain').textContent = data.toolchain;
+    $('github-toolchain-row').hidden = data.status !== 'declared';
+    result.hidden = false;
+
+    const sourceUrl = pinnedGitHubSource(data.sourceUrl, data.repository, data.commit, 'lean-toolchain');
+    if (sourceUrl) {
+      source.href = sourceUrl;
+      source.hidden = false;
+    }
+  } catch (error) {
+    switch (error.status) {
+      case 400:
+        status.textContent = 'Enter a GitHub repository as owner/repo or a GitHub repository URL.';
+        break;
+      case 404:
+        status.textContent = 'GitHub could not find a public repository at that address.';
+        break;
+      case 429:
+        status.textContent = 'Too many checks. Try again in a minute.';
+        break;
+      default:
+        status.textContent = 'GitHub could not be checked. Try again shortly.';
+    }
+  } finally {
+    button.disabled = false;
+  }
+});
+
+const PIN_COMPARISON_SUMMARY = {
+  same: 'Both pin files match byte for byte.',
+  different: 'The commits have different pin inputs.',
+  indeterminate: 'The available files do not establish whether the pins match.',
+};
+const PIN_FILE_COMPARISON = { same: 'Identical', different: 'Different', indeterminate: 'Undetermined' };
+
+function pinEvidence(side, label, repository, commit, path) {
+  if (side.status !== 'present') {
+    const detail = side.status === 'missing' ? 'Missing at this commit' : 'Could not read at this commit';
+    return `<div><dt>${label}</dt><dd>${detail}</dd></div>`;
+  }
+
+  const sourceUrl = pinnedGitHubSource(side.sourceUrl, repository, commit, path);
+  const source = sourceUrl
+    ? `<a href="${esc(sourceUrl)}" target="_blank" rel="noopener" aria-label="View ${esc(path)} at the ${label.toLowerCase()} commit on GitHub">View on GitHub</a>`
+    : 'Present';
+  return `<div><dt>${label}</dt><dd>${source}<span class="pin-hash">SHA-256 <code>${esc(side.sha256)}</code></span></dd></div>`;
+}
+
+$('pins-example').addEventListener('click', () => {
+  const example = new URL($('pins-example-api').dataset.href, location.origin).searchParams;
+  $('pins-repo').value = example.get('repo');
+  $('pins-tested').value = example.get('tested');
+  $('pins-candidate').value = example.get('candidate');
+  $('pins-repo').focus();
+});
+
+$('pins-form').addEventListener('submit', async (event) => {
+  event.preventDefault();
+  const button = $('pins-submit');
+  const status = $('pins-status');
+  const result = $('pins-result');
+  const params = new URLSearchParams({
+    repo: $('pins-repo').value.trim(),
+    tested: $('pins-tested').value.trim(),
+    candidate: $('pins-candidate').value.trim(),
+  });
+
+  button.disabled = true;
+  result.hidden = true;
+  status.textContent = 'Reading pin files from GitHub…';
+
+  try {
+    const data = await get(`/v1/github/pins?${params}`);
+    if (!Object.hasOwn(PIN_COMPARISON_SUMMARY, data.status)) throw new Error('Unexpected pin comparison');
+
+    $('pins-compared-repo').textContent = data.repository;
+    $('pins-compared-tested').textContent = data.tested;
+    $('pins-compared-candidate').textContent = data.candidate;
+    $('pins-files').innerHTML = data.files.map(({ path, status: comparison, tested, candidate }) => `<li class="pin-file">
+      <div class="pin-file-title"><h4><code>${esc(path)}</code></h4><span>${esc(PIN_FILE_COMPARISON[comparison])}</span></div>
+      <dl>${pinEvidence(tested, 'Tested', data.repository, data.tested, path)}${pinEvidence(candidate, 'Candidate', data.repository, data.candidate, path)}</dl>
+    </li>`).join('');
+    result.hidden = false;
+    status.textContent = PIN_COMPARISON_SUMMARY[data.status];
+  } catch (error) {
+    switch (error.status) {
+      case 400:
+        status.textContent = 'Enter a public GitHub repository and two full 40-character commit SHAs.';
+        break;
+      case 404:
+        status.textContent = 'GitHub could not find the public repository or one of the commits.';
+        break;
+      case 429:
+        status.textContent = 'Too many checks. Try again in a minute.';
+        break;
+      default:
+        status.textContent = 'The pins could not be compared. Try again shortly.';
+    }
+  } finally {
+    button.disabled = false;
+  }
+});
 
 /* ---------------- the example: one real request, its real response ---------------- */
 // shortcut: a regex painter, fine for this response; it would mis-colour a string holding an escaped quote.

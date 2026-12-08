@@ -319,6 +319,103 @@ describe('Wave 1 routes wired in the Worker', () => {
   });
 });
 
+describe('GitHub toolchain endpoint', () => {
+  const path = '/v1/github/toolchain';
+  const request = (repo) => new Request(`https://lean.directory${path}?${new URLSearchParams({ repo })}`);
+  const commit = '760cef1d4ad4839643bb6e34a7f7fca5ebf73bca';
+
+  it('publishes the endpoint and shares the five-minute cache across valid input formats', async () => {
+    const index = await handleApiRequest(new Request('https://lean.directory/v1'));
+    assert.equal((await index.json()).endpoints.githubToolchain, `${path}?repo=<owner>/<repo>`);
+
+    const store = new Map();
+    const cache = {
+      match: async (key) => store.get(key)?.clone(),
+      put: async (key, res) => store.set(key, res),
+    };
+    const calls = [];
+    const fetchImpl = async (url) => {
+      calls.push(url);
+      return new Response(calls.length === 1 ? commit : 'leanprover/lean4:v4.36.0\n');
+    };
+
+    const first = await handleApiRequest(request('Foundra-Labs/receipt_anchor'), {}, { cache, fetchImpl });
+    assert.equal(first.status, 200);
+    assert.equal(first.headers.get('cache-control'), 'public, max-age=300');
+    assert.equal(first.headers.get('access-control-allow-origin'), '*');
+    const body = await first.json();
+    assert.equal(body.toolchain, 'leanprover/lean4:v4.36.0');
+    assert.equal(body.commit, commit);
+
+    const alias = await handleApiRequest(request('https://github.com/Foundra-Labs/Receipt_Anchor/'), {}, { cache, fetchImpl });
+    assert.deepEqual(await alias.json(), body);
+    assert.equal(calls.length, 2);
+  });
+
+  it('rejects bad repository URLs before fetching and reports missing or unavailable upstream results', async () => {
+    const invalid = await handleApiRequest(request('https://example.com/owner/repo'), {}, {
+      fetchImpl: () => assert.fail('invalid URL must not cause an upstream request'),
+    });
+    assert.equal(invalid.status, 400);
+
+    for (const [upstream, status, outcome] of [[404, 404, 'not_found'], [429, 503, 'unavailable']]) {
+      const res = await handleApiRequest(request('owner/repo'), {}, {
+        fetchImpl: async () => new Response(null, { status: upstream }),
+      });
+      assert.equal(res.status, status);
+      assert.equal((await res.json()).status, outcome);
+      assert.equal(res.headers.get('cache-control'), 'no-store');
+    }
+  });
+});
+
+describe('GitHub pin comparison endpoint', () => {
+  const tested = 'a'.repeat(40);
+  const candidate = 'b'.repeat(40);
+  const path = '/v1/github/pins';
+  const request = (params = {}) => new Request(`https://lean.directory${path}?${new URLSearchParams({
+    repo: 'Foundra-Labs/receipt_anchor', tested, candidate, ...params,
+  })}`);
+
+  it('advertises the endpoint and rejects mutable references before calling GitHub', async () => {
+    const index = await handleApiRequest(new Request('https://lean.directory/v1'));
+    assert.equal((await index.json()).endpoints.githubPins, `${path}?repo=<owner>/<repo>&tested=<sha>&candidate=<sha>`);
+    const invalid = await handleApiRequest(request({ candidate: 'main' }), {}, {
+      fetchImpl: () => assert.fail('branches must not cause upstream requests'),
+    });
+    assert.equal(invalid.status, 400);
+  });
+
+  it('shows a proven mismatch with partial evidence and leaves it uncached', async () => {
+    const fetchImpl = async (url) => {
+      const { pathname, searchParams } = new URL(url);
+      const tail = pathname.split('/').at(-1);
+      if (pathname.includes('/commits/')) return new Response(tail);
+      if (tail === 'lake-manifest.json') return new Response(null, { status: 429 });
+      const bytes = Buffer.from(searchParams.get('ref') === tested ? 'v4.35.0\n' : 'v4.36.0\n');
+      return Response.json({ type: 'file', path: tail, encoding: 'base64', content: bytes.toString('base64'), size: bytes.length });
+    };
+    const response = await handleApiRequest(request(), {}, { fetchImpl });
+    assert.equal(response.status, 200);
+    assert.equal(response.headers.get('cache-control'), 'no-store');
+    const result = await response.json();
+    assert.equal(result.status, 'different');
+    assert.deepEqual(result.files.map((file) => [file.path, file.status]), [
+      ['lean-toolchain', 'different'], ['lake-manifest.json', 'indeterminate'],
+    ]);
+  });
+
+  it('distinguishes an absent commit from an unavailable GitHub API', async () => {
+    for (const [upstream, status, evidence] of [[404, 404, 'not_found'], [429, 503, 'indeterminate']]) {
+      const response = await handleApiRequest(request(), {}, {
+        fetchImpl: async () => new Response(null, { status: upstream }),
+      });
+      assert.equal(response.status, status);
+      assert.equal((await response.json()).status, evidence);
+    }
+  });
+});
+
 describe('UI-BAR.md and DESIGN.md static compliance', () => {
   const html = readFileSync(resolve(PUBLIC, 'index.html'), 'utf8');
   const css = readFileSync(resolve(PUBLIC, 'styles.css'), 'utf8');
