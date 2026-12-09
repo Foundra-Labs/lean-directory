@@ -145,7 +145,7 @@ export async function handleApiRequest(request, env = {}, opts = {}) {
     if (comparing) {
       tested = parseGitHubCommit(url.searchParams.get('tested'));
       candidate = parseGitHubCommit(url.searchParams.get('candidate'));
-      if (!tested || !candidate) return json({ error: 'Enter full 40-character Git commit SHAs for both revisions.' }, 400);
+      if (!tested || !candidate) return json({ error: 'Enter full Git commit SHAs of 40 or 64 hexadecimal characters.' }, 400);
       cacheUrl.searchParams.set('tested', tested);
       cacheUrl.searchParams.set('candidate', candidate);
     }

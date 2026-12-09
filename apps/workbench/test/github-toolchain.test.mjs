@@ -49,6 +49,22 @@ test('reads the public repository HEAD then the toolchain at that exact commit',
   });
 });
 
+test('resolves and links the full SHA-256 commit returned for a GitHub repository', async () => {
+  const sha256 = 'd'.repeat(64);
+  const result = await readGitHubToolchain({
+    repository,
+    now,
+    fetchImpl: async (url) => {
+      if (url.endsWith('/commits/HEAD')) return new Response(`${sha256.toUpperCase()}\r\n`);
+      assert.equal(new URL(url).searchParams.get('ref'), sha256);
+      return new Response('leanprover/lean4:v4.36.0\n');
+    },
+  });
+  assert.equal(result.status, 'declared');
+  assert.equal(result.commit, sha256);
+  assert.equal(result.sourceUrl, `https://github.com/${repository}/blob/${sha256}/lean-toolchain`);
+});
+
 test('distinguishes a missing public repo, missing file, invalid declaration, and GitHub failures', async () => {
   async function lookup(head, body) {
     const responses = [head, body];

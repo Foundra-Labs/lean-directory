@@ -38,13 +38,27 @@ test('requires full GitHub commit SHAs and never fetches for malformed input', a
   assert.equal(parseGitHubCommit(tested.toUpperCase()), tested);
   const { fetchImpl, calls } = github();
 
-  for (const invalid of ['main', 'deadbeef', 'x'.repeat(40), `${tested}/`, `${tested}\n`, null]) {
+  for (const invalid of ['main', 'deadbeef', 'a'.repeat(41), 'a'.repeat(63), 'a'.repeat(65), 'x'.repeat(40), `${tested}/`, `${tested}\n`, null]) {
     assert.equal(parseGitHubCommit(invalid), null);
     const result = await compareGitHubLeanPins({ repository, tested: invalid, candidate, fetchImpl });
     assert.equal(result.status, 'indeterminate');
     assert.deepEqual(result.files, []);
   }
   assert.equal(calls.length, 0);
+});
+
+test('compares files at two full SHA-256 commits while preserving their source links', async () => {
+  const testedSha = 'a'.repeat(64);
+  const candidateSha = 'b'.repeat(64);
+  const { fetchImpl } = github({ files: { [testedSha]: pinFiles(), [candidateSha]: pinFiles() } });
+  const result = await compareGitHubLeanPins({ repository, tested: testedSha.toUpperCase(), candidate: candidateSha, fetchImpl });
+  assert.equal(result.status, 'same');
+  assert.equal(result.tested, testedSha);
+  assert.equal(result.candidate, candidateSha);
+  for (const file of result.files) {
+    assert.equal(file.tested.sourceUrl, `https://github.com/${repository}/blob/${testedSha}/${file.path}`);
+    assert.equal(file.candidate.sourceUrl, `https://github.com/${repository}/blob/${candidateSha}/${file.path}`);
+  }
 });
 
 test('verified matching blobs return exact provenance without returning file contents', async () => {
