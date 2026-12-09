@@ -3,11 +3,12 @@ import { readBodyLimited } from './body-limit.mjs';
 export const GITHUB_API = 'https://api.github.com';
 const API_VERSION = '2022-11-28';
 const LOOKUP_TIMEOUT_MS = 5_000;
+const MAX_COMMIT_RESPONSE_BYTES = 64 + 2; // SHA-256 ID plus an optional line ending.
 const MAX_TOOLCHAIN_BYTES = 512;
 
 const OWNER = /^[a-z0-9](?:[a-z0-9]|-(?=[a-z0-9])){0,38}$/i;
 const REPO = /^[a-z0-9_.-]{1,100}$/i;
-export const GITHUB_SHA = /^[0-9a-f]{40}$/i;
+export const GITHUB_SHA = /^(?:[0-9a-f]{40}|[0-9a-f]{64})$/i;
 const ELAN_TOOLCHAIN = /^(?:[a-z0-9][a-z0-9._-]*\/[a-z0-9][a-z0-9._-]*:)?[a-z0-9][a-z0-9._+-]*$/i;
 
 export function parseGitHubRepository(input) {
@@ -54,7 +55,7 @@ export async function readGitHubCommit(repository, ref, { fetchImpl, signal }) {
     });
     if (response.status === 404 || response.status === 409) return { status: 'not_found', sha: null };
     if (response.status === 200) {
-      const sha = await readSmallText(response, 64);
+      const sha = await readSmallText(response, MAX_COMMIT_RESPONSE_BYTES);
       if (sha && GITHUB_SHA.test(sha)) return { status: 'found', sha: sha.toLowerCase() };
     }
   } catch { /* GitHub response or connection unavailable */ }

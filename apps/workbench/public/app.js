@@ -151,7 +151,7 @@ function toolRow(t, href, figure) {
     </${tag.split(' ')[0]}></li>`;
 }
 
-const GITHUB_PIN_SOURCE = /^https:\/\/github\.com\/[a-z0-9-]+\/[a-z0-9_.-]+\/blob\/[a-f0-9]{40}\/(?:lean-toolchain|lake-manifest\.json)$/i;
+const GITHUB_PIN_SOURCE = /^https:\/\/github\.com\/[a-z0-9-]+\/[a-z0-9_.-]+\/blob\/(?:[a-f0-9]{40}|[a-f0-9]{64})\/(?:lean-toolchain|lake-manifest\.json)$/i;
 
 function pinnedGitHubSource(url, repository, commit, path) {
   const expected = `https://github.com/${repository}/blob/${commit}/${path}`;
@@ -279,7 +279,7 @@ $('pins-form').addEventListener('submit', async (event) => {
   } catch (error) {
     switch (error.status) {
       case 400:
-        status.textContent = 'Enter a public GitHub repository and two full 40-character commit SHAs.';
+        status.textContent = 'Enter a public GitHub repository and two full commit SHAs of 40 or 64 hexadecimal characters.';
         break;
       case 404:
         status.textContent = 'GitHub could not find the public repository or one of the commits.';
