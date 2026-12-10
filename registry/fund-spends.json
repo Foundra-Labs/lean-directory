@@ -7,6 +7,20 @@
       "kind": "buy",
       "what": "Kay bought 8,636,351 $LDR with 5.00 SOL of claimed fees, as a commitment to the community-launched coin. Kay has said these tokens will not be sold.",
       "receipt": null
+    },
+    {
+      "sig": "5BVYTfSTP7RnezUxmCjhsEwnRCH1Gvrof8XhZRjrcYSSM5a1PxBjZkAtMe8kfnE42pmfnfcWRnbADobUwMXVsYBJ",
+      "date": "2026-12-10",
+      "kind": "buy",
+      "what": "Kay bought 8,242,921 $LDR with 13.00 SOL of claimed fees.",
+      "receipt": null
+    },
+    {
+      "sig": "29f31CSZPm27f4TEgpQMAMJ6pC4dPNESWQ1dnSUsuiQ5LyjRp2BWZHfD9gDn9GyaX9Y2SuGLE172XXBYi7pjxvm6",
+      "date": "2026-12-10",
+      "kind": "lock",
+      "what": "Kay locked all 16,879,272 $LDR the fund held in a Streamflow contract for 3 months. Nothing was sold; the SOL paid the contract's rent and fees.",
+      "receipt": null
     }
   ]
 }

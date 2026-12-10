@@ -181,7 +181,7 @@ ${CA_BAR}
     <h1 class="tp-h1">${esc(leaf)}</h1>
     <p class="tp-lede">${esc(tool.summary)}</p>
     ${status}
-    ${mine.length ? `<p class="tp-note">Proof bounties on this listing: ${mine.map((b) => `<a href="/bounties#${esc(b.id)}">${esc(b.title)}</a> (${esc(BOUNTY_STATUS[b.status] ?? b.status)})`).join(' · ')}</p>` : ''}
+    ${mine.length ? `<p class="tp-note">Proof bounties on this listing: ${mine.map((b) => `<a href="/bounties${b.status === 'upcoming' ? '#' : '/'}${esc(b.id)}">${esc(b.title)}</a> (${esc(BOUNTY_STATUS[b.status] ?? b.status)})`).join(' · ')}</p>` : ''}
   </div>
   <div class="band-rule" aria-hidden="true"></div>
 </header>

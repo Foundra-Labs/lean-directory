@@ -6,7 +6,7 @@ Sources were read on 4 Dec 2026. A row marked UNVERIFIED means the directory's o
 
 | Directory | Method | Repo file | Status |
 |---|---|---|---|
-| Official MCP Registry | `mcp-publisher publish` | `server.json`, `mcpName` in the npm package | Published 4 Dec 2026 at 0.4.1; republish 0.6.0 with `mcp-publisher publish` |
+| Official MCP Registry | `mcp-publisher publish` | `server.json`, `mcpName` in the npm package | Published 4 Dec 2026 at 0.4.1; republish 0.7.0 with `mcp-publisher publish` |
 | Glama | Add the GitHub repo, then claim ownership | `glama.json` | Listed at `https://glama.ai/mcp/servers/kaylum54/lean-directory` (200 on 9 Dec 2026) |
 | PulseMCP | Ingests from the Official MCP Registry | none | Ready (no action while submissions are paused) |
 | punkpeye/awesome-mcp-servers | Pull request with a Glama backlink | Glama badge in `README.md` | Waits for the Glama listing |

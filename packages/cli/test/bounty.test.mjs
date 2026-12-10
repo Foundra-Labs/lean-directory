@@ -134,4 +134,8 @@ test('the npm bundle carries the checker, its Lean audit and the bundled bounty 
   const pack = readFileSync(join(ROOT, 'packages/cli/pack.mjs'), 'utf8');
   for (const f of ['scripts/check-bounty.mjs', 'scripts/bounty-audit.lean', 'scripts/audit-listing.mjs', 'registry/bounties.json', 'packages/cli/bin/bounty.mjs']) assert.ok(pack.includes(`'${f}'`), f);
   assert.ok(existsSync(join(ROOT, 'scripts/bounty-audit.lean')));
+  // npm publishes only package.json "files": 0.7.0's first pack left scripts/ out and `bounty` failed on import.
+  const files = JSON.parse(pack.match(/files: (\[[^\]]*\])/)[1].replace(/'/g, '"'));
+  const bundled = [...pack.matchAll(/'((?:packages|registry|scripts)\/[^']+)'/g)].map((m) => m[1].split('/')[0]);
+  for (const top of new Set(bundled)) assert.ok(files.includes(top), `npm "files" leaves out ${top}/`);
 });

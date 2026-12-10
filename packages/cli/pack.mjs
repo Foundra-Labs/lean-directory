@@ -63,7 +63,7 @@ writeFileSync(resolve(out, 'package.json'), JSON.stringify({
   license: src.license,
   type: 'module',
   bin: { 'lean-solana': 'packages/cli/bin/leansvm.mjs' },
-  files: ['packages', 'registry', 'LICENSE', 'README.md'],
+  files: ['packages', 'registry', 'scripts', 'LICENSE', 'README.md'],
   engines: src.engines,
   homepage: 'https://lean.directory',
   repository: { type: 'git', url: 'git+https://github.com/kaylum54/lean-directory.git', directory: 'packages/cli' },

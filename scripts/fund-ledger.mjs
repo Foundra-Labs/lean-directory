@@ -13,6 +13,8 @@ export const FUND = {
 const DUST = 1_000_000; // lamports; incoming transfers below 0.001 SOL are treated as address poisoning
 
 // One row per transaction that touches the fund. Amounts in lamports, from the chain's own balance changes.
+const STREAMFLOW = "strmRqUCoQUgGUan5YhzUZa6KqdzwX5L6FpUxfmKg5m";
+
 export function classify(tx, f = FUND) {
   const keys = tx.transaction.message.accountKeys.map((k) => (typeof k === "string" ? k : k.pubkey));
   const delta = (a) => {
@@ -27,6 +29,8 @@ export function classify(tx, f = FUND) {
   const d = delta(f.wallet);
   const tok = (b) => (b || []).filter((x) => x.owner === f.wallet && x.mint === f.mint).reduce((n, x) => n + BigInt(x.uiTokenAmount.amount), 0n);
   const bought = tok(tx.meta.postTokenBalances) - tok(tx.meta.preTokenBalances);
+  // $LDR moved into a Streamflow contract is locked, not sold: SOL only pays its rent and fees.
+  if (bought < 0n && keys.includes(STREAMFLOW)) return { ...row, kind: "lock", lamports: -d, tokens: (-bought).toString() };
   if (bought !== 0n) return { ...row, kind: bought > 0n ? "buy" : "sell", lamports: -d, tokens: bought.toString() }; // swaps of the coin itself, shown apart from spends
   if (d > 0 && d < DUST) return { ...row, kind: "dust", lamports: d, from: keys[0] };
   if (d < 0) {
@@ -42,7 +46,7 @@ export function totals(rows) {
 }
 
 // Rows that moved money out of the wallet but have no written entry in registry/fund-spends.json.
-export const unexplained = (rows, entries) => rows.filter((r) => ["buy", "sell", "out"].includes(r.kind) && !entries.some((e) => e.sig === r.sig));
+export const unexplained = (rows, entries) => rows.filter((r) => ["buy", "sell", "lock", "out"].includes(r.kind) && !entries.some((e) => e.sig === r.sig));
 
 async function main() {
   const args = process.argv.slice(2);

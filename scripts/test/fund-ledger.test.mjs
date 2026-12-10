@@ -39,6 +39,19 @@ test("a swap into the coin is a buy, not a spend", () => {
   assert.equal(totals([r]).spentOut, 0);
 });
 
+test("moving $LDR into a Streamflow lock is a lock, not a sell, and still needs a written entry", () => {
+  // Shape of 29f31C… (10 Dec 2026): the fund signs Streamflow Create; its $LDR goes to the contract's escrow; SOL pays rent.
+  const t = tx([FUND.wallet, "StreamMeta1", "strmRqUCoQUgGUan5YhzUZa6KqdzwX5L6FpUxfmKg5m"], [125035568164, 0, 1], [124680452939, 355000000, 1]);
+  t.meta.preTokenBalances = [{ owner: FUND.wallet, mint: FUND.mint, uiTokenAmount: { amount: "16879272100464" } }];
+  t.meta.postTokenBalances = [{ owner: FUND.wallet, mint: FUND.mint, uiTokenAmount: { amount: "1" } }];
+  const r = classify(t);
+  assert.equal(r.kind, "lock");
+  assert.equal(r.tokens, "16879272100463");
+  assert.equal(r.lamports, 355115225);
+  assert.equal(totals([r]).soldLdr, 0);
+  assert.deepEqual(unexplained([r], []).map((x) => x.kind), ["lock"]);
+});
+
 test("money out with no written entry is reported", () => {
   const rows = [{ sig: "a", kind: "buy" }, { sig: "b", kind: "out" }, { sig: "c", kind: "claim" }];
   assert.deepEqual(unexplained(rows, [{ sig: "a" }]).map((r) => r.sig), ["b"]);

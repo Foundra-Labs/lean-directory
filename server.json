@@ -3,7 +3,7 @@
   "name": "io.github.kaylum54/lean-directory",
   "title": "Lean Directory",
   "description": "Lean 4 verification registry and live Solana mint, program and transaction checks.",
-  "version": "0.6.0",
+  "version": "0.7.0",
   "websiteUrl": "https://lean.directory",
   "repository": {
     "url": "https://github.com/kaylum54/lean-directory",
@@ -19,7 +19,7 @@
     {
       "registryType": "npm",
       "identifier": "lean-solana",
-      "version": "0.6.0",
+      "version": "0.7.0",
       "runtimeHint": "npx",
       "transport": {
         "type": "stdio"

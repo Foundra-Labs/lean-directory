@@ -21,7 +21,7 @@ import { getStatus } from './status.mjs';
 import { renderToolPage } from './tool-page.mjs';
 import { renderStatementsPage, STATEMENTS } from './statements-page.mjs';
 import { renderProgramsPage } from './programs-page.mjs';
-import { renderFundPage, renderBountiesPage, fundPayload, bountiesPayload, renderBountyMd, renderPolicyMd } from './fund-page.mjs';
+import { renderFundPage, renderBountiesPage, renderBountyPage, fundPayload, bountiesPayload, renderBountyMd, renderPolicyMd } from './fund-page.mjs';
 import { findBounty, bountyDetail } from '../../../registry/bounties.mjs';
 import { handleBetaApply } from './beta-apply.mjs';
 import { createUpstreamBudget, RETRY_AFTER_SECONDS } from './upstream-budget.mjs';
@@ -360,6 +360,9 @@ async function dispatch(request, env, url) {
   if (/^\/bounties\/?$/.test(url.pathname) && request.method === 'GET') return renderBountiesPage();
   const bMd = url.pathname.match(/^\/bounties(?:\/([A-Za-z0-9-]{1,64}))?\.md$/);
   if (bMd && request.method === 'GET') return renderBountyMd(bMd[1]);
+  // ids never contain a dot, so this cannot take a /bounties/<id>.md request
+  const bPage = url.pathname.match(/^\/bounties\/([A-Za-z0-9-]{1,64})\/?$/);
+  if (bPage && request.method === 'GET') return renderBountyPage(bPage[1]);
   if (url.pathname === '/fund-policy.md' && request.method === 'GET') return renderPolicyMd();
   if (/^\/programs\/?$/.test(url.pathname) && request.method === 'GET') return renderProgramsPage(env, { fetchImpl: upstreamBudget() });
   const page = url.pathname.match(/^\/tools\/([a-z0-9-]+)\/?$/);

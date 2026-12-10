@@ -13,7 +13,7 @@ const SUBMIT_REPO = 'https://github.com/kaylum54/lean-directory';
 export const sol = (l) => { const t = Math.round(Math.abs(l) / 1e5); return `${l < 0 && t ? '-' : ''}${Math.floor(t / 1e4)}.${String(t % 1e4).padStart(4, '0')}`; };
 const ldr = (v) => `${Number(v).toLocaleString('en-US', { maximumFractionDigits: 6 })} $LDR`;
 // reward_ldr is fixed when the fund buys it at opening; until then the bounty shows the SOL set aside for that buy.
-export const reward = (b) => (b.reward_ldr != null ? ldr(b.reward_ldr) : `$LDR worth ${sol(Math.round(b.reward_sol * 1e9))} SOL, amount fixed when the fund buys it`);
+export const reward = (b) => (b.reward_ldr != null ? ldr(b.reward_ldr) : `$LDR worth ${b.reward_sol} SOL, amount fixed when the fund buys it`);
 export const theoremOf = (b) => b.statement?.match(/^theorem\s+(\S+)/m)?.[1] ?? null;
 export const findBounty = (id, data = BOUNTIES) => data.bounties.find((b) => b.id === id) ?? null;
 /** Bounties with a published statement: open, claimed, paid or withdrawn. */
@@ -57,7 +57,7 @@ export async function bountyDetail(b) {
 }
 
 /** The beta decision, word for word as registry/fund-policy.md "Dated decisions" has it. */
-export const BETA = 'Beta first: the first batch of bounties is worked by an approved beta cohort, applied for at /v1/beta/apply; the bounties open to everyone on a date announced on /fund.';
+export const BETA = 'Beta first: the first batch of bounties is worked by an approved beta cohort, applied for with the form at lean.directory/bounties#beta; the bounties open to everyone on a date announced on /fund.';
 /** How to tell whether the installed lean-solana has the bounty commands (`bounty --help` prints generic help either way). */
 export const CLI_PROBE = 'Run `npx lean-solana bounty list`: if it exits non-zero or prints `Unknown`, your lean-solana has no bounty commands, so check by hand.';
 /** What each status means for a solver deciding whether to work a bounty (fund-policy.md rules 3 and 8). */

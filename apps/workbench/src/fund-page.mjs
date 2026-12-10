@@ -4,7 +4,7 @@
 import FUND from '../../../registry/fund.json' with { type: 'json' };
 import SPENDS from '../../../registry/fund-spends.json' with { type: 'json' };
 import { FUND_POLICY } from '../../../registry/fund-policy.mjs';
-import { BOUNTIES, BETA, TIER, sol, reward, findBounty, published, bountyBrief, bountiesIndexMd, bountyNotFoundMd } from '../../../registry/bounties.mjs';
+import { BOUNTIES, BETA, TIER, RULES, CLI_PROBE, sol, reward, findBounty, published, bountyFacts, bountyBrief, bountiesIndexMd, bountyNotFoundMd } from '../../../registry/bounties.mjs';
 import { MIN_ACCOUNT_DAYS, LEAN_LEVELS } from './beta-apply.mjs';
 import { esc, HTML_HEADERS, ARROW, MARK, CA_BAR, NAV_EXT } from './tool-page.mjs';
 
@@ -30,7 +30,7 @@ const TOTALS = [
   ['soldLdr', 'SOL received from selling $LDR'],
   ['otherIn', 'Other SOL received'],
 ];
-const KINDS = { 'fees-in': 'Fees accrued', claim: 'Claimed', buy: '$LDR buy', sell: '$LDR sell', out: 'Spend', dust: 'Dust', 'in-other': 'Other in', other: 'Other', failed: 'Failed' };
+const KINDS = { 'fees-in': 'Fees accrued', claim: 'Claimed', buy: '$LDR buy', sell: '$LDR sell', lock: '$LDR locked', out: 'Spend', dust: 'Dust', 'in-other': 'Other in', other: 'Other', failed: 'Failed' };
 const newestFirst = (rows) => [...rows].sort((a, b) => b.time.localeCompare(a.time));
 
 // Which $LDR buys were for bounties: reward buys and matched buy-and-burn buys are named in registry/bounties.json.
@@ -93,7 +93,7 @@ function markdown(md) {
   return out.join('\n    ');
 }
 
-function page({ path, title, desc, h1, lede, json, nav, body }) {
+function page({ path, title, desc, h1, lede, json, nav, body, md, small, status = 200 }) {
   const url = `https://lean.directory${path}`;
   const html = `<!doctype html>
 <html lang="en" data-theme="dark">
@@ -102,7 +102,8 @@ function page({ path, title, desc, h1, lede, json, nav, body }) {
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${esc(title)}</title>
 <meta name="description" content="${esc(desc)}">
-<link rel="canonical" href="${url}">
+<link rel="canonical" href="${url}">${md ? `
+<link rel="alternate" type="text/markdown" href="${esc(md)}">` : ''}
 <meta property="og:title" content="${esc(title)}">
 <meta property="og:description" content="${esc(desc)}">
 <meta property="og:url" content="${url}">
@@ -135,7 +136,7 @@ ${CA_BAR}
     ${NAV_EXT}
   </nav>
   <div class="tp-hero">
-    <h1 class="tp-h1">${esc(h1)}</h1>
+    <h1 class="tp-h1${small ? ' tp-h1-s' : ''}">${esc(h1)}</h1>
     <p class="tp-lede">${lede}</p>
   </div>
   <div class="band-rule" aria-hidden="true"></div>
@@ -148,7 +149,7 @@ ${CA_BAR}
 </footer>
 </body>
 </html>`;
-  return new Response(html, { status: 200, headers: HTML_HEADERS });
+  return new Response(html, { status, headers: HTML_HEADERS });
 }
 
 export function renderFundPage(bounties) {
@@ -196,20 +197,33 @@ export function renderFundPage(bounties) {
   });
 }
 
-const repoAt = (b) => link(`${b.repo}/tree/${b.commit}`, `${b.repo.replace(/^https:\/\/github\.com\//, '')}@${b.commit.slice(0, 7)}`);
+const tier = (b) => (b.tier ? `Tier ${esc(TIER[b.tier] ?? b.tier)}` : '');
+const plural = (n, one, many) => `${n} ${n === 1 ? one : many}`;
+// `prs` (pull request URLs in progress) is optional in bounties.json; with no `prs` anywhere the count is not shown.
+const prCount = (bs) => (bs.some((b) => Array.isArray(b.prs)) ? bs.reduce((a, b) => a + (b.prs?.length ?? 0), 0) : null);
+const isOpen = (b) => b.status === 'open' || b.status === 'claimed';
+const COPY_IC = '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>';
 
-const card = (b) => `<li class="st" id="${esc(b.id)}">
-      <h3 class="st-text">${esc(b.title)}</h3>
-      <p class="tp-note"><strong>${esc(reward(b))}</strong> · ${link(`/tools/${b.listing}`, b.listing)} · ${repoAt(b)} · <a class="mono" href="/bounties/${esc(b.id)}.md">agent brief</a> · ${b.status === 'claimed' ? `being claimed${b.pr ? ` in ${link(b.pr, 'this pull request')}` : ''}` : `open since ${esc(b.opened)}`}${b.reward_buy_tx ? ` · reward bought in ${tx(b.reward_buy_tx)}` : ''}<br>After payout the fund buys and burns the same amount of $LDR.</p>
-      <p class="tp-note">${[
-        b.tier && `Difficulty: ${esc(TIER[b.tier])}`,
-        `CI build: ${b.ci_build_seconds != null ? `${esc(b.ci_build_seconds)} seconds` : 'not measured yet'}`,
-        b.heavy_dependencies && `Heavy dependencies: ${esc(b.heavy_dependencies.join(', ') || 'none')}`,
-      ].filter(Boolean).join(' · ')}</p>
-      <pre class="code code-body tp-code">${esc(b.statement)}</pre>
-      <p class="tp-note">${esc(b.why)}</p>${b.hints?.length ? `
-      <ul class="tp-note">${b.hints.map((h) => `<li>${link(`${b.repo}/blob/${b.commit}/${h.file}#L${h.line}`, `${h.file}:${h.line}`)} <code>${esc(h.name)}</code>: ${esc(h.note)}</li>`).join('')}</ul>` : ''}
-    </li>`;
+const openRow = (b) => `<li id="${esc(b.id)}"><a class="row bt-row" href="/bounties/${esc(b.id)}">
+        <span class="bt-t">${esc(b.title)}</span>
+        <span class="bt-m">${[
+          esc(b.listing),
+          tier(b),
+          esc(reward(b)),
+          b.status === 'claimed' && 'A proof is in review',
+          b.prs?.length && plural(b.prs.length, 'pull request in progress', 'pull requests in progress'),
+          BETA && 'Beta batch',
+        ].filter(Boolean).join('<span aria-hidden="true"> · </span><span class="sr">, </span>')}</span>
+      </a></li>`;
+const nextRow = (b) => `<li class="bt-item" id="${esc(b.id)}"><span class="bt-t">${esc(b.title)}</span><span class="bt-m">${link(`/tools/${b.listing}`, b.listing)}${b.tier ? ` · ${tier(b)}` : ''}</span></li>`;
+
+/** How to claim, as the policy says it; `id` and `title` fill in the pull request title. */
+const claimSteps = (id, title) => `<ol class="tp-note">
+      <li>Open a pull request to ${link('https://github.com/kaylum54/lean-directory', 'kaylum54/lean-directory')} titled <code>bounty ${esc(id)}: ${esc(title)}</code>, adding <code>bounties/${esc(id)}/Proof.lean</code> (the exact statement, proved) and <code>bounties/${esc(id)}/PAYOUT.txt</code> (one Solana address, yours).</li>
+      <li>Standard axioms only (<code>propext</code>, <code>Classical.choice</code>, <code>Quot.sound</code>): no <code>sorry</code>, no <code>native_decide</code>, no new axioms. The proof is reviewed against the pinned commit.</li>
+      <li>${esc(RULES[3])} The bounty's $LDR is paid within 24 hours of the pull request being reviewed and found to match.</li>
+      <li>${esc(RULES[5])}</li>
+    </ol>`;
 
 const histRow = (b) => `<tr><td class="wrap" id="${esc(b.id)}">${esc(b.title)}</td><td>${link(`/tools/${b.listing}`, b.listing)}</td><td>${esc(reward(b))}</td><td>${esc(b.status === 'paid' ? 'Paid' : 'Withdrawn')}</td><td>${[
   b.claimed_by && esc(b.claimed_by),
@@ -237,48 +251,169 @@ const BETA_FORM = `<section class="sec" id="beta" aria-labelledby="beta-h">
       <p class="tp-note" id="beta-status" role="status" aria-live="polite"></p>
       <noscript><p class="tp-note">The form needs JavaScript. Agents can POST the same fields as JSON to <code>/v1/beta/apply</code>.</p></noscript>
     </form>
-  </section>
-  <script src="/beta.js" defer></script>`;
+  </section>`;
 
 export function renderBountiesPage(data = BOUNTIES) {
-  const open = data.bounties.filter((b) => b.status === 'open' || b.status === 'claimed');
-  const done = data.bounties.filter((b) => b.status === 'paid' || b.status === 'withdrawn');
+  const open = data.bounties.filter(isOpen);
+  const paid = data.bounties.filter((b) => b.status === 'paid');
+  const withdrawn = data.bounties.filter((b) => b.status === 'withdrawn');
   const next = data.bounties.filter((b) => b.status === 'upcoming');
+  const prs = prCount(open);
+  const fig = (n, label) => `<div><dt>${esc(label)}</dt><dd>${esc(n)}</dd></div>`;
+  const tab = (id, label, n) => `<a class="bt-tab" href="#${id}" id="tab-${id}">${label} <span class="st-dim">${n}</span></a>`;
   return page({
     path: '/bounties',
     title: 'Proof bounties · Lean Directory',
-    desc: 'Proof bounties paid in $LDR from the Lean Directory fund: one Lean statement about one listed program at one commit, kernel-checked in CI.',
+    desc: 'Proof bounties paid in $LDR from the Lean Directory fund: one Lean statement about one listed program at one commit, reviewed against that commit.',
     h1: 'Proof bounties',
     lede: `Each bounty is one property of one listed program at one commit, written as a Lean statement. Each reward is an amount of $LDR that the ${link('/fund', 'fund')} buys when the bounty opens, which fixes it. The first passing proof is paid that amount, and each payout is matched by the fund buying and burning the same amount of $LDR.`,
     json: '/v1/bounties',
+    md: '/bounties.md',
     nav: '<a class="nav-link" href="/fund">Fund</a>',
-    body: `${BETA_FORM}<section class="sec" aria-labelledby="claim-h">
+    body: `${BETA_FORM}
+  <section class="sec" aria-labelledby="list-h">
+    <h2 class="sec-h" id="list-h">Listing bounties</h2>
+    <dl class="bt-figs">
+      ${[fig(open.length, 'Open'), prs != null && fig(prs, 'Pull requests in progress'), fig(paid.length, 'Paid')].filter(Boolean).join('\n      ')}
+    </dl>
+    <div class="bt-tabs" id="bt-tabs">
+      <div class="bt-tablist" aria-label="Bounty lists">
+        ${tab('open', 'Open', open.length)}
+        ${tab('next', 'Opening next', next.length)}
+        ${tab('paid', 'Paid', paid.length)}
+      </div>
+      <section class="bt-panel" id="open" aria-labelledby="tab-open">
+        ${open.length ? `<ul class="table bt-list">${open.map(openRow).join('')}</ul>` : '<p class="tp-note">No open bounties yet.</p>'}
+      </section>
+      <section class="bt-panel" id="next" aria-labelledby="tab-next">
+        ${next.length ? `<p class="tp-note">Each of these is checked and in final review. The exact statement and reward are published when it opens.</p>
+        <ul class="table bt-list">${next.map(nextRow).join('')}</ul>` : '<p class="tp-note">None queued.</p>'}
+      </section>
+      <section class="bt-panel" id="paid" aria-labelledby="tab-paid">
+        ${paid.length ? table('Paid bounties', ['Bounty', 'Listing', 'Reward', 'Status', 'Solver and transactions'], paid.map(histRow)) : '<p class="tp-note">None yet. A paid bounty moves here with its pull request, check run, payout and burn transactions.</p>'}${withdrawn.length ? `
+        <h3 class="bt-h3">Withdrawn <span class="st-dim">${withdrawn.length}</span></h3>
+        ${table('Withdrawn bounties', ['Bounty', 'Listing', 'Reward', 'Status', 'Solver and transactions'], withdrawn.map(histRow))}` : ''}
+      </section>
+    </div>
+  </section>
+  <section class="sec bt-core" aria-labelledby="core-h">
+    <h2 class="sec-h" id="core-h">Core programs</h2>
+    <p class="tp-note">A separate track for properties of Solana's core programs. The first core-track bounties, on SPL Token, are being prepared. Their statements and rewards are published here when they open.</p>
+  </section>
+  <section class="sec" aria-labelledby="claim-h">
     <h2 class="sec-h" id="claim-h">How to claim</h2>
-    <ol class="tp-note">
-      <li>Open a pull request to ${link('https://github.com/kaylum54/lean-directory', 'kaylum54/lean-directory')} adding <code>bounties/&lt;id&gt;/Proof.lean</code> (the exact statement, proved) and <code>bounties/&lt;id&gt;/PAYOUT.txt</code> (your Solana address).</li>
-      <li>The proof is kernel-checked against the pinned commit, using only Lean's standard axioms (<code>propext</code>, <code>Classical.choice</code>, <code>Quot.sound</code>). No <code>sorry</code>, no <code>native_decide</code>, no new axioms.</li>
-      <li>The first proof to pass the check wins, by when its passing commit was pushed. Payout is the bounty's $LDR, within 24 hours of the pull request being reviewed and found to match.</li>
-    </ol>
-    <p class="tp-note">${esc(BETA)}</p>
-    <p class="tp-note">The full rules are in the ${link('/fund#policy-h', 'fund policy')}.</p>
+    ${claimSteps('<id>', '<title>')}
+    <p class="tp-note">${esc(BETA)} The full rules are in the ${link('/fund#policy-h', 'fund policy')}.</p>
   </section>
   <section class="sec" aria-labelledby="agent-h">
     <h2 class="sec-h" id="agent-h">Using an agent</h2>
-    <p class="tp-note">Point it at <a class="mono" href="/bounties.md">lean.directory/bounties.md</a>. Every open bounty has a plain-text brief with the repository, commit, toolchain, setup commands, the statement as a ready <code>Proof.lean</code>, the axiom check and how to submit. Agents can also start from <a class="mono" href="/llms.txt">lean.directory/llms.txt</a> or the MCP tools <code>list_bounties</code> and <code>get_bounty</code> at <code>lean.directory/mcp</code>.</p>
+    <p class="tp-note">Point it at <a class="mono" href="/bounties.md">/bounties.md</a> or <a class="mono" href="/llms.txt">/llms.txt</a>, or the MCP tools <code>list_bounties</code> and <code>get_bounty</code> at <code>lean.directory/mcp</code>. Each bounty page links its own brief. <code>npx lean-solana bounty check &lt;id&gt;</code> checks a proof on your machine before you submit.</p>
   </section>
-  <section class="sec" aria-labelledby="open-h">
-    <h2 class="sec-h" id="open-h">Open <span class="st-dim">${open.length}</span></h2>
-    ${open.length ? `<ol class="st-list">${open.map(card).join('')}</ol>` : '<p class="tp-note">No open bounties yet.</p>'}
+  <script src="/beta.js" defer></script>
+  <script src="/bounties.js" defer></script>`,
+  });
+}
+
+/** /bounties/<id>: one published bounty. Opening-next and unknown ids get a 404 page that links back. */
+export async function renderBountyPage(id, data = BOUNTIES) {
+  const b = findBounty(id, data);
+  if (!published(b)) {
+    const up = b?.status === 'upcoming';
+    return page({
+      path: `/bounties/${id}`,
+      status: 404,
+      title: 'Bounty not found · Lean Directory',
+      desc: 'This bounty is not published.',
+      h1: up ? `${b.id} is opening next` : 'No such bounty',
+      lede: up
+        ? `${esc(b.title)} (${esc(b.listing)}). Its statement and reward are published when it opens. ${link(`/bounties#${b.id}`, 'See it on the bounties page')}.`
+        : `There is no published bounty <code>${esc(String(id).slice(0, 64))}</code>. ${link('/bounties', 'See the open bounties')}.`,
+      json: '/v1/bounties',
+      nav: '<a class="nav-link" href="/bounties">Bounties</a>',
+      body: '',
+    });
+  }
+  const f = await bountyFacts(b);
+  const brief = `/bounties/${b.id}.md`;
+  const status = {
+    open: `Open since ${esc(b.opened)}. The first proof to pass the check wins; opening a pull request early reserves nothing.`,
+    claimed: `A proof is in review${b.pr ? ` in ${link(b.pr, 'this pull request')}` : ''}. That reserves nothing: until a winner is paid, the first proof to pass the check wins.`,
+    paid: `Paid${b.claimed_by ? ` to ${esc(b.claimed_by)}` : ''}. This bounty is closed.`,
+    withdrawn: 'Withdrawn. This bounty is closed and pays nothing.',
+  }[b.status];
+  const facts = [
+    ['Repository', link(`${b.repo}/tree/${b.commit}`, `${b.repo.replace(/^https:\/\/github\.com\//, '')}@${b.commit.slice(0, 7)}`)],
+    ['Commit', `<span class="mono">${esc(b.commit)}</span>`],
+    ['Package folder', `<code>${esc(b.package_dir ?? '.')}</code>`],
+    ['Toolchain', b.toolchain ? `<code>${esc(b.toolchain)}</code>` : 'See lean-toolchain in the package folder'],
+    ['CI build', b.ci_build_seconds != null ? `${esc(b.ci_build_seconds)} seconds on a GitHub-hosted runner` : 'Not measured yet'],
+    ['Heavy dependencies', b.heavy_dependencies ? esc(b.heavy_dependencies.join(', ') || 'None') : 'Not recorded yet'],
+    ['Tier', esc(TIER[b.tier] ?? 'Not set')],
+    ['Reward', `${esc(reward(b))}${b.reward_buy_tx ? `, held by the fund since ${tx(b.reward_buy_tx)}` : ''}. After payout the fund buys and burns the same amount of $LDR.`],
+    ['Listing', link(`/tools/${b.listing}`, b.listing)],
+    ['Theorem', `<code>${esc(f.theorem ?? '')}</code>`],
+    ...(b.prs?.length ? [['Pull requests in progress', b.prs.map((u, i) => link(u, `Pull request ${i + 1}`)).join(', ')]] : []),
+    ...(isOpen(b) && BETA ? [['Batch', 'Beta batch: worked first by the approved beta cohort']] : []),
+  ];
+  const paidRows = [
+    b.claimed_by && ['Solver', esc(b.claimed_by)],
+    b.pr && ['Pull request', link(b.pr, b.pr.replace(/^https:\/\/github\.com\//, ''))],
+    b.receipt && ['Receipt', link(b.receipt, 'Receipt')],
+    b.paid_tx && ['Payout', tx(b.paid_tx)],
+    ...(b.buy_txs ?? []).map((s) => ['Buy', tx(s)]),
+    b.burn_tx && ['Burn', tx(b.burn_tx)],
+  ].filter(Boolean);
+  return page({
+    path: `/bounties/${b.id}`,
+    title: `${b.title} · Bounty ${b.id} · Lean Directory`,
+    desc: `Proof bounty ${b.id} on ${b.listing}: ${b.title}.`,
+    h1: b.title,
+    small: true,
+    lede: `Bounty ${esc(b.id)} on ${link(`/tools/${b.listing}`, b.listing)}. ${status}`,
+    json: `/v1/bounties/${b.id}`,
+    md: brief,
+    nav: '<a class="nav-link" href="/bounties">Bounties</a>\n    <a class="nav-link" href="/fund">Fund</a>',
+    body: `<section class="sec" aria-labelledby="facts-h">
+    <h2 class="sec-h" id="facts-h">Facts</h2>
+    <ul class="tp-facts">
+      ${facts.map(([k, v]) => row(esc(k), v)).join('\n      ')}
+    </ul>
   </section>
-  <section class="sec" aria-labelledby="next-h">
-    <h2 class="sec-h" id="next-h">Opening next <span class="st-dim">${next.length}</span></h2>
-    ${next.length ? `<p class="tp-note">Each of these is checked and in final review. The exact statement and reward are published when it opens, as the bounty bucket grows.</p>
-    ${table('Bounties opening next', ['Bounty', 'Listing', 'Difficulty'], next.map((b) => `<tr class="st-dim"><td class="wrap" id="${esc(b.id)}">${esc(b.title)}</td><td>${link(`/tools/${b.listing}`, b.listing)}</td><td>${esc(TIER[b.tier] ?? '')}</td></tr>`))}` : '<p class="tp-note">None queued.</p>'}
+  <section class="sec" aria-labelledby="stmt-h">
+    <h2 class="sec-h" id="stmt-h">Statement</h2>
+    <p class="tp-note">Prove exactly this. Keep the theorem name, binders and hypotheses as they are.</p>
+    <div class="code bt-code">
+      <div class="code-head">
+        <p class="code-req mono">Proof.lean</p>
+        <button class="btn-code" type="button" data-copy="statement" hidden>${COPY_IC}<span>Copy statement</span></button>
+      </div>
+      <pre class="code-body" id="statement" tabindex="0" aria-label="Lean statement">${esc(b.statement)}</pre>
+      <div class="code-foot">
+        <p>The agent brief has the setup commands, the axiom check and the pull request body.</p>
+        <a href="${esc(brief)}">Agent brief</a>
+        <button class="btn-code" type="button" data-copy-url="${esc(brief)}" hidden>${COPY_IC}<span>Copy agent brief</span></button>
+      </div>
+    </div>
+    <p class="sr" id="copy-status" role="status" aria-live="polite"></p>
   </section>
-  <section class="sec" aria-labelledby="hist-h">
-    <h2 class="sec-h" id="hist-h">Paid and withdrawn <span class="st-dim">${done.length}</span></h2>
-    ${done.length ? table('Paid and withdrawn bounties', ['Bounty', 'Listing', 'Reward', 'Status', 'Solver and transactions'], done.map(histRow)) : '<p class="tp-note">None yet.</p>'}
-  </section>`,
+  <section class="sec" aria-labelledby="why-h">
+    <h2 class="sec-h" id="why-h">Why it matters</h2>
+    <p class="tp-note">${esc(b.why)}</p>${b.hints?.length ? `
+    <h3 class="bt-h3">Related definitions and lemmas</h3>
+    <p class="tp-note">At the pinned commit. They are pointers, not a proof plan.</p>
+    <ul class="tp-note bt-hints">${b.hints.map((h) => `<li>${link(`${b.repo}/blob/${b.commit}/${h.file}#L${h.line}`, `${h.file}:${h.line}`)} <code>${esc(h.name)}</code>: ${esc(h.note)}</li>`).join('')}</ul>` : ''}
+  </section>
+  ${isOpen(b) ? `<section class="sec" aria-labelledby="claim-h">
+    <h2 class="sec-h" id="claim-h">How to claim</h2>
+    ${claimSteps(b.id, b.title)}
+    <p class="tp-note">Check it first: <code>npx lean-solana bounty check ${esc(b.id)}</code>, or by hand with <code>lake env lean Proof.lean</code> and <code>#print axioms ${esc(f.theorem ?? '')}</code>. ${inline(CLI_PROBE)}</p>${BETA ? `
+    <p class="tp-note">${esc(BETA)}</p>` : ''}
+    <p class="tp-note">The full rules are in the ${link('/fund#policy-h', 'fund policy')}.</p>
+  </section>` : `<section class="sec" aria-labelledby="paid-h">
+    <h2 class="sec-h" id="paid-h">${b.status === 'paid' ? 'Payout' : 'Withdrawn'}</h2>
+    ${paidRows.length ? `<ul class="tp-facts">${paidRows.map(([k, v]) => row(esc(k), v)).join('')}</ul>` : '<p class="tp-note">None.</p>'}
+  </section>`}
+  <script src="/bounties.js" defer></script>`,
   });
 }
 

@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import worker from '../src/worker.mjs';
-import { BOUNTIES, FUND, renderBountiesPage, renderBountyMd, renderFundPage, fundPayload } from '../src/fund-page.mjs';
+import { BOUNTIES, FUND, renderBountiesPage, renderBountyPage, renderBountyMd, renderFundPage, fundPayload } from '../src/fund-page.mjs';
 import { FUND_POLICY } from '../../../registry/fund-policy.mjs';
 
 const get = (path, init) => worker.fetch(new Request(`https://lean.directory${path}`, init), {});
@@ -103,8 +103,9 @@ test('a claimed bounty is listed with its status and pull request, and its brief
   assert.equal(fm.status, 'claimed');
   assert.equal(fm.pr, CLAIMED.pr);
   assert.ok(body.includes(`Status: being claimed in ${CLAIMED.pr}.`));
-  // the HTML page lists it under Open with the pull request too
-  assert.match(await renderBountiesPage(WITH_CLAIMED).text(), /being claimed in <a href="https:\/\/github.com\/kaylum54\/lean-directory\/pull\/7"/);
+  // the HTML list marks it in review under Open, and its own page links the pull request
+  assert.match(await renderBountiesPage(WITH_CLAIMED).text(), /href="\/bounties\/b-990">[\s\S]*?A proof is in review/);
+  assert.match(await (await renderBountyPage('b-990', WITH_CLAIMED)).text(), /A proof is in review in <a href="https:\/\/github.com\/kaylum54\/lean-directory\/pull\/7"/);
 });
 
 test('/bounties.md carries the agent loop, the rules inline and every bounty with tier and build time', async () => {
@@ -154,19 +155,21 @@ test('open bounties carry tier, hints, heavy dependencies and the measured CI bu
   }
 });
 
-test('the /bounties cards show difficulty, CI build time, heavy dependencies and hints', async () => {
-  const html = await renderBountiesPage().text();
+test('each open bounty page shows its tier, CI build time, heavy dependencies and hints', async () => {
   for (const b of OPEN) {
-    assert.ok(html.includes(`CI build: ${b.ci_build_seconds} seconds`), b.id);
-    assert.ok(html.includes(`Heavy dependencies: ${b.heavy_dependencies.join(', ') || 'none'}`), b.id);
+    const html = await (await renderBountyPage(b.id)).text();
+    assert.ok(html.includes(`<span class="tp-k">CI build</span><span class="tp-v">${b.ci_build_seconds} seconds`), b.id);
+    assert.ok(html.includes(`Heavy dependencies</span><span class="tp-v">${b.heavy_dependencies.join(', ') || 'None'}<`), b.id);
+    assert.ok(html.includes(`Tier</span><span class="tp-v">${{ S: 'Small', M: 'Medium', L: 'Large' }[b.tier]}<`), b.id);
     for (const h of b.hints) assert.ok(html.includes(`<code>${h.name}</code>`), `${b.id} ${h.name}`);
   }
 });
 
-test('/fund labels the 9 Dec $LDR buy apart from bounty buys', async () => {
+test('/fund labels $LDR buys not tied to a bounty apart from bounty buys', async () => {
   const buy = FUND.rows.find((r) => r.kind === 'buy');
+  const allBuys = FUND.rows.filter((r) => r.kind === 'buy').reduce((s, r) => s + r.lamports, 0);
   const f = fundPayload();
-  assert.equal(f.buys.other.lamports, buy.lamports);
+  assert.equal(f.buys.other.lamports, allBuys);
   assert.equal(f.buys.bountyReward.lamports, 0);
   assert.equal(f.buys.matched.lamports, 0);
   const html = await renderFundPage().text();
@@ -175,7 +178,7 @@ test('/fund labels the 9 Dec $LDR buy apart from bounty buys', async () => {
   // the same buy named as a bounty's reward buy moves to that label
   const tagged = fundPayload([{ reward_buy_tx: buy.sig, buy_txs: [] }]);
   assert.equal(tagged.buys.bountyReward.lamports, buy.lamports);
-  assert.equal(tagged.buys.other.lamports, 0);
+  assert.equal(tagged.buys.other.lamports, allBuys - buy.lamports);
   assert.ok((await renderFundPage([{ reward_buy_tx: buy.sig }]).text()).includes('$LDR buy, for bounty rewards'));
 });
 

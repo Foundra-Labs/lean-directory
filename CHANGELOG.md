@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.7.0 (10 Dec 2026)
+
+### proof bounties
+
+- `lean-solana bounty list|get|check|submit`: list open bounties, print a bounty's brief, check a proof on your machine with the same checker CI runs on the pull request (`scripts/check-bounty.mjs`: build at the pinned commit, axiom audit, `leanchecker` replay), and commit a submission on a local branch. `submit` never pushes.
+- MCP tools `list_bounties` and `get_bounty`; agent briefs at `/bounties.md` and `/bounties/<id>.md`.
+
 ## 0.6.0 (10 Dec 2026)
 
 ### verify any program

@@ -40,7 +40,7 @@ A bucket left unspent for 90 days moves to the reserve. No month spends more tha
 
 ## Dated decisions
 
-- **10 Dec 2026.** Beta first: the first batch of bounties is worked by an approved beta cohort, applied for at /v1/beta/apply; the bounties open to everyone on a date announced on /fund.
+- **10 Dec 2026.** Beta first: the first batch of bounties is worked by an approved beta cohort, applied for with the form at lean.directory/bounties#beta; the bounties open to everyone on a date announced on /fund.
 
 ## Changes
 
