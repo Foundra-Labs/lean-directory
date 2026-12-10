@@ -1,8 +1,16 @@
 {
   "clawd-lean-solana-client": {
-    "commit": "75bca19412a8c783975b284cc9006599ff7ac135",
+    "repo": "Solizardking/lean-solana-client",
+    "ref": "4c7dda094d4a808161ee871fc455442a492436b7",
+    "subdir": "",
+    "commit": "4c7dda094d4a808161ee871fc455442a492436b7",
     "toolchain": "leanprover/lean4:v4.36.0",
-    "checkedAt": "2026-12-07T06:25:06.343Z",
+    "policy": 2,
+    "digest": "c8d5e2c34555ccc8e4a7ac54d0a039b8767727bb9afb525e09673ec5121e2a87",
+    "exempt": [],
+    "dependencies": [],
+    "checkedModules": 8,
+    "checkedAt": "2026-12-10T01:22:49.438Z",
     "modules": 8,
     "theorems": 32,
     "named": 29,
@@ -12,7 +20,7 @@
       "Quot.sound",
       "Classical.choice"
     ],
-    "run": "https://github.com/kaylum54/lean-directory/actions/runs/47763443363"
+    "run": "https://github.com/kaylum54/lean-directory/actions/runs/48447712266"
   },
   "foundra-aura": {
     "commit": "e5a1e9665283158bc5757f0d08a34614c7763f7af4397273dca11517ca5b735c",
@@ -178,6 +186,31 @@
       "Classical.choice"
     ],
     "run": "https://github.com/kaylum54/lean-directory/actions/runs/48087303980"
+  },
+  "stake-bunker": {
+    "repo": "smol-hu/stake-bunker",
+    "ref": "4e44fb2329654a3661d363543300993484d6efaf",
+    "subdir": "lean",
+    "commit": "4e44fb2329654a3661d363543300993484d6efaf",
+    "toolchain": "leanprover/lean4:v4.36.0",
+    "policy": 2,
+    "digest": "532d98d0adf0ad263a41694ceb0476fc06d9feecc6f2c2cbed2cfaf4798c50ac",
+    "exempt": [],
+    "dependencies": [
+      "lean-svm"
+    ],
+    "checkedModules": 88,
+    "checkedAt": "2026-12-10T01:47:41.531Z",
+    "modules": 34,
+    "theorems": 1129,
+    "named": 423,
+    "ok": true,
+    "axioms": [
+      "propext",
+      "Quot.sound",
+      "Classical.choice"
+    ],
+    "run": "https://github.com/kaylum54/lean-directory/actions/runs/48447701554"
   },
   "thewatchers-pq-vault": {
     "commit": "5ef1c16b94792180525cb0f5747b94c2cb10b882",

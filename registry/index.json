@@ -4,13 +4,13 @@
   "origin": "https://lean.directory",
   "tagline": "Every Lean tool for Solana, one API.",
   "altTagline": "The permissionless API for Lean on Solana.",
-  "generatedAt": "2026-12-09T23:59:07.638Z",
+  "generatedAt": "2026-12-10T02:51:56.424Z",
   "toolchain": "leanprover/lean4:v4.36.0",
-  "registrySha256": "87877cb7ae931f40033c820411686e8ce7f719b0beca299275c94941ae8c32b2",
+  "registrySha256": "70f45d22f703448c00fd53e3587dbda5ba83d6b2d070e0006891d82d0a57a4d6",
   "stats": {
-    "totalTools": 39,
+    "totalTools": 40,
     "coreTools": 8,
-    "ecosystemTools": 31,
+    "ecosystemTools": 32,
     "communityTools": 0,
     "totalLeanFiles": 44,
     "totalTheorems": 241,
@@ -120,11 +120,11 @@
       ],
       "verification": {
         "status": "verified",
-        "verifiedAt": "2026-12-09T23:57:45.228Z",
+        "verifiedAt": "2026-12-10T02:50:32.415Z",
         "toolchain": "leanprover/lean4:v4.36.0",
         "lakeBuildExitCode": 0,
-        "lakeBuildMs": 217,
-        "axiomAuditMs": 733,
+        "lakeBuildMs": 222,
+        "axiomAuditMs": 680,
         "leanFileCount": 8,
         "theoremCount": 46,
         "checkedTheoremCount": 46,
@@ -288,11 +288,11 @@
       ],
       "verification": {
         "status": "verified",
-        "verifiedAt": "2026-12-09T23:57:57.644Z",
+        "verifiedAt": "2026-12-10T02:50:44.498Z",
         "toolchain": "leanprover/lean4:v4.36.0",
         "lakeBuildExitCode": 0,
-        "lakeBuildMs": 210,
-        "axiomAuditMs": 800,
+        "lakeBuildMs": 195,
+        "axiomAuditMs": 685,
         "leanFileCount": 5,
         "theoremCount": 25,
         "checkedTheoremCount": 25,
@@ -413,11 +413,11 @@
       ],
       "verification": {
         "status": "verified",
-        "verifiedAt": "2026-12-09T23:58:10.786Z",
+        "verifiedAt": "2026-12-10T02:50:57.676Z",
         "toolchain": "leanprover/lean4:v4.36.0",
         "lakeBuildExitCode": 0,
-        "lakeBuildMs": 212,
-        "axiomAuditMs": 713,
+        "lakeBuildMs": 202,
+        "axiomAuditMs": 793,
         "leanFileCount": 6,
         "theoremCount": 50,
         "checkedTheoremCount": 50,
@@ -597,11 +597,11 @@
       ],
       "verification": {
         "status": "verified",
-        "verifiedAt": "2026-12-09T23:58:22.545Z",
+        "verifiedAt": "2026-12-10T02:51:12.694Z",
         "toolchain": "leanprover/lean4:v4.36.0",
         "lakeBuildExitCode": 0,
-        "lakeBuildMs": 197,
-        "axiomAuditMs": 643,
+        "lakeBuildMs": 219,
+        "axiomAuditMs": 662,
         "leanFileCount": 6,
         "theoremCount": 37,
         "checkedTheoremCount": 37,
@@ -742,11 +742,11 @@
       ],
       "verification": {
         "status": "verified",
-        "verifiedAt": "2026-12-09T23:58:29.935Z",
+        "verifiedAt": "2026-12-10T02:51:20.578Z",
         "toolchain": "leanprover/lean4:v4.36.0",
         "lakeBuildExitCode": 0,
-        "lakeBuildMs": 195,
-        "axiomAuditMs": 613,
+        "lakeBuildMs": 196,
+        "axiomAuditMs": 624,
         "leanFileCount": 3,
         "theoremCount": 11,
         "checkedTheoremCount": 11,
@@ -839,11 +839,11 @@
       ],
       "verification": {
         "status": "verified",
-        "verifiedAt": "2026-12-09T23:58:44.592Z",
+        "verifiedAt": "2026-12-10T02:51:33.503Z",
         "toolchain": "leanprover/lean4:v4.36.0",
         "lakeBuildExitCode": 0,
-        "lakeBuildMs": 197,
-        "axiomAuditMs": 767,
+        "lakeBuildMs": 205,
+        "axiomAuditMs": 679,
         "leanFileCount": 6,
         "theoremCount": 17,
         "checkedTheoremCount": 17,
@@ -961,11 +961,11 @@
       ],
       "verification": {
         "status": "verified",
-        "verifiedAt": "2026-12-09T23:58:54.461Z",
+        "verifiedAt": "2026-12-10T02:51:43.670Z",
         "toolchain": "leanprover/lean4:v4.36.0",
         "lakeBuildExitCode": 0,
-        "lakeBuildMs": 199,
-        "axiomAuditMs": 806,
+        "lakeBuildMs": 204,
+        "axiomAuditMs": 688,
         "leanFileCount": 4,
         "theoremCount": 24,
         "checkedTheoremCount": 24,
@@ -1089,11 +1089,11 @@
       ],
       "verification": {
         "status": "verified",
-        "verifiedAt": "2026-12-09T23:59:07.611Z",
+        "verifiedAt": "2026-12-10T02:51:56.419Z",
         "toolchain": "leanprover/lean4:v4.36.0",
         "lakeBuildExitCode": 0,
-        "lakeBuildMs": 236,
-        "axiomAuditMs": 736,
+        "lakeBuildMs": 205,
+        "axiomAuditMs": 815,
         "leanFileCount": 6,
         "theoremCount": 31,
         "checkedTheoremCount": 31,
@@ -1909,10 +1909,10 @@
     {
       "slug": "clawd-lean-solana-client",
       "packageName": "Solizardking/lean-solana-client",
-      "version": "75bca19412a8c783975b284cc9006599ff7ac135",
+      "version": "4c7dda094d4a808161ee871fc455442a492436b7",
       "tier": "ecosystem",
       "category": "svm-model",
-      "summary": "Lean 4 Solana client built with its own Lean to x86-64 compiler: QUIC/TPU transaction sending, a gossip client and a vote-transaction encoder, with proof-of-concept apps. In development; mainnet voting is not yet supported.",
+      "summary": "Lean 4 Solana client with its own Lean to x86-64 compiler: QUIC/TPU sending, gossip, a Merkle shred parser tested on real Agave 4.4.2 shreds and a vote-transaction encoder. In development; no mainnet voting.",
       "license": "MIT",
       "repository": {
         "url": "https://github.com/Solizardking/lean-solana-client",
@@ -1921,10 +1921,10 @@
         "defaultBranch": "master"
       },
       "github": {
-        "stars": 1,
+        "stars": 2,
         "language": "Lean",
-        "pushedAt": "2026-12-05T21:33:56Z",
-        "indexedAt": "2026-12-06T15:49:49.284Z"
+        "pushedAt": "2026-12-09T00:54:49Z",
+        "indexedAt": "2026-12-10T00:00:00Z"
       },
       "lean": {
         "toolchain": "leanprover/lean4:v4.36.0",
@@ -1937,20 +1937,28 @@
           "Voting",
           "TPU"
         ],
-        "useCase": "Build Solana client tooling in Lean 4 (TPU sending, gossip, vote transactions), with the client's protocol logic open to kernel-checked proofs."
+        "useCase": "Build Solana client tooling in Lean 4 (TPU sending, gossip, shred parsing, vote transactions) and test it against real Agave shred fixtures. The repository also has a read-only Python script that checks a deployed program's ELF hash and upgrade authority against pinned values."
       },
       "install": {
-        "cli": "git clone https://github.com/Solizardking/lean-solana-client.git && cd lean-solana-client && git checkout 75bca19412a8c783975b284cc9006599ff7ac135 && lake build",
-        "lakeRequire": "[[require]]\nname = \"lsc\"\ngit = \"https://github.com/Solizardking/lean-solana-client\"\nrev = \"75bca19412a8c783975b284cc9006599ff7ac135\""
+        "cli": "git clone https://github.com/Solizardking/lean-solana-client.git && cd lean-solana-client && git checkout 4c7dda094d4a808161ee871fc455442a492436b7 && lake build",
+        "lakeRequire": "[[require]]\nname = \"lsc\"\ngit = \"https://github.com/Solizardking/lean-solana-client\"\nrev = \"4c7dda094d4a808161ee871fc455442a492436b7\""
       },
       "verification": {
         "status": "indexed-external",
-        "note": "Metadata and lean-toolchain read from the GitHub repository."
+        "note": "Metadata and lean-toolchain read from the GitHub repository. lake build builds the lsc compiler (Main and Lsc); the Poc and Metaplex libraries are not default targets and are not in the kernel check. The program attestation tool is Python (scripts/attest_programs.py), not Lean."
       },
       "kernelCheck": {
-        "commit": "75bca19412a8c783975b284cc9006599ff7ac135",
+        "repo": "Solizardking/lean-solana-client",
+        "ref": "4c7dda094d4a808161ee871fc455442a492436b7",
+        "subdir": "",
+        "commit": "4c7dda094d4a808161ee871fc455442a492436b7",
         "toolchain": "leanprover/lean4:v4.36.0",
-        "checkedAt": "2026-12-07T06:25:06.343Z",
+        "policy": 2,
+        "digest": "c8d5e2c34555ccc8e4a7ac54d0a039b8767727bb9afb525e09673ec5121e2a87",
+        "exempt": [],
+        "dependencies": [],
+        "checkedModules": 8,
+        "checkedAt": "2026-12-10T01:22:49.438Z",
         "modules": 8,
         "theorems": 32,
         "named": 29,
@@ -1960,10 +1968,7 @@
           "Quot.sound",
           "Classical.choice"
         ],
-        "run": "https://github.com/kaylum54/lean-directory/actions/runs/47763443363",
-        "reaudit": [
-          "audit policy 1, current 2"
-        ]
+        "run": "https://github.com/kaylum54/lean-directory/actions/runs/48447712266"
       }
     },
     {
@@ -2734,6 +2739,73 @@
         "reaudit": [
           "audit policy 1, current 2"
         ]
+      }
+    },
+    {
+      "slug": "stake-bunker",
+      "packageName": "smol-hu/stake-bunker",
+      "version": "4e44fb2329654a3661d363543300993484d6efaf",
+      "tier": "ecosystem",
+      "category": "vault",
+      "summary": "Lean 4 build (lean-svm) of a stake custodian that puts a stake account's lockup custodian behind a 2-of-3 Falcon-512 key threshold. Built from a bunker-mode idea toly posted on X, not by toly. Devnet demo only.",
+      "license": "MIT",
+      "repository": {
+        "url": "https://github.com/smol-hu/stake-bunker",
+        "owner": "smol-hu",
+        "repo": "stake-bunker",
+        "defaultBranch": "main"
+      },
+      "github": {
+        "stars": 0,
+        "language": "Rust",
+        "pushedAt": "2026-12-08T09:11:09Z",
+        "indexedAt": "2026-12-10T00:00:00Z"
+      },
+      "lean": {
+        "toolchain": "leanprover/lean4:v4.36.0",
+        "rootModule": "LeanBunker",
+        "requiresMathlib": false
+      },
+      "solana": {
+        "programs": [
+          "Stake",
+          "sBPF",
+          "Falcon-512 verifier (CPI)"
+        ],
+        "useCase": "Study a lean-svm program that holds the lockup custodian of native stake accounts: approval-quorum and nonce invariants proved on a model, a few verifier-CPI and custody properties proved on the handler code, and a --certify build whose published sha256 is the ELF deployed on devnet."
+      },
+      "install": {
+        "cli": "git clone https://github.com/smol-hu/stake-bunker.git && cd stake-bunker && git checkout 4e44fb2329654a3661d363543300993484d6efaf && cd lean && lake build",
+        "lakeRequire": "[[require]]\nname = \"lean-bunker\"\ngit = \"https://github.com/smol-hu/stake-bunker\"\nsubDir = \"lean\"\nrev = \"4e44fb2329654a3661d363543300993484d6efaf\""
+      },
+      "verification": {
+        "status": "indexed-external",
+        "note": "Pinned to 4e44fb2; the Lean package is in lean/ (lean-svm d27a8bf). The repository's axiom census checks 49 headline theorems and every LeanBunker declaration for sorry, native_decide, bv_decide and axioms beyond propext, Classical.choice and Quot.sound. SPEC invariants I1 to I3, I5 to I8 and I15 to I17 are proved about a state-machine model; no theorem relates the handlers to the model. On the handler code, in lean-svm's semantics: verifier CPIs target the pinned verifier, Execute makes no CPI without a pending, approved, hash-matching proposal, ExecuteWithSigs makes none below threshold (entry count only, not signature validity), and Execute bumps the nonce by one assuming the CPI callee leaves it alone. The stake CPI target is not proved. Falcon-512 is checked by a separate Rust program (7kU2N9ZLbjvFLBUnMD3PLQqsD65TAH8JUyzkz7utDymX) called by CPI. Devnet program DpYnhiu1auwMJtEYmefkSKDVw82aFmGSMArnG7XzEp55. On 10 Dec both devnet ELF hashes equalled those in docs/LEAN.md; Lean Directory compared hashes and did not rebuild. Both programs are upgradeable by one key. Not affiliated with toly; no third-party audit; devnet demo only."
+      },
+      "kernelCheck": {
+        "repo": "smol-hu/stake-bunker",
+        "ref": "4e44fb2329654a3661d363543300993484d6efaf",
+        "subdir": "lean",
+        "commit": "4e44fb2329654a3661d363543300993484d6efaf",
+        "toolchain": "leanprover/lean4:v4.36.0",
+        "policy": 2,
+        "digest": "532d98d0adf0ad263a41694ceb0476fc06d9feecc6f2c2cbed2cfaf4798c50ac",
+        "exempt": [],
+        "dependencies": [
+          "lean-svm"
+        ],
+        "checkedModules": 88,
+        "checkedAt": "2026-12-10T01:47:41.531Z",
+        "modules": 34,
+        "theorems": 1129,
+        "named": 423,
+        "ok": true,
+        "axioms": [
+          "propext",
+          "Quot.sound",
+          "Classical.choice"
+        ],
+        "run": "https://github.com/kaylum54/lean-directory/actions/runs/48447701554"
       }
     }
   ]
