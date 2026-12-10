@@ -45,7 +45,7 @@ test('the axiom audit names the right modules and reads its own output', () => {
   const src = auditSource(n, ['Sbpf.Alu64', '«proofs».DarkPool']);
   assert.match(src, /\{ module := `Sbpf\.Alu64 \}/);
   assert.match(src, /\{ module := `«proofs»\.DarkPool \}/);
-  assert.deepEqual(parseAudit(`LDBAD ${n} foo sorryAx\nLDAUDIT ${n} theorems=3 named=2`, n), { theorems: 3, named: 2, bad: [{ theorem: 'foo', axiom: 'sorryAx' }], init: [], attrs: [], mods: [], dup: [] });
+  assert.deepEqual(parseAudit(`LDBAD ${n} foo sorryAx\nLDAUDIT ${n} theorems=3 named=2`, n), { theorems: 3, named: 2, bad: [{ theorem: 'foo', axiom: 'sorryAx' }], init: [], attrs: [], mods: [], dup: [], census: [] });
   assert.equal(parseAudit('error: unknown module', n), null);
 });
 

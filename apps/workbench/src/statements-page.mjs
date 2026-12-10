@@ -82,6 +82,8 @@ ${CA_BAR}
     <a class="nav-link" href="/#registry">Registry</a>
     <a class="nav-link" href="/programs">Programs</a>
     <a class="nav-link" href="/studies/">Studies</a>
+    <a class="nav-link" href="/fund">Fund</a>
+    <a class="nav-link" href="/bounties">Bounties</a>
     <a class="nav-link" href="/v1/statements">JSON${ARROW}</a>
     ${NAV_EXT}
   </nav>

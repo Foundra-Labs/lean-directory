@@ -86,6 +86,8 @@ export function auditSource(nonce, mods, counted = mods, roots = [], untrusted =
     '    for a in ← ldAxioms env d do s := s.insert a',
     '  modify (·.insert c s)',
     '  return s',
+    // A named theorem's axioms as one census token: sorted later, "-" for none.
+    'def ldJoin (s : NameSet) : String := match s.toList.map (·.toString) with | [] => "-" | l => ",".intercalate l',
     // Attribute setup (register_simp_attr, register_label_attr) passes: its initializer calls one registrar with name
     // literals and nothing else, so no code of the listing's own runs. Every other [init] is refused.
     'def ldAttrSetup (env : Environment) (fn : Name) : Bool :=',
@@ -125,11 +127,24 @@ export function auditSource(nonce, mods, counted = mods, roots = [], untrusted =
     '      unless ldMods.contains m do continue',
     '      unless (env.find? name) matches some (.thmInfo _) do continue',
     '      n := n + 1',
-    '      unless name.isInternal do pub := pub + 1',
+    '      if !name.isInternal then',
+    '        pub := pub + 1',
+    `        IO.println s!"LDAX ${nonce} {ldJoin axs}"`,
     `  IO.println s!"LDAUDIT ${nonce} theorems={n} named={pub}"`,
     '  return 0',
     '',
   ].join('\n');
+}
+
+/** Named theorems per axiom set, [{ axioms, theorems }], sorted by set. `sets` holds one sorted axiom list per theorem
+ *  or is a census to merge (per-module runs). */
+export function censusOf(sets) {
+  const by = new Map();
+  for (const x of sets) {
+    const [axioms, n] = Array.isArray(x) ? [x, 1] : [x.axioms, x.theorems];
+    by.set(axioms.join(','), { axioms, theorems: (by.get(axioms.join(','))?.theorems ?? 0) + n });
+  }
+  return [...by.keys()].sort().map((k) => by.get(k));
 }
 
 /** Reads only the marker lines that carry `nonce`; anything else (an [init] block's forgery included) is ignored. */
@@ -141,7 +156,8 @@ export function parseAudit(text, nonce) {
   const attrs = [...text.matchAll(new RegExp(`LDATTR ${nonce} (\\S+)`, 'g'))].map((x) => x[1]);
   const mods = [...text.matchAll(new RegExp(`LDMOD ${nonce} ([01]) (\\S+)\\t([^\\t\\r\\n]*)\\t([^\\t\\r\\n]*)`, 'g'))].map((x) => ({ module: x[2], checked: x[1] === '1', root: x[3], path: x[4] }));
   const dup = [...text.matchAll(new RegExp(`LDDUP ${nonce} (\\S+)`, 'g'))].map((x) => x[1]);
-  return m ? { theorems: Number(m[1]), named: Number(m[2]), bad, init, attrs, mods, dup } : null;
+  const census = censusOf([...text.matchAll(new RegExp(`LDAX ${nonce} (\\S+)`, 'g'))].map((x) => (x[1] === '-' ? [] : x[1].split(',').sort())));
+  return m ? { theorems: Number(m[1]), named: Number(m[2]), bad, init, attrs, mods, dup, census } : null;
 }
 
 const repoUrl = (u) => String(u ?? '').toLowerCase().replace(/\/+$/, '').replace(/\.git$/, '');
@@ -186,11 +202,11 @@ export function audit(repo, spawn = spawnSync) {
   if (!sum) {
     // The combined run failed, e.g. modules that can't be imported together (two executables each defining `main`): audit one at a time,
     // each counting only its own theorems, so nothing is counted twice.
-    sum = { theorems: 0, named: 0, bad: [], init: [], attrs: [], mods: [], dup: [], perModule: true };
+    sum = { theorems: 0, named: 0, bad: [], init: [], attrs: [], mods: [], dup: [], census: [], perModule: true };
     for (const m of mods) {
       const one = run([m], [m]);
       if (!one.result) throw new Error(`audit of ${m} did not finish (exit ${one.status}):\n${one.out.slice(-4000)}`);
-      sum.theorems += one.result.theorems; sum.named += one.result.named;
+      sum.theorems += one.result.theorems; sum.named += one.result.named; sum.census = censusOf([...sum.census, ...one.result.census]);
       // a dependency shared by several modules is reported by each run: keep one of each
       for (const k of ['bad', 'init', 'attrs', 'mods', 'dup']) sum[k] = [...new Map([...sum[k], ...one.result[k]].map((x) => [JSON.stringify(x), x])).values()];
     }
@@ -269,7 +285,7 @@ export function recordReceipt(checks, r, run, listing) {
   if (wrong) throw new Error(`the receipt is not for this listing: ${wrong}`);
   const id = run?.match(/\/actions\/runs\/(\d+)$/)?.[1];
   if (String(r.runId) !== id) throw new Error(`the receipt says run ${r.runId}, not run ${id}`);
-  const next = { ...checks, [r.slug]: { ...Object.fromEntries(PROVENANCE.map((k) => [k, r[k]])), axioms: r.allowed, run } };
+  const next = { ...checks, [r.slug]: { ...Object.fromEntries(PROVENANCE.filter((k) => r[k] !== undefined).map((k) => [k, r[k]])), axioms: r.allowed, run } };
   return Object.fromEntries(Object.keys(next).sort().map((k) => [k, next[k]]));
 }
 
@@ -282,7 +298,7 @@ export function runError(info, ghRepo = 'kaylum54/lean-directory') {
 }
 
 // Every field a record copies from its receipt under the same name; recordReceipt adds axioms (the receipt's allowed) and run.
-const PROVENANCE = ['repo', 'ref', 'subdir', 'commit', 'toolchain', 'policy', 'digest', 'exempt', 'dependencies', 'checkedModules', 'checkedAt', 'modules', 'theorems', 'named', 'ok'];
+const PROVENANCE = ['repo', 'ref', 'subdir', 'commit', 'toolchain', 'policy', 'digest', 'exempt', 'dependencies', 'checkedModules', 'checkedAt', 'modules', 'theorems', 'named', 'census', 'ok'];
 
 /** Why a kernel-checks.json record is not what its run produced: the run must pass (runError) and its receipt
  *  artifact must name the same run and match the record field for field. Null when it is. */

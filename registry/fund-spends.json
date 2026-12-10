@@ -1,0 +1,12 @@
+{
+  "about": "One entry per transaction that moves money out of the $LDR fee wallet. scripts/fund-ledger.mjs fails if a buy, sell or outgoing transfer on chain has no entry here.",
+  "entries": [
+    {
+      "sig": "24gkLxu1AkKKKjsqpmLkzzdJzDmRLucx2Up4XgvEnVaG2xFPNr6rau1153D8aaSqmEbJubvnwSvACPQrxz5GQyLC",
+      "date": "2026-12-09",
+      "kind": "buy",
+      "what": "Kay bought 8,636,351 $LDR with 5.00 SOL of claimed fees, as a commitment to the community-launched coin. Kay has said these tokens will not be sold.",
+      "receipt": null
+    }
+  ]
+}

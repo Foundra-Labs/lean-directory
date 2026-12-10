@@ -85,7 +85,7 @@ npx -y lean-solana mcp                                # MCP over stdio
 
 ### `verify <programId>`
 
-What it reads. Over RPC, from one cluster: the program account, then its ProgramData account (upgradeable loader) or its own account data (loaders v1, v2 and v4), downloaded in slices and hashed locally. Every read after the first must come from the same slot or a newer one. It asks OtterSec's verified-build API (`verify.osec.io`) for the program's status and reads the Otter Verify build record written by the upgrade authority or an OtterSec signer. From Lean Directory's own registry it takes the pinned ELF hash for the program, if there is one, and every fact recorded about it.
+What it reads. Over RPC, from one cluster: the program account, then its ProgramData account (upgradeable loader) or its own account data (loaders v1, v2 and v4), downloaded in slices and hashed locally. Every read after the first must come from the same slot or a newer one. It asks OtterSec's verified-build API (`verify.osec.io`) for the program's status and reads the Otter Verify build record written by the upgrade authority or an OtterSec signer. From Lean Directory's own registry it takes the pinned ELF hash for the program, if there is one, and every fact recorded about it. From `registry/published-builds.json` it takes the reproducible build the program's authors publish, if there is one for that cluster: the sha256 of the whole `.so` (from `lean-svm build --certify`, a plain `lean-svm build`, or another build the record names), its length, the source line and commit, and the deploy slot the record is for. It compares like with like: the first bytes of that length must hash to it and every later byte must be zero. A record made for an earlier deploy is "Not compared", never a mismatch. A published `.so` hash is never compared with OtterSec's hash, which trims trailing zeros.
 
 Each fact has one of four levels, the same words the report prints:
 
@@ -98,7 +98,7 @@ A fact pinned to other bytes than the ones deployed now is marked stale. When no
 
 What it does not check: whether the program is safe or does what its authors say, and whether the RPC node answered honestly. It does not hash a native builtin or an account above the 10 MiB read limit. A matching hash and a removed upgrade authority are facts about the bytes.
 
-Flags and exit codes: `--cluster mainnet-beta|devnet` (default mainnet-beta) and `--json`. `SOLANA_RPC_URL` and `OTTERSEC_VERIFY_API_URL` are used for the cluster named by `SOLANA_CLUSTER` (default mainnet-beta); any other `--cluster` uses the public endpoints, the same rule as the API and MCP. It exits 0 with a report, 2 when the deployed bytes do not match a hash our registry or OtterSec publishes for the program (so CI can fail on it), and 1 on bad input or an RPC error. A closed or missing program is still a report. If an argument is both a registry slug and a valid program ID, the slug wins.
+Flags and exit codes: `--cluster mainnet-beta|devnet` (default mainnet-beta) and `--json`. `SOLANA_RPC_URL` and `OTTERSEC_VERIFY_API_URL` are used for the cluster named by `SOLANA_CLUSTER` (default mainnet-beta); any other `--cluster` uses the public endpoints, the same rule as the API and MCP. It exits 0 with a report, 2 when the deployed bytes do not match a hash our registry or OtterSec publishes for the program, or the published build recorded for the current deploy (so CI can fail on it), and 1 on bad input or an RPC error. A closed or missing program is still a report. If an argument is both a registry slug and a valid program ID, the slug wins.
 
 Example, mainnet Stake with the public RPC on 9 Dec 2026 (trimmed; `...` marks cut lines):
 
@@ -122,6 +122,7 @@ Matches a published build?
   Our registry: Yes. Pinned 212,056-byte ELF sha256
   3d2d39c596ce8be2d47816b4ee5db9fc759d80fde54b08c930ad0b6daed64c2c from lean-stake-model CONTRACT.md
   (compared on elfSha256).
+  Published build: no record for this program on mainnet-beta.
   OtterSec verified build: No verified build hash to compare (not verified),
   https://github.com/solana-program/stake at ff89b6b4dcac.
 

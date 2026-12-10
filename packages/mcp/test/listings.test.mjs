@@ -16,7 +16,7 @@ it('server.json matches the MCP server it lists', () => {
   assert.ok(server.description.length <= 100);
   assert.equal(SERVER_INFO.name, 'lean-directory');
   assert.equal(SERVER_INFO.version, server.version, 'initialize reports the published version');
-  assert.equal(TOOLS.length, 9);
+  assert.equal(TOOLS.length, 11);
   assert.deepEqual(server.remotes, [{ type: 'streamable-http', url: 'https://lean.directory/mcp' }]);
   const [pkg] = server.packages;
   assert.equal(server.packages.length, 1);

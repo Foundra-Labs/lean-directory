@@ -1,15 +1,19 @@
-// Local Node 24 dev server for Lean Directory: serves public/ and hands /api/*, /v1/* and /mcp to the
-// same handleApiRequest the Worker runs. Bodies are streamed through, so the Worker's body-limit.mjs
+// Local Node 24 dev server for Lean Directory: serves public/ and hands every run_worker_first route
+// (wrangler.jsonc) to the same fetch handler the Worker runs. Bodies are streamed through, so the Worker's body-limit.mjs
 // caps (64 KB API, 128 KB MCP) apply here too, with or without Content-Length.
 import http from 'node:http';
 import { Readable } from 'node:stream';
 import { readFileSync, existsSync, statSync } from 'node:fs';
 import { extname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { handleApiRequest, isApiPath } from '../src/worker.mjs';
+import worker from '../src/worker.mjs';
 
 const PUBLIC_DIR = resolve(import.meta.dirname, '..', 'public');
 const PORT = Number(process.env.PORT || 4321);
+// The same routes production sends to the Worker before assets (wrangler.jsonc run_worker_first).
+const WORKER_FIRST = JSON.parse(readFileSync(resolve(import.meta.dirname, '..', 'wrangler.jsonc'), 'utf8').match(/"run_worker_first":\s*(\[[^\]]*\])/)[1])
+  .map((p) => (p.endsWith('/*') ? (x) => x.startsWith(p.slice(0, -1)) : (x) => x === p));
+const workerFirst = (p) => WORKER_FIRST.some((m) => m(p));
 
 const MIME = {
   '.html': 'text/html; charset=utf-8',
@@ -32,7 +36,7 @@ export function staticFile(pathname) {
 const server = http.createServer(async (req, res) => {
   const url = new URL(req.url || '/', `http://127.0.0.1:${PORT}`);
 
-  if (isApiPath(url.pathname)) {
+  if (workerFirst(url.pathname)) {
     const hasBody = req.method !== 'GET' && req.method !== 'HEAD';
     const webReq = new Request(url.toString(), {
       method: req.method,
@@ -40,7 +44,7 @@ const server = http.createServer(async (req, res) => {
       body: hasBody ? Readable.toWeb(req) : undefined,
       duplex: hasBody ? 'half' : undefined,
     });
-    const webRes = await handleApiRequest(webReq, process.env);
+    const webRes = await worker.fetch(webReq, process.env);
     res.writeHead(webRes.status, Object.fromEntries(webRes.headers.entries()));
     res.end(Buffer.from(await webRes.arrayBuffer()));
     return;

@@ -18,7 +18,9 @@ function rpc({ authority = null, tail = Buffer.alloc(8), body = elf } = {}) {
 describe('programs page chain read', () => {
   it('frozen and matching', async () => {
     const f = await readProgram(P, { fetchImpl: rpc() });
-    assert.deepEqual(f, { live: true, slot: 555, upgradeAuthority: null, lastDeploySlot: 100, match: true });
+    const { published: { match, reason }, ...rest } = f;
+    assert.deepEqual(rest, { live: true, slot: 555, upgradeAuthority: null, lastDeploySlot: 100, match: true });
+    assert.deepEqual({ match, reason }, { match: null, reason: 'the record is for an earlier deploy, at slot 478,662,703; the program was last deployed at slot 100' });
   });
   it('reports the upgrade authority', async () => {
     const f = await readProgram(P, { fetchImpl: rpc({ authority: new Uint8Array(32).fill(9) }) });
@@ -35,8 +37,15 @@ describe('programs page chain read', () => {
     const other = Buffer.from(elf); other[0] ^= 1;
     for (const fetchImpl of [rpc(), rpc({ body: other }), rpc({ authority: new Uint8Array(32).fill(9) })]) {
       const r = await verifyProgram({ programId: P.id, fetchImpl, rpcUrl: 'https://rpc.fake.test/' });
-      assert.deepEqual(await readProgram(P, { fetchImpl }), { live: true, slot: r.slot, upgradeAuthority: r.upgrade.authority, lastDeploySlot: r.upgrade.lastDeploySlot, match: r.builds.registry.match });
+      assert.deepEqual(await readProgram(P, { fetchImpl }), { live: true, slot: r.slot, upgradeAuthority: r.upgrade.authority, lastDeploySlot: r.upgrade.lastDeploySlot, match: r.builds.registry.match, published: r.builds.published });
     }
+  });
+  it('a card with a published build shows its verdict from the same report', async () => {
+    const live = fakeChain({ accounts: upgradeable(TOURNAMENT, TOURNAMENT_PD, { slot: 478662703n }) }).fetchImpl;
+    const html = await (await renderProgramsPage({}, { fetchImpl: live, cache: null })).text();
+    assert.match(html, /Does it match the published lean-svm build --certify \(lean-svm dd12ad9\)\?<\/span><span class="tp-v"><strong>Yes\.<\/strong>/);
+    const down = await (await renderProgramsPage({}, { fetchImpl: async () => { throw new Error('down'); }, cache: null })).text();
+    assert.doesNotMatch(down, /Does it match the published/, 'no verdict from a snapshot');
   });
   it('page falls back to the snapshot, uncached, when mainnet fails', async () => {
     const res = await renderProgramsPage({}, { fetchImpl: async () => { throw new Error('down'); }, cache: null });

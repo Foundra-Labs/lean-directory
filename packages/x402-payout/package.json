@@ -1,0 +1,21 @@
+{
+  "name": "@leansvm/x402-payout",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "license": "MIT",
+  "description": "Devnet x402 payout rail for Lean Directory proof bounties: per-bounty reward accounts, a capped payout agent, a self-hosted exact-scheme facilitator, burn and ledger rows.",
+  "scripts": {
+    "test": "node --test test/*.test.mjs"
+  },
+  "dependencies": {
+    "@solana-program/system": "^0.14.1",
+    "@solana-program/token-2022": "^0.16.1",
+    "@solana/kit": "^8.6.0",
+    "@x402/core": "^2.33.0",
+    "@x402/svm": "^2.33.0"
+  },
+  "devDependencies": {
+    "litesvm": "^1.6.4"
+  }
+}

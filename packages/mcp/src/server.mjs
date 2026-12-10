@@ -14,7 +14,8 @@ export const MAX_MESSAGE_BYTES = 128 * 1024;
 const MAX_BATCH = 4;
 export const SERVER_INFO = { name: 'lean-directory', title: 'Lean Directory', version: CLI_PACKAGE.version };
 const INSTRUCTIONS =
-  'Registry and inspection tools for Lean 4 proofs about Solana. Each tool description states what it trusts; repeat those limits when you report results.';
+  'Registry and inspection tools for Lean 4 proofs about Solana. Each tool description states what it trusts; repeat those limits when you report results. ' +
+  'To work on a proof bounty, call list_bounties, then get_bounty, and follow its brief; the proof check runs locally in Lean, not over MCP. Ask your user for the Solana payout address; never invent one.';
 
 const rpcError = (id, code, message, data) => ({ jsonrpc: '2.0', id: id ?? null, error: { code, message, ...(data && { data }) } });
 const result = (id, value) => ({ jsonrpc: '2.0', id, result: value });

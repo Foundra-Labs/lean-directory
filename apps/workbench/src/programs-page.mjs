@@ -9,7 +9,7 @@ import { esc, HTML_HEADERS, ARROW, MARK, CA_BAR, NAV_EXT } from './tool-page.mjs
 
 export { DEPLOYED };
 
-const CACHE_KEY = 'https://programs-page.cache/v1';
+const CACHE_KEY = 'https://programs-page.cache/v2'; // v2: facts carry the published record they compared
 const TTL = 600;
 
 /**
@@ -20,7 +20,8 @@ const TTL = 600;
 export async function readProgram(p, { fetchImpl = fetch, rpcUrl = DEFAULT_RPC_URL } = {}) {
   const r = await verifyProgram({ programId: p.id, fetchImpl, rpcUrl });
   if (r.state !== 'program' || !r.bytes.programDataAddress) throw new Error('not a readable upgradeable-loader program');
-  return { live: true, slot: r.slot, upgradeAuthority: r.upgrade.authority, lastDeploySlot: r.upgrade.lastDeploySlot, match: r.builds.registry?.match === true };
+  return { live: true, slot: r.slot, upgradeAuthority: r.upgrade.authority, lastDeploySlot: r.upgrade.lastDeploySlot, match: r.builds.registry?.match === true,
+    published: r.builds.published }; // the whole compared record, so a cached verdict never meets a newer registry hash
 }
 
 // One refresh at a time per isolate: concurrent misses share its chain reads.
@@ -35,7 +36,8 @@ async function readAll(env, fetchImpl, cache, nowMs) {
     return { facts: await hit.json(), age: Math.min(TTL, age) };
   }
   refreshing ??= (async () => {
-    const rpcUrl = env.SOLANA_RPC_URL || DEFAULT_RPC_URL;
+    // This page reads mainnet: SOLANA_RPC_URL serves SOLANA_CLUSTER only, as in the API, CLI and MCP.
+    const rpcUrl = ((env.SOLANA_CLUSTER || 'mainnet-beta') === 'mainnet-beta' && env.SOLANA_RPC_URL) || DEFAULT_RPC_URL;
     const facts = await Promise.all(DEPLOYED.programs.map((p) => readProgram(p, { fetchImpl, rpcUrl }).catch((e) => { console.error('programs page: chain read failed', p.id, e?.message); return { ...p.snapshot, live: false }; })));
     if (cache && facts.every((f) => f.live)) await cache.put(key, new Response(JSON.stringify(facts), { headers: { 'cache-control': `max-age=${TTL}`, date: new Date(nowMs).toUTCString() } }));
     return { facts, age: 0 };
@@ -63,6 +65,13 @@ function card(p, f) {
   const same = f.match
     ? `<strong>Yes.</strong> The ${n(p.elfBytes)} deployed bytes hash to <span class="mono">${esc(p.sha256)}</span>, the hash in ${link(p.hashSource.href, p.hashSource.label)}.${p.weRebuilt === false ? ' We did not rebuild it from source.' : ''}`
     : `<strong>No.</strong> The deployed bytes do not hash to <span class="mono">${esc(p.sha256)}</span> from ${link(p.hashSource.href, p.hashSource.label)}. The work below is about other code.`;
+  // Only from a live read: a snapshot carries no published-build verdict.
+  const b = f.published;
+  const built = b && (b.match === true
+    ? `<strong>Yes.</strong> The first ${n(b.bytes)} deployed bytes hash to <span class="mono">${esc(b.sha256)}</span>, the whole .so in ${link(b.source.href, b.source.label)}, and the rest is zero.`
+    : b.match === false
+      ? `<strong>No.</strong> The deployed bytes are not the ${n(b.bytes)}-byte .so with sha256 <span class="mono">${esc(b.sha256)}</span> from ${link(b.source.href, b.source.label)}.`
+      : `Not compared: ${esc(b.reason)}.`);
   const checked = [
     ...(p.statements ? [`${esc(stmtCounts(p.id))} ${link('/statements', 'Open statements')}`] : []),
     ...p.checked.map((c) => (c.href === '/statements' ? '' : `${c.text ? `${esc(c.text)} ` : ''}${link(c.href, c.label ?? c.href.replace(/^https:\/\//, ''))}`)).filter(Boolean),
@@ -75,6 +84,7 @@ function card(p, f) {
       ${row('Program', `<a class="mono" href="https://solscan.io/account/${esc(p.id)}" rel="noopener">${esc(p.id)}</a>`)}
       ${row('Can it be upgraded?', frozen)}
       ${row('Do the deployed bytes match the published hash?', same)}
+      ${built ? row(`Does it match the published ${esc(b.build)}?`, built) : ''}
       ${row('What is machine-checked', checked)}
       ${row('What is not', esc(p.notChecked))}
     </ul>
@@ -119,6 +129,8 @@ ${CA_BAR}
     <a class="nav-link" href="/#registry">Registry</a>
     <a class="nav-link" href="/statements">Statements</a>
     <a class="nav-link" href="/studies/">Studies</a>
+    <a class="nav-link" href="/fund">Fund</a>
+    <a class="nav-link" href="/bounties">Bounties</a>
     ${NAV_EXT}
   </nav>
   <div class="tp-hero">

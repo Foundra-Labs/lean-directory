@@ -305,14 +305,14 @@ describe('Wave 1 routes wired in the Worker', () => {
     assert.equal(evil.status, 403);
   });
 
-  it('POST /mcp initializes, lists 9 tools, and caps a chunked body at 128 KB', async () => {
+  it('POST /mcp initializes, lists 11 tools, and caps a chunked body at 128 KB', async () => {
     const init = await handleApiRequest(
       post('/mcp', { jsonrpc: '2.0', id: 1, method: 'initialize', params: { protocolVersion: '2025-06-18', capabilities: {}, clientInfo: { name: 't', version: '1' } } })
     );
     assert.equal(init.status, 200);
     assert.equal((await init.json()).result.protocolVersion, '2025-06-18');
     const list = await handleApiRequest(post('/mcp', { jsonrpc: '2.0', id: 2, method: 'tools/list' }, { 'mcp-protocol-version': '2025-06-18' }));
-    assert.equal((await list.json()).result.tools.length, 9);
+    assert.equal((await list.json()).result.tools.length, 11);
     const big = await handleApiRequest(chunked('/mcp', 128 * 1024 + 1));
     assert.equal(big.status, 413);
     assert.equal((await handleApiRequest(new Request('http://127.0.0.1/mcp'))).status, 405);

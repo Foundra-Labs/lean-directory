@@ -78,3 +78,27 @@ test('a third-party kernel check is labelled apart from Core: builds, checked by
   assert.ok(core.includes('Kernel check passed'));
   assert.ok(!core.includes('not reviewed'));
 });
+
+test('a kernel-checked listing shows its hygiene receipt: core and proof lines, escape hatches, not-proven list, what was not measured', async () => {
+  const t = REGISTRY.tools.find((x) => x.slug === 'percolator-lean');
+  const html = await (await get('/tools/percolator-lean')).text();
+  assert.ok(html.includes('id="hygiene-h"'));
+  assert.ok(html.includes(`${t.hygiene.coreLines.toLocaleString('en-GB')} core lines`));
+  assert.ok(html.includes(`${t.hygiene.proofLines.toLocaleString('en-GB')} proof lines`));
+  for (const k of ['sorry', 'native_decide', 'bv_decide', 'decide +kernel', 'ofReduceBool', 'trustCompiler', 'set_option maxHeartbeats', 'set_option maxRecDepth']) assert.ok(html.includes(`>${k}<`), k);
+  assert.ok(html.includes('not measured'));
+  for (const n of t.hygiene.notProven) assert.ok(html.includes(`href="${n.url}"`), n.url);
+  assert.ok(html.includes(t.hygiene.rule));
+  const api = await (await get('/v1/tools/percolator-lean')).json();
+  assert.deepEqual(api.tool.hygiene, t.hygiene);
+  const list = await (await get('/v1/tools?tier=core')).json();
+  assert.ok(list.tools.every((x) => x.hygiene && Array.isArray(x.hygiene.axiomCensus)));
+});
+
+test('a core library shows its axiom census; a listing with no kernel check has no hygiene section', async () => {
+  const core = await (await get('/tools/borsh-lean')).text();
+  assert.ok(core.includes('id="hygiene-h"'));
+  assert.match(core, /Axiom census/);
+  const plain = await (await get('/tools/aeneas')).text();
+  assert.ok(!plain.includes('id="hygiene-h"'));
+});

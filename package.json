@@ -20,9 +20,10 @@
     "test:share-math": "node --test packages/share-math/test/share-math.test.mjs",
     "test:amm-math": "node --test packages/amm-math/test/constant-product.test.mjs packages/amm-math/test/amm-math.test.mjs",
     "test:prove": "node --test \"packages/prove/test/*.test.mjs\"",
-    "test:mcp": "node --test packages/mcp/test/mcp.test.mjs packages/mcp/test/listings.test.mjs",
-    "test:cli": "node --test packages/cli/test/cli.test.mjs",
-    "test:workbench": "node --test apps/workbench/test/workbench.test.mjs apps/workbench/test/mint-route.test.mjs apps/workbench/test/programs.test.mjs apps/workbench/test/programs-page.test.mjs apps/workbench/test/rate-limit.test.mjs apps/workbench/test/statements-page.test.mjs apps/workbench/test/status.test.mjs apps/workbench/test/tool-page.test.mjs apps/workbench/test/usage.test.mjs apps/workbench/test/verify.test.mjs",
+    "test:mcp": "node --test packages/mcp/test/mcp.test.mjs packages/mcp/test/listings.test.mjs packages/mcp/test/bounties.test.mjs",
+    "test:cli": "node --test packages/cli/test/cli.test.mjs packages/cli/test/bounty.test.mjs",
+    "test:bounty": "node --test --test-concurrency=1 scripts/test/check-bounty.test.mjs scripts/test/check-bounty-lean.test.mjs packages/cli/test/bounty.test.mjs",
+    "test:workbench": "node --test apps/workbench/test/workbench.test.mjs apps/workbench/test/mint-route.test.mjs apps/workbench/test/programs.test.mjs apps/workbench/test/programs-page.test.mjs apps/workbench/test/rate-limit.test.mjs apps/workbench/test/statements-page.test.mjs apps/workbench/test/status.test.mjs apps/workbench/test/tool-page.test.mjs apps/workbench/test/usage.test.mjs apps/workbench/test/verify.test.mjs apps/workbench/test/fund-page.test.mjs apps/workbench/test/beta-apply.test.mjs apps/workbench/test/agent-surface.test.mjs",
     "test": "node scripts/run-all.mjs"
   }
 }

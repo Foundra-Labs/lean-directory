@@ -118,10 +118,12 @@ test('audit refuses a summary from a lean run that failed, was killed or did not
 
 test('a failed combined run falls back to per-module runs, and every per-module run must exit cleanly', () => {
   for (const [why, fail] of Object.entries(failures)) {
-    const { res } = fakeAudit((n, input) => (combined(input) ? fail(`LDAUDIT ${n} theorems=2 named=2`) : `LDAUDIT ${n} theorems=1 named=1`));
+    const { res } = fakeAudit((n, input) => (combined(input) ? fail(`LDAUDIT ${n} theorems=2 named=2`) : `LDAX ${n} propext\nLDAUDIT ${n} theorems=1 named=1`));
     assert.equal(res.ok, true, why);
     assert.equal(res.perModule, true, why);
     assert.equal(res.theorems, 2, why);
+    // each module's census adds up, one entry per axiom set
+    assert.deepEqual(res.census, [{ axioms: ['propext'], theorems: 2 }], why);
     assert.throws(() => fakeAudit((n, input) => (imports(input).includes('`Poc.Init }') ? fail(`LDAUDIT ${n} theorems=1 named=1`) : `LDAUDIT ${n} theorems=1 named=1`)), /Poc\.Init did not finish/, why);
   }
 });
@@ -184,7 +186,7 @@ test('the parser reports a bad axiom on a def, an axiom or a private declaration
     `LDAUDIT ${NONCE} theorems=0 named=0`,
   ].join('\n');
   assert.deepEqual(parseAudit(out, NONCE), {
-    theorems: 0, named: 0, init: [], attrs: [], mods: [], dup: [],
+    theorems: 0, named: 0, init: [], attrs: [], mods: [], dup: [], census: [],
     bad: [{ theorem: 'Poc.helper', axiom: 'sorryAx' }, { theorem: 'Poc.myAxiom', axiom: 'Poc.myAxiom' }, { theorem: '_private.Poc.0.Poc.hidden', axiom: 'sorryAx' }],
   });
   const { res } = fakeAudit((n) => `LDBAD ${n} Poc.myAxiom Poc.myAxiom\nLDAUDIT ${n} theorems=0 named=0`);

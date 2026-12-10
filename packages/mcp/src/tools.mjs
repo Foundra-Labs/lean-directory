@@ -6,6 +6,7 @@ import { getProgramStatus, revalidateStatus } from '../../../registry/programs-c
 import { verifyProgram, verifyInputError, CLUSTERS, UpstreamError } from '../../../registry/verify.mjs';
 import { inspectLiveMint, DEFAULT_RPC_URL } from '../../mint-proof/src/index.mjs';
 import { evaluateTxFirewall, FIREWALL_LIMITS, FIREWALL_DEFAULT_POLICY } from '../../agent-guard/src/index.mjs';
+import { BOUNTIES, findBounty, published, bountyFacts, bountyDetail, bountyBrief, bountyNotFoundMd } from '../../../registry/bounties.mjs';
 
 const ADDRESS = { type: 'string', pattern: '^[1-9A-HJ-NP-Za-km-z]{32,44}$', maxLength: 44 };
 const SLUG = { type: 'string', pattern: '^[a-z0-9-]{1,64}$', maxLength: 64 };
@@ -203,7 +204,7 @@ export const TOOLS = [
     name: 'verify_program',
     title: 'Verify any deployed program',
     description:
-      'Report what is deployed at any Solana program ID: the exact ELF bytes and two hashes, who can change them, whether an OtterSec verified build or a hash in the Lean Directory registry matches, each fact Lean Directory records about the program at its level (proved about deployed bytes, proved about a model, tested against the deployed program, open), and what is not checked. It trusts the RPC node for chain data, and nothing in it is a safety claim.',
+      'Report what is deployed at any Solana program ID: the exact ELF bytes and two hashes, who can change them, whether an OtterSec verified build, a hash in the Lean Directory registry or a reproducible build its authors publish (a whole-.so sha256, compared for the deploy it was recorded for) matches, each fact Lean Directory records about the program at its level (proved about deployed bytes, proved about a model, tested against the deployed program, open), and what is not checked. It trusts the RPC node for chain data, and nothing in it is a safety claim.',
     inputSchema: obj({ programId: ADDRESS, cluster: { type: 'string', enum: CLUSTERS } }, ['programId']),
     async run({ programId, cluster = 'mainnet-beta' }, ctx) {
       const bad = verifyInputError({ programId, cluster });
@@ -265,6 +266,38 @@ export const TOOLS = [
       // Input or decoding failure is a tool error; a policy "block" verdict is a successful check.
       if (r.inputError) return fail(r, `check_transaction could not evaluate the input: ${r.errors.join('; ')}`);
       return ok(r, `${r.verdict}: ${r.summary}${r.violations.length ? ` Rules: ${r.violations.map((v) => v.rule).join(', ')}.` : ''}`);
+    },
+  },
+  {
+    name: 'list_bounties',
+    title: 'List proof bounties',
+    description:
+      'List Lean Directory proof bounties: id, title, status, listing, tier, reward, CI build time, heavy dependencies, pull request and brief URL. Call get_bounty next for one bounty\'s statement, hints and pull request template. It reads registry/bounties.json as bundled with this server (the live list is https://lean.directory/v1/bounties) and does not see pull requests opened since.',
+    inputSchema: obj({
+      status: { type: 'string', enum: ['open', 'claimed', 'upcoming', 'paid', 'withdrawn', 'all'], description: 'Default open.' },
+      listing: SLUG,
+    }),
+    async run({ status = 'open', listing }) {
+      const rows = BOUNTIES.bounties.filter((b) => (status === 'all' || b.status === status) && (!listing || b.listing === listing));
+      const bounties = await Promise.all(rows.map(bountyFacts));
+      return ok(
+        { ok: true, count: bounties.length, bounties },
+        `${bounties.length} ${status === 'all' ? '' : `${status} `}bount${bounties.length === 1 ? 'y' : 'ies'}: ${bounties.map((b) => `${b.id} (${b.listing}${b.tier ? `, tier ${b.tier}` : ''})`).join(', ') || 'none'}.`
+      );
+    },
+  },
+  {
+    name: 'get_bounty',
+    title: 'Get one proof bounty',
+    description:
+      'Return one bounty: its facts, the exact Lean statement, why it matters, hints (existing lemmas with file and line at the pinned commit) and the brief as Markdown with setup, check, rules and the pull request template. Upcoming bounties return their title and status with no statement. It runs no Lean and does not check a proof; never submit without the user\'s Solana payout address and their go-ahead to open a pull request.',
+    inputSchema: obj({ id: { type: 'string', pattern: '^b-\\d{3}$', maxLength: 5 } }, ['id']),
+    async run({ id }) {
+      const b = findBounty(id);
+      if (!b) return fail({ ok: false, error: `No bounty "${id}".` }, bountyNotFoundMd(id));
+      const bounty = await bountyDetail(b);
+      if (!published(b)) return ok({ ok: true, bounty, brief: null }, bountyNotFoundMd(id));
+      return ok({ ok: true, bounty, brief: await bountyBrief(b) }, `${b.id} (${b.status}): ${b.title}. Theorem ${bounty.theorem} in ${b.repo} at ${b.commit}. Brief: ${bounty.brief_url}`);
     },
   },
 ];

@@ -246,6 +246,7 @@ describe('verify <programId>', () => {
         assert.ok(human.stdout.split(/\r?\n/).every((l) => l.length <= 100));
         assert.ok(!human.stdout.includes(String.fromCharCode(27)), 'no colour when stdout is not a TTY');
         assert.match(human.stdout, /Our registry: Yes\./);
+        assert.match(human.stdout, /Published build: Yes\. lean-svm build --certify/);
         const json = await runCliAsync(['verify', '--json', TOURNAMENT], chain.env);
         assert.equal(json.status, 0, json.stderr);
         const r = JSON.parse(json.stdout);
@@ -267,6 +268,7 @@ describe('verify <programId>', () => {
         const r = await runCliAsync(['verify', TOURNAMENT, '--json'], chain.env);
         assert.equal(r.status, 2, r.stderr);
         assert.equal(JSON.parse(r.stdout).builds.registry.match, false);
+        assert.equal(JSON.parse(r.stdout).builds.published.match, false);
       } finally {
         chain.close();
       }
@@ -362,7 +364,7 @@ describe('verify <programId>', () => {
 
       const mcp = run(['mcp'], `${JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'tools/list' })}\n`);
       assert.equal(mcp.status, 0, mcp.stderr);
-      assert.equal(JSON.parse(mcp.stdout.trim()).result.tools.length, 9);
+      assert.equal(JSON.parse(mcp.stdout.trim()).result.tools.length, 11);
 
       // prove resolves its spec sources inside the package: every annotation in the reference Anchor programs resolves.
       const audit = run(['audit-annotations', join(ROOT, 'packages/vault-specs/anchor'), '--json']);

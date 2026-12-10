@@ -1,6 +1,7 @@
 // Human page for one registry tool: /tools/:slug. Same data as /v1/tools/:slug, rendered on the Worker so
 // links shared on X open a page (with a card) instead of raw JSON.
 import { REGISTRY } from '../../../registry/index.mjs';
+import BOUNTIES from '../../../registry/bounties.json' with { type: 'json' };
 
 export const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 const num = (n) => (typeof n === 'number' ? n.toLocaleString('en-GB') : '');
@@ -67,7 +68,37 @@ export function checkOf(tool) {
   return null;
 }
 
-export function renderToolPage(slug) {
+/** The hygiene receipt (scripts/hygiene.mjs) as page HTML, or '' when the tool has none. */
+export function hygieneSection(h) {
+  if (!h) return '';
+  const census = Array.isArray(h.axiomCensus)
+    ? h.axiomCensus.map((c) => `${c.axioms.length ? c.axioms.join(', ') : 'no axioms'}: ${num(c.theorems)}`).join('; ')
+    : h.axiomCensus;
+  const option = (k) => `${num(h.counts[`set_option ${k}`])}${h[k].length ? ` (values ${h[k].map(num).join(', ')})` : ''}`;
+  const rows = [
+    ['Size', `${num(h.coreLines)} core lines, ${num(h.proofLines)} proof lines, ${num(h.leanFiles)} Lean files${h.commit ? ` at ${short(h.commit)}` : ''}`],
+    ['Axiom census', census],
+    ...['sorry', 'admit', 'native_decide', 'bv_decide', 'decide +kernel', 'ofReduceBool', 'trustCompiler'].map((k) => [k, num(h.counts[k])]),
+    ['set_option maxHeartbeats', option('maxHeartbeats')],
+    ['set_option maxRecDepth', option('maxRecDepth')],
+    ['Slowest file build', h.build.slowestFile],
+    ['lake build time', h.build.lakeBuild],
+    ['CI build step', typeof h.build.ciBuildStepSeconds === 'number' ? `${num(h.build.ciBuildStepSeconds)} s (clone, toolchain install and lake build)` : h.build.ciBuildStepSeconds],
+  ];
+  const where = (x) => (x.url ? `<a class="ep" href="${esc(x.url)}" rel="noopener">${esc(x.file)}:${x.line}</a>` : `${esc(x.file)}:${x.line}`);
+  return `<section class="sec" aria-labelledby="hygiene-h">
+    <h2 class="sec-h" id="hygiene-h">Core size and hygiene</h2>
+    <ul class="tp-facts">${rows.map(([k, v]) => `<li class="tp-row"><span class="tp-k">${esc(k)}</span><span class="tp-v">${esc(v)}</span></li>`).join('')}</ul>
+    <p class="tp-note">${h.statedCore ? `The repo's docs state a size: "${esc(h.statedCore.text)}" (${where(h.statedCore)}).` : 'The repo\'s docs state no core size.'}</p>
+    <p class="tp-note">${h.notProven.length ? `What the repo lists as not proven: ${h.notProven.map((n) => `"${esc(n.heading)}" (${where(n)})`).join(', ')}.` : 'No "not proven" or limitations heading found in the repo\'s Markdown.'}</p>
+    ${h.hits.length ? `<details class="tp-note"><summary>Where the counts were found${h.hits.length >= 25 ? ' (first 25)' : ''}</summary><ul>${h.hits.map((x) => `<li>${esc(x.token)}: ${esc(x.file)}:${x.line}</li>`).join('')}</ul></details>` : ''}
+    <p class="tp-note">${esc(h.rule)} The axiom census groups every named theorem the declaration audit walked (generated equation lemmas included) by the axioms it rests on. Counts come from a source scan with comments and strings removed, not from the kernel: a hit can sit in a file the package never builds.</p>
+  </section>`;
+}
+
+const BOUNTY_STATUS = { open: 'open', claimed: 'being claimed', upcoming: 'opening next', paid: 'paid', withdrawn: 'withdrawn' };
+
+export function renderToolPage(slug, bounties = BOUNTIES.bounties) {
   const tool = REGISTRY.tools.find((t) => t.slug === slug);
   if (!tool) return null;
   const cut = tool.packageName.lastIndexOf('/') + 1;
@@ -102,6 +133,7 @@ export function renderToolPage(slug) {
       ? `<p class="tp-note">Lean Directory lists this tool from its GitHub repository and has not built it. Follow its README to build it.</p>`
       : `<p class="tp-note">Lean Directory lists this package from its GitHub repository and has not built it. Clone it and run <code>lake build</code> to check it yourself.</p>`;
   const lakeRequire = notLean ? '' : tool.install?.lakeRequire;
+  const mine = bounties.filter((b) => b.listing === tool.slug);
 
   const html = `<!doctype html>
 <html lang="en" data-theme="dark">
@@ -139,6 +171,8 @@ ${CA_BAR}
     <a class="nav-link" href="/studies/">Studies</a>
     <a class="nav-link" href="/programs">Programs</a>
     <a class="nav-link" href="/statements">Statements</a>
+    <a class="nav-link" href="/fund">Fund</a>
+    <a class="nav-link" href="/bounties">Bounties</a>
     <a class="nav-link" href="/v1/tools/${esc(tool.slug)}?format=json">JSON${ARROW}</a>
     ${NAV_EXT}
   </nav>
@@ -147,6 +181,7 @@ ${CA_BAR}
     <h1 class="tp-h1">${esc(leaf)}</h1>
     <p class="tp-lede">${esc(tool.summary)}</p>
     ${status}
+    ${mine.length ? `<p class="tp-note">Proof bounties on this listing: ${mine.map((b) => `<a href="/bounties#${esc(b.id)}">${esc(b.title)}</a> (${esc(BOUNTY_STATUS[b.status] ?? b.status)})`).join(' · ')}</p>` : ''}
   </div>
   <div class="band-rule" aria-hidden="true"></div>
 </header>
@@ -161,6 +196,7 @@ ${CA_BAR}
     <ul class="tp-facts">${rows(facts)}</ul>
     ${repo ? `<p class="tp-note"><a class="ep" href="${esc(repo)}" rel="noopener">${esc(repo.replace(/^https:\/\//, ''))}${ARROW}</a></p>` : ''}
   </section>
+  ${hygieneSection(tool.hygiene)}
   ${lakeRequire || tool.install?.cli ? `<section class="sec" aria-labelledby="use-h">
     <h2 class="sec-h" id="use-h">Use it</h2>
     ${lakeRequire ? `<p class="sec-p">Add to <code>lakefile.toml</code>:</p><pre class="code code-body tp-code">${esc(lakeRequire)}</pre>` : ''}

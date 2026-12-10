@@ -84,6 +84,8 @@ Usage:
       (SOLANA_RPC_URL and OTTERSEC_VERIFY_API_URL serve the SOLANA_CLUSTER cluster) Program status: CI-reproduced proof attestation, live bytecode hash, upgrade authority, OtterSec build
   lean-solana firewall <base64-tx> [--json] [--request <file>] [--balance <lamports>] [--max-outflow <lamports>]
       Pre-sign check of top-level instructions only; runs locally, no RPC
+  lean-solana bounty list|get|check|submit   (lean-solana bounty --help)
+      Proof bounties: list them, set one up, run the same check CI runs, and prepare the pull request
   lean-solana mcp
       MCP server over stdio (registry, mint, program and transaction tools)
   lean-solana --version
@@ -98,6 +100,7 @@ const configuredEndpoints = (cluster) => (cluster === (process.env.SOLANA_CLUSTE
 
 /** Subcommands that live in other packages; argv is everything after the subcommand name. */
 const DELEGATED = {
+  bounty: async (argv) => (await import(here('./bounty.mjs'))).main(argv, { version: CLI_VERSION }),
   prove: async (argv) => (await import(here('../../prove/bin/prove.mjs'))).main(argv),
   'audit-annotations': async (argv) => (await import(here('../../prove/bin/prove.mjs'))).main(['audit-annotations', ...argv]),
   firewall: async (argv) => (await import(here('../../agent-guard/bin/agent-guard.mjs'))).cmdFirewall(argv),

@@ -14,10 +14,16 @@ const src = JSON.parse(readFileSync(resolve(here, 'package.json'), 'utf8'));
 // Repo-relative paths, file or directory. Nothing from apps/workbench: the CLI never imports it.
 const BUNDLE = [
   'packages/cli/bin/leansvm.mjs',
+  // lean-solana bounty: the same checker CI runs, its Lean audit program, and the bounty list for when the API is down.
+  'packages/cli/bin/bounty.mjs',
+  'scripts/check-bounty.mjs',
+  'scripts/bounty-audit.lean',
+  'scripts/audit-listing.mjs',
+  'registry/bounties.json',
   'packages/cli/package.json', // the MCP server reads its version from it
-  ...['index', 'templates', 'schema', 'program-schema', 'programs.index', 'programs-client', 'solana-verify-images', 'verify'].map((f) => `registry/${f}.mjs`),
-  // Data verify.mjs reads, and the borsh-lean mirrors it and programs-client decode with.
-  ...['deployed-programs', 'statements', 'kernel-checks'].map((f) => `registry/${f}.json`),
+  ...['index', 'templates', 'schema', 'program-schema', 'programs.index', 'programs-client', 'solana-verify-images', 'verify', 'bounties'].map((f) => `registry/${f}.mjs`),
+  // Data verify.mjs reads, and the borsh-lean mirrors it and programs-client decode with; bounties.json for the MCP bounty tools.
+  ...['deployed-programs', 'statements', 'kernel-checks', 'published-builds', 'bounties'].map((f) => `registry/${f}.json`),
   'packages/borsh-lean/src',
   'packages/mint-proof/src',
   'packages/mint-proof/bin',

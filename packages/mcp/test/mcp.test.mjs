@@ -76,6 +76,8 @@ const CALLS = {
   check_program: { programId: PROGRAM },
   verify_program: { programId: PROGRAM },
   check_transaction: { transaction: TXS[0].raw },
+  list_bounties: {},
+  get_bounty: { id: 'b-003' },
 };
 
 const INIT = { protocolVersion: '2025-06-18', capabilities: {}, clientInfo: { name: 't', version: '1' } };
@@ -134,7 +136,7 @@ describe('static', () => {
     }
   });
 
-  it('declares 9 tools with strict bounded schemas and a trust sentence each', () => {
+  it('declares 11 tools with strict bounded schemas and a trust sentence each', () => {
     assert.deepEqual(TOOLS.map((t) => t.name).sort(), Object.keys(CALLS).sort());
     // Every node of every schema: only keywords the validator enforces, and every collection bounded.
     const walk = (s, at) => {
@@ -187,7 +189,7 @@ describe('HTTP transport', () => {
       const list = await post(rpc(2, 'tools/list'), { headers: { 'mcp-protocol-version': version } });
       assert.equal(list.status, 200);
       assert.equal(list.headers.get('mcp-protocol-version'), version);
-      assert.equal((await list.json()).result.tools.length, 9);
+      assert.equal((await list.json()).result.tools.length, 11);
     });
   }
 
@@ -315,6 +317,7 @@ describe('HTTP transport', () => {
     assert.deepEqual(same(mcp.structuredContent), same(api));
     assert.deepEqual(same(mcp.structuredContent), same(direct));
     assert.equal(mcp.structuredContent.builds.registry.match, true);
+    assert.equal(mcp.structuredContent.builds.published.match, true);
     const [, out] = await stdio([rpc(1, 'initialize', INIT), NOTE, call(2, 'verify_program', { programId: TOURNAMENT, cluster: 'mainnet-beta' })], { fetchImpl: chain.fetchImpl });
     assert.deepEqual(same(out.result.structuredContent), same(direct));
     const bad = await (await post(call(3, 'verify_program', { programId: TOURNAMENT, cluster: 'testnet' }))).json();
@@ -494,7 +497,7 @@ describe('stdio transport', () => {
         rpc(2, 'tools/list'),
       ]);
       assert.equal(init.result.protocolVersion, version);
-      assert.equal(list.result.tools.length, 9);
+      assert.equal(list.result.tools.length, 11);
     });
   }
 

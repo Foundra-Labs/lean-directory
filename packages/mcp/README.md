@@ -84,7 +84,7 @@ command = "npx"
 args = ["-y", "lean-solana", "mcp"]
 ```
 
-For stdio, set `SOLANA_RPC_URL` in the server's environment to use your own RPC for `check_mint`, `check_program` and `verify_program`. Without it they use the public mainnet endpoint. `verify_program` uses `SOLANA_RPC_URL` and `OTTERSEC_VERIFY_API_URL` only for the cluster named by `SOLANA_CLUSTER` (default mainnet-beta); another `cluster` uses that cluster's public endpoints. The other six tools work offline.
+For stdio, set `SOLANA_RPC_URL` in the server's environment to use your own RPC for `check_mint`, `check_program` and `verify_program`. Without it they use the public mainnet endpoint. `verify_program` uses `SOLANA_RPC_URL` and `OTTERSEC_VERIFY_API_URL` only for the cluster named by `SOLANA_CLUSTER` (default mainnet-beta); another `cluster` uses that cluster's public endpoints. The other eight tools work offline.
 
 ## Tools
 
@@ -101,6 +101,8 @@ Every tool description ends with its trust limit, so an agent sees it before cal
 | `check_program` | Program status (same body as `GET /v1/programs/:programId`) | Trusts the RPC node's ProgramData and OtterSec's build service. Only a CI-reproduced attestation that matches the live deployment raises the status. |
 | `verify_program` | The `lean-solana verify <programId>` report (same body as `GET /v1/verify/:programId`): deployed bytes and both hashes, who can change them, OtterSec and registry build matches, recorded facts by level, and what is not checked. Any program ID, `cluster` mainnet-beta or devnet. See [`verify_program`](#verify_program) | Trusts the RPC node for chain data. Nothing in it is a safety claim. |
 | `check_transaction` | Firewall verdict `no_top_level_violation` or `block`, per-instruction flags, violations | Top-level instructions only; CPI inner instructions are not simulated. Lookup tables are never fetched over RPC on any transport; pass them in `addressLookupTables`. |
+| `list_bounties` | Proof bounties filtered by `status` (default `open`) and `listing`: id, title, status, tier, reward, CI build time, heavy dependencies, brief URL | Reads `registry/bounties.json` as bundled with the server; the live list is `GET https://lean.directory/v1/bounties`. Does not see pull requests opened since. |
+| `get_bounty` | One bounty by `id`: facts, exact statement, hints, and the brief as Markdown (setup, check, rules, pull request template). See [docs/bounties/AGENTS.md](../../docs/bounties/AGENTS.md) | Runs no Lean and checks no proof. Never submit without the user's Solana payout address and their go-ahead to open a pull request. |
 
 Results carry `structuredContent` and two text blocks: a one-paragraph summary, then the same structured result serialized as JSON, so clients that read only text (protocol versions before `2025-06-18`) still get every field, including `init_project` file contents. A tool that ran but failed (unknown slug, RPC down, a transaction that does not decode) answers with `isError: true`. A firewall `block` verdict is a successful check, not an error. An unknown tool, arguments that break the input schema (unknown or inherited property names such as `__proto__` included) or malformed `initialize` params answer with JSON-RPC error `-32602`; a malformed message envelope answers with `-32600`.
 

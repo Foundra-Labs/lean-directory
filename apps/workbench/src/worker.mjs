@@ -21,6 +21,9 @@ import { getStatus } from './status.mjs';
 import { renderToolPage } from './tool-page.mjs';
 import { renderStatementsPage, STATEMENTS } from './statements-page.mjs';
 import { renderProgramsPage } from './programs-page.mjs';
+import { renderFundPage, renderBountiesPage, fundPayload, bountiesPayload, renderBountyMd, renderPolicyMd } from './fund-page.mjs';
+import { findBounty, bountyDetail } from '../../../registry/bounties.mjs';
+import { handleBetaApply } from './beta-apply.mjs';
 import { createUpstreamBudget, RETRY_AFTER_SECONDS } from './upstream-budget.mjs';
 import { verifyProgram, verifyInputError, isComplete, formatReport, UpstreamError } from '../../../registry/verify.mjs';
 
@@ -232,6 +235,15 @@ export async function handleApiRequest(request, env = {}, opts = {}) {
     return json({ ok: true, ...STATEMENTS });
   }
 
+  if (path === '/v1/fund' && request.method === 'GET') return json(fundPayload());
+  if (path === '/v1/bounties' && request.method === 'GET') return json(bountiesPayload());
+  const bountyId = path.match(/^\/v1\/bounties\/([A-Za-z0-9-]{1,64})$/);
+  if (bountyId && request.method === 'GET') {
+    const b = findBounty(bountyId[1]);
+    return b ? json({ ok: true, bounty: await bountyDetail(b) }) : json({ ok: false, error: `No bounty "${bountyId[1]}".` }, 404);
+  }
+  if (path === '/v1/beta/apply' && request.method === 'POST') { const [status, body] = await handleBetaApply(request, env); return json(body, status); }
+
   if (path === '/v1/schema' && request.method === 'GET') {
     return json(TOOL_SCHEMA);
   }
@@ -342,7 +354,13 @@ export default {
 };
 
 async function dispatch(request, env, url) {
+  if (url.pathname.startsWith('/x402/proofs/')) return (await import('./x402-proofs.mjs')).handleX402Proof(request, env);
   if (/^\/statements\/?$/.test(url.pathname) && request.method === 'GET') return renderStatementsPage();
+  if (/^\/fund\/?$/.test(url.pathname) && request.method === 'GET') return renderFundPage();
+  if (/^\/bounties\/?$/.test(url.pathname) && request.method === 'GET') return renderBountiesPage();
+  const bMd = url.pathname.match(/^\/bounties(?:\/([A-Za-z0-9-]{1,64}))?\.md$/);
+  if (bMd && request.method === 'GET') return renderBountyMd(bMd[1]);
+  if (url.pathname === '/fund-policy.md' && request.method === 'GET') return renderPolicyMd();
   if (/^\/programs\/?$/.test(url.pathname) && request.method === 'GET') return renderProgramsPage(env, { fetchImpl: upstreamBudget() });
   const page = url.pathname.match(/^\/tools\/([a-z0-9-]+)\/?$/);
   if (page && request.method === 'GET') {

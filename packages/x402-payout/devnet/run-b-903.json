@@ -1,0 +1,200 @@
+{
+  "network": "solana:EtWTRABZaYq6iMfeYKouRu166VU2xqa1",
+  "rpc": "https://api.devnet.solana.com",
+  "ranAt": "2026-12-10T11:06:34.676Z",
+  "bounty": "b-903",
+  "reward": "1000000000",
+  "decimals": 6,
+  "addresses": {
+    "mint": "DxNMUimeGUjMmoyJqte4n6jFEbYDqnxf7iG4qrw1RJH9",
+    "burnAccount": "AW8XpHUjDj1y6YW8H1AmgnU3nE2iuQRkRvQ7LTmgSbiq",
+    "vault": "HpT7YRaezYr1nNT3wzWDj5VprAvhjta9faKJvSPcADCZ",
+    "sponsorFeePayer": "BAdBAM2J3acjmLAASBNHfNMz4gnhd1woDzvMX12Bh5dY",
+    "payoutDelegate": "64WRSuaSQAxLWatpWq9FCc5wwjqXHEELkVGWJTvo4PAJ",
+    "solver": "G4fzKvLKBtxvvQFncLtPrRA3E1aYq1QpWpJfvdmkMqiF",
+    "rewardAccount": "34tQKYos4AzF8VeWyxiNqsGjhypWSR9AF8yaBvjmdLYW",
+    "solverAta": "BYA24afPe6YQ4vHsS3PdYA7UzU63oRnUKMh9Z8Lz2Ths",
+    "checkerPubkey": "+WxRpTr7pYTQf/H/Wg6LlUhS9Ixx9WlskmBkM7tINLY="
+  },
+  "proofSha256": "433294c6ff9a4d9bf2235cfd3a21dd2a44b2ed3a7cbd802d8bda53f021630f5b",
+  "verdict": {
+    "amount": "1000000000",
+    "bounty": "b-903",
+    "checkedAt": "2026-12-10T00:00:00Z",
+    "commit": "d6b0278293e32415d362c712e21930c22dd28614",
+    "decimals": 6,
+    "mint": "DxNMUimeGUjMmoyJqte4n6jFEbYDqnxf7iG4qrw1RJH9",
+    "network": "solana:EtWTRABZaYq6iMfeYKouRu166VU2xqa1",
+    "payTo": "G4fzKvLKBtxvvQFncLtPrRA3E1aYq1QpWpJfvdmkMqiF",
+    "proofSha256": "433294c6ff9a4d9bf2235cfd3a21dd2a44b2ed3a7cbd802d8bda53f021630f5b",
+    "proofUrl": "https://proofs.devnet.invalid/b-903/Proof.lean",
+    "pushedAt": "2026-12-09T23:00:00Z",
+    "sig": "KYPcgkeqkPqVa+odOPNqyj713TO5FCUuvJ8biup2YqDjSWazWHMelWx7Px6nD0RVtL/HRC//ux4eZavE4X5ICw=="
+  },
+  "http402": {
+    "status": 402,
+    "accepts": [
+      {
+        "scheme": "exact",
+        "network": "solana:EtWTRABZaYq6iMfeYKouRu166VU2xqa1",
+        "amount": "1000000000",
+        "asset": "DxNMUimeGUjMmoyJqte4n6jFEbYDqnxf7iG4qrw1RJH9",
+        "payTo": "G4fzKvLKBtxvvQFncLtPrRA3E1aYq1QpWpJfvdmkMqiF",
+        "maxTimeoutSeconds": 60,
+        "extra": {
+          "feePayer": "BAdBAM2J3acjmLAASBNHfNMz4gnhd1woDzvMX12Bh5dY",
+          "memo": "ldr:b-903:433294c6ff9a4d9bf2235cfd3a21dd2a44b2ed3a7cbd802d8bda53f021630f5b"
+        }
+      }
+    ]
+  },
+  "transactions": {
+    "createMint": "https://explorer.solana.com/tx/2VzPChsAGbA2b4hE5EqcerQoQfbQp46X94jdCbgx4HVWmDCKjDDJf7nt2PH1NyVnNK976xBYER1ScM1U22LBXjYe?cluster=devnet",
+    "openBounty": "https://explorer.solana.com/tx/46WTZ5kMAq4NhQPcVs1LBg4bCbzqu4Jncn1v1A8XdwCX49rC8sd3N5NHE15RqQcsoosKPqqe6BUW72PcKCjwZnQS?cluster=devnet",
+    "rewardBuy": "https://explorer.solana.com/tx/pL74sJx7g5Xd1j75pWKLsW934B5GH6mSRoTZD6Tt6L1Ay6N9Kwy7kcYbsjsP5N6Yc7JkcJUCmMVbUh1X1L78UgC?cluster=devnet",
+    "createSolverAta": "https://explorer.solana.com/tx/59kLPWjo3DeN3VMiSBgZnqAgpNMmi88Raw1VahSykxgtkuyruBiiYjyMACHdw477usYasCoFFdwCaXuRzTiwebRE?cluster=devnet",
+    "payout": "https://explorer.solana.com/tx/437i9kFxNwubxpAKFqcTczxWPy98NjwizrtKZZ36Ww51hUG1tmQopgLfV9iQQYrscaj8VuawF6qoPjZrBgx3Dft6?cluster=devnet",
+    "createBurnAccount": "https://explorer.solana.com/tx/jvMg2CvGmNjCn18419Q5UBAG8utEEZtA9z7KUf6x6ZRU3UZzN8qUArrSJ6kPeGpwoxb3PWcMCYeWwumvKJPvHit?cluster=devnet",
+    "buy": "https://explorer.solana.com/tx/3zSbGiLkSvxrgsa3d62AdDCn4c2TNJX48M5XtPwLMfwBskJfMfUSpBAjtrxuAc9QXSpnJTU5dNy4ykBcx92mski5?cluster=devnet",
+    "burn": "https://explorer.solana.com/tx/4srsNFRQF1Mk9jMJgumX2bRAxeQq3GvYu7XSRKtuJRpFERJz7AWfRGaPTTrTFU72D6KKpVJhJodwDzenxgyfCsCd?cluster=devnet"
+  },
+  "payoutTx": {
+    "computeUnits": "30047",
+    "feeLamports": "10001",
+    "feePayer": "BAdBAM2J3acjmLAASBNHfNMz4gnhd1woDzvMX12Bh5dY",
+    "memoLog": "Program log: Memo (len 74): \"ldr:b-903:433294c6ff9a4d9bf2235cfd3a21dd2a44b2ed3a7cbd802d8bda53f021630f5b\""
+  },
+  "after": {
+    "solverBalance": "1000000000",
+    "rewardAccountBalance": "0",
+    "rewardAllowance": "0",
+    "mintSupply": "1000000000"
+  },
+  "tamper": {
+    "unpassed_hash_worker_status": 404,
+    "unpassed_hash_agent": "refused: verdict signature invalid (hash not passed by the checker)",
+    "payto_not_payout_txt": "refused: payTo does not match PAYOUT.txt",
+    "later_passing_proof_rule3": "refused: not the earliest passing proof for this bounty (rule 3)",
+    "unpinned_origin": "refused: url origin https://relay.devnet.invalid is not the pinned https://lean.directory",
+    "second_payment_agent": "refused: bounty already paid",
+    "second_payment_bypassing_agent": "402 invalid_exact_svm_transaction_simulation_failed",
+    "replayed_payload": "402 invalid_exact_svm_transaction_simulation_failed",
+    "over_allowance_direct_to_facilitator": "refused invalid_exact_svm_transaction_simulation_failed",
+    "third_party_payment_via_fund_sponsor": "refused payer_not_fund_payout_key"
+  },
+  "ledger": {
+    "rows": [
+      {
+        "sig": "46WTZ5kMAq4NhQPcVs1LBg4bCbzqu4Jncn1v1A8XdwCX49rC8sd3N5NHE15RqQcsoosKPqqe6BUW72PcKCjwZnQS",
+        "time": "2026-12-10T11:06:16.101Z",
+        "failed": false,
+        "kind": "bounty_account",
+        "lamports": 759475,
+        "tokens": "0",
+        "bounty": "b-903",
+        "proofSha256": null,
+        "network": "solana-devnet"
+      },
+      {
+        "sig": "pL74sJx7g5Xd1j75pWKLsW934B5GH6mSRoTZD6Tt6L1Ay6N9Kwy7kcYbsjsP5N6Yc7JkcJUCmMVbUh1X1L78UgC",
+        "time": "2026-12-10T11:06:16.101Z",
+        "failed": false,
+        "kind": "reward_buy",
+        "lamports": 5000,
+        "tokens": "1000000000",
+        "bounty": "b-903",
+        "proofSha256": null,
+        "network": "solana-devnet"
+      },
+      {
+        "sig": "437i9kFxNwubxpAKFqcTczxWPy98NjwizrtKZZ36Ww51hUG1tmQopgLfV9iQQYrscaj8VuawF6qoPjZrBgx3Dft6",
+        "time": "2026-12-10T11:06:21.605Z",
+        "failed": false,
+        "kind": "payout",
+        "lamports": 782351,
+        "tokens": "1000000000",
+        "bounty": "b-903",
+        "proofSha256": "433294c6ff9a4d9bf2235cfd3a21dd2a44b2ed3a7cbd802d8bda53f021630f5b",
+        "network": "solana-devnet",
+        "accountSig": "59kLPWjo3DeN3VMiSBgZnqAgpNMmi88Raw1VahSykxgtkuyruBiiYjyMACHdw477usYasCoFFdwCaXuRzTiwebRE"
+      },
+      {
+        "sig": "jvMg2CvGmNjCn18419Q5UBAG8utEEZtA9z7KUf6x6ZRU3UZzN8qUArrSJ6kPeGpwoxb3PWcMCYeWwumvKJPvHit",
+        "time": "2026-12-10T11:06:30.296Z",
+        "failed": false,
+        "kind": "burn_account",
+        "lamports": 759475,
+        "tokens": "0",
+        "bounty": "b-903",
+        "proofSha256": "433294c6ff9a4d9bf2235cfd3a21dd2a44b2ed3a7cbd802d8bda53f021630f5b",
+        "network": "solana-devnet"
+      },
+      {
+        "sig": "3zSbGiLkSvxrgsa3d62AdDCn4c2TNJX48M5XtPwLMfwBskJfMfUSpBAjtrxuAc9QXSpnJTU5dNy4ykBcx92mski5",
+        "time": "2026-12-10T11:06:30.296Z",
+        "failed": false,
+        "kind": "buy",
+        "lamports": 5000,
+        "tokens": "1000000000",
+        "bounty": "b-903",
+        "proofSha256": "433294c6ff9a4d9bf2235cfd3a21dd2a44b2ed3a7cbd802d8bda53f021630f5b",
+        "network": "solana-devnet"
+      },
+      {
+        "sig": "4srsNFRQF1Mk9jMJgumX2bRAxeQq3GvYu7XSRKtuJRpFERJz7AWfRGaPTTrTFU72D6KKpVJhJodwDzenxgyfCsCd",
+        "time": "2026-12-10T11:06:32.254Z",
+        "failed": false,
+        "kind": "burn",
+        "lamports": 5000,
+        "tokens": "1000000000",
+        "bounty": "b-903",
+        "proofSha256": "433294c6ff9a4d9bf2235cfd3a21dd2a44b2ed3a7cbd802d8bda53f021630f5b",
+        "network": "solana-devnet"
+      }
+    ],
+    "spends": [
+      {
+        "sig": "46WTZ5kMAq4NhQPcVs1LBg4bCbzqu4Jncn1v1A8XdwCX49rC8sd3N5NHE15RqQcsoosKPqqe6BUW72PcKCjwZnQS",
+        "date": "2026-12-10",
+        "kind": "bounty_account",
+        "what": "Created the b-903 reward account and approved the payout key for exactly the reward.",
+        "receipt": null
+      },
+      {
+        "sig": "pL74sJx7g5Xd1j75pWKLsW934B5GH6mSRoTZD6Tt6L1Ay6N9Kwy7kcYbsjsP5N6Yc7JkcJUCmMVbUh1X1L78UgC",
+        "date": "2026-12-10",
+        "kind": "reward_buy",
+        "what": "Devnet stand-in for the reward buy: 1,000 test tokens minted into the b-903 reward account.",
+        "receipt": null
+      },
+      {
+        "sig": "437i9kFxNwubxpAKFqcTczxWPy98NjwizrtKZZ36Ww51hUG1tmQopgLfV9iQQYrscaj8VuawF6qoPjZrBgx3Dft6",
+        "date": "2026-12-10",
+        "kind": "payout",
+        "what": "Paid b-903 over x402 (exact, Token-2022) to the PAYOUT.txt address, memo ldr:b-903:433294c6ff9a4d9bf2235cfd3a21dd2a44b2ed3a7cbd802d8bda53f021630f5b.",
+        "receipt": "433294c6ff9a4d9bf2235cfd3a21dd2a44b2ed3a7cbd802d8bda53f021630f5b"
+      },
+      {
+        "sig": "jvMg2CvGmNjCn18419Q5UBAG8utEEZtA9z7KUf6x6ZRU3UZzN8qUArrSJ6kPeGpwoxb3PWcMCYeWwumvKJPvHit",
+        "date": "2026-12-10",
+        "kind": "burn_account",
+        "what": "Created the b-903 burn account (vault + lean-burn:b-903).",
+        "receipt": "433294c6ff9a4d9bf2235cfd3a21dd2a44b2ed3a7cbd802d8bda53f021630f5b"
+      },
+      {
+        "sig": "3zSbGiLkSvxrgsa3d62AdDCn4c2TNJX48M5XtPwLMfwBskJfMfUSpBAjtrxuAc9QXSpnJTU5dNy4ykBcx92mski5",
+        "date": "2026-12-10",
+        "kind": "buy",
+        "what": "Devnet stand-in for the matching buy: 1,000 test tokens minted into the burn account.",
+        "receipt": "433294c6ff9a4d9bf2235cfd3a21dd2a44b2ed3a7cbd802d8bda53f021630f5b"
+      },
+      {
+        "sig": "4srsNFRQF1Mk9jMJgumX2bRAxeQq3GvYu7XSRKtuJRpFERJz7AWfRGaPTTrTFU72D6KKpVJhJodwDzenxgyfCsCd",
+        "date": "2026-12-10",
+        "kind": "burn",
+        "what": "Burned the 1,000 test tokens bought to match the payout.",
+        "receipt": "433294c6ff9a4d9bf2235cfd3a21dd2a44b2ed3a7cbd802d8bda53f021630f5b"
+      }
+    ]
+  }
+}

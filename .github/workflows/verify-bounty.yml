@@ -1,0 +1,145 @@
+name: Verify bounty
+run-name: Bounty proof for ${{ github.event.pull_request.title }}
+
+# The machine check for a proof-bounty pull request (scripts/check-bounty.mjs, docs/bounties/CHECKER.md). A submission
+# passes when, for the same head commit, the gate job of verify-bounty-gate.yml (pull_request_target) and the audit job
+# below both pass. It posts no comment: the job conclusions are the check results.
+#
+# Trust model (same rules as verify-listing.yml: untrusted code never gets secrets or a write token)
+# - The gate runs base-branch code on the pull request as data, and passes only when the pull request changes exactly
+#   bounties/<id>/Proof.lean and bounties/<id>/PAYOUT.txt.
+# - These jobs build under pull_request, so they never hold a base-repository token or secrets; fork runs get a
+#   read-only token. A pull request that edits this workflow or the checker fails the gate, so for one that passes it,
+#   the workflow and scripts in the merge commit are the base branch's.
+# - Nothing here signs. The payout record is signed by a separate trusted step that never runs pull request code: Kay
+#   by hand, or a later workflow_run job on the base branch with the checker key as its only secret. It downloads the
+#   bounty-gate and bounty-verdict artifacts for the same head commit, runs
+#   `node scripts/check-bounty.mjs record gate.json verdict.json` (refuses unless both passed and agree), and signs.
+#   - target: clones the bounty's repository at its pinned commit, lake builds it (the target's own code runs here, as
+#     in verify-listing), and elaborates the published statement with `sorry` as a reference module. No submission
+#     code runs in this job.
+#   - proof: elaborates Proof.lean against the built target. The submission's code runs here and only here; the job
+#     hands on nothing but the submission module's .olean.
+#   - audit: on a fresh machine, downloads the target artifact by the id the target job published and refuses it
+#     unless its digest matches that job's output (target_artifact). Then loads the submission's .olean (and nothing
+#     else from the proof job) next to the target and the reference module with initializers and extensions off,
+#     checks the theorem's type and axioms, and replays the submission module with leanchecker. No repository or
+#     submission code runs.
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+    paths: ['bounties/**']
+
+permissions: {}
+
+jobs:
+  target:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    permissions:
+      contents: read
+    # The audit trusts this job's artifact only through these outputs: the upload's immutable id and the digest of
+    # what was uploaded. The proof job runs submission code with the run's artifact access, so a name proves nothing.
+    outputs:
+      artifact-id: ${{ steps.upload.outputs.artifact-id }}
+      digest: ${{ steps.digest.outputs.digest }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+          fetch-depth: 2
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+      - name: Install elan (the bounty's toolchain installs on first use)
+        run: |
+          curl -sSf https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - name: Build the target at the pinned commit and the reference statement
+        run: node scripts/check-bounty.mjs stage target --merge HEAD --work "$RUNNER_TEMP/w"
+      - id: digest
+        name: Digest the target artifact
+        run: echo "digest=$(node scripts/check-bounty.mjs digest "$RUNNER_TEMP/w/out")" >> "$GITHUB_OUTPUT"
+      - id: upload
+        uses: actions/upload-artifact@v4
+        with:
+          name: bounty-target
+          path: ${{ runner.temp }}/w/out
+          include-hidden-files: true
+          retention-days: 7
+
+  proof:
+    needs: target
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+          fetch-depth: 2
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+      - name: Install elan
+        run: |
+          curl -sSf https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - uses: actions/download-artifact@v4
+        with:
+          artifact-ids: ${{ needs.target.outputs.artifact-id }}
+          merge-multiple: true
+          path: ${{ runner.temp }}/w
+      - name: Compile Proof.lean (the submission's code runs in this job only)
+        run: node scripts/check-bounty.mjs stage proof --merge HEAD --work "$RUNNER_TEMP/w"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: bounty-proof
+          path: ${{ runner.temp }}/w/proof/LeanDirectoryBountyProof.olean
+          retention-days: 7
+
+  audit:
+    needs: [target, proof]
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+          fetch-depth: 2
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+      - name: Install elan
+        run: |
+          curl -sSf https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      # By the id the target job published: a replaced or deleted artifact has a new id or none, and the step fails.
+      - uses: actions/download-artifact@v4
+        with:
+          artifact-ids: ${{ needs.target.outputs.artifact-id }}
+          merge-multiple: true
+          path: ${{ runner.temp }}/w
+      - uses: actions/download-artifact@v4
+        with:
+          name: bounty-proof
+          path: ${{ runner.temp }}/w/proof
+      - name: Audit the theorem and replay it in the kernel
+        env:
+          TARGET_DIGEST: ${{ needs.target.outputs.digest }}
+        run: |
+          set +e
+          node scripts/check-bounty.mjs stage audit --merge HEAD --work "$RUNNER_TEMP/w" --target-digest "$TARGET_DIGEST" --out "$RUNNER_TEMP/verdict.json" | tee "$RUNNER_TEMP/audit.txt"
+          status=${PIPESTATUS[0]}
+          set -e
+          { echo "## Bounty check"; echo '```'; cat "$RUNNER_TEMP/audit.txt"; echo '```'; echo "Pass needs this job and the gate job of Verify bounty gate, for the same head commit."; } >> "$GITHUB_STEP_SUMMARY"
+          exit "$status"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: bounty-verdict
+          path: ${{ runner.temp }}/verdict.json

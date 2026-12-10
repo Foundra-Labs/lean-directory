@@ -1,0 +1,58 @@
+name: Verify bounty gate
+run-name: Bounty gate for ${{ github.event.pull_request.title }}
+
+# The trusted half of the bounty check (the other half is verify-bounty.yml; docs/bounties/CHECKER.md). Runs THIS file
+# and scripts/ from the base branch and reads the pull request only as git objects of its merge ref: changed files,
+# Proof.lean, PAYOUT.txt. Nothing from the pull request is executed and no Lean runs. It requires that the pull request
+# changes exactly bounties/<id>/Proof.lean and bounties/<id>/PAYOUT.txt, and uploads the gate verdict, whose `record`
+# holds the fields the payout rail signs, with pushedAt, pr, userId and login taken from the event payload.
+
+on:
+  pull_request_target:
+    types: [opened, synchronize, reopened]
+    paths: ['bounties/**']
+
+permissions: {}
+
+jobs:
+  gate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+
+      - name: Check the submission as data
+        env:
+          PR: ${{ github.event.pull_request.number }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          # Set when GitHub delivered this opened/synchronize/reopened event, the same on a re-run: the push time.
+          PUSHED_AT: ${{ github.event.pull_request.updated_at }}
+          # The numeric account id is the solver's identity (fair share); a login can be renamed and reused.
+          AUTHOR_ID: ${{ github.event.pull_request.user.id }}
+          AUTHOR: ${{ github.event.pull_request.user.login }}
+          GH_TOKEN: ${{ github.token }}
+          RUN: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          set -euo pipefail
+          git fetch --quiet --no-tags --depth 2 origin "+refs/pull/$PR/merge:refs/ldb/merge"
+          created="$(gh api "user/$AUTHOR_ID" --jq .created_at)"
+          set +e
+          node scripts/check-bounty.mjs gate --merge refs/ldb/merge --head-sha "$HEAD_SHA" --pr "$PR" --author-id "$AUTHOR_ID" --author "$AUTHOR" \
+            --author-created "$created" --pushed-at "$PUSHED_AT" --run "$RUN" --out "$RUNNER_TEMP/gate.json" | tee "$RUNNER_TEMP/gate.txt"
+          status=${PIPESTATUS[0]}
+          set -e
+          { echo "## Bounty gate"; echo '```'; cat "$RUNNER_TEMP/gate.txt"; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+          exit "$status"
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: bounty-gate
+          path: ${{ runner.temp }}/gate.json

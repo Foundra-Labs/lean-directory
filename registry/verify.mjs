@@ -8,6 +8,7 @@
 import DEPLOYED from './deployed-programs.json' with { type: 'json' };
 import STATEMENTS from './statements.json' with { type: 'json' };
 import KERNEL_CHECKS from './kernel-checks.json' with { type: 'json' };
+import BUILDS from './published-builds.json' with { type: 'json' };
 import {
   b64, contextFor, fetchBuildRecord, getAccount, getJson, hashProgramElf, IMMUTABLE_LOADERS, isValidProgramId,
   parseOtterSecStatus, PROGRAMDATA_METADATA_LEN, PROVIDER_URLS, readAccountBytes, readProgramData, slotNumber, UPGRADEABLE_LOADER,
@@ -69,8 +70,30 @@ export async function pinnedElfMatch(region, { elfBytes, sha256: pinned }) {
   return (await sha256(region.subarray(0, elfBytes))) === pinned && region.subarray(elfBytes).every((b) => b === 0);
 }
 
-/** Exit-code rule: the deployed bytes do not match a hash we or OtterSec publish for this program. */
-export const hasMismatch = (report) => report.builds.registry?.match === false || report.builds.ottersec?.hashMatch === false;
+/** Exit-code rule: the deployed bytes do not match a hash we, OtterSec or the program's authors publish for this deploy. */
+export const hasMismatch = (report) => report.builds.registry?.match === false || report.builds.ottersec?.hashMatch === false
+  || report.builds.published?.match === false;
+
+/** The published-build record for this program on this cluster (registry/published-builds.json), or null. */
+export const publishedBuild = (programId, cluster) => BUILDS.builds.find((b) => b.id === programId && b.cluster === cluster) ?? null;
+
+/**
+ * Compare the deployed ELF region with a published build, like with like: a whole-.so sha256 of
+ * rec.bytes bytes matches when those first bytes hash to it and the rest are zero. match is null, with a
+ * reason, when no bytes were read, the record is for another deploy, or its hash form is not that one.
+ */
+export async function publishedBuildMatch(rec, region, lastDeploySlot) {
+  const out = {
+    name: rec.name, repo: rec.repo, commit: rec.commit, build: rec.build, sha256: rec.sha256, bytes: rec.bytes,
+    hashForm: rec.hashForm, hashKind: `sha256 of the whole ${n(rec.bytes)}-byte .so, compared with the first ${n(rec.bytes)} deployed bytes, the rest zero`,
+    deploySlot: rec.deploySlot, deploySlotFrom: rec.deploySlotFrom, source: rec.source, ...(rec.note ? { note: rec.note } : {}), match: null, reason: null,
+  };
+  if (!region) out.reason = 'no deployed bytes were hashed';
+  else if (rec.deploySlot !== lastDeploySlot) out.reason = `the record is for an earlier deploy, at slot ${n(rec.deploySlot)}; the program was last deployed at slot ${n(lastDeploySlot)}`;
+  else if (rec.hashForm !== 'so-file') out.reason = `the record's hash form (${rec.hashForm}) is not the whole-.so sha256 this compares`;
+  else out.match = await pinnedElfMatch(region, { elfBytes: rec.bytes, sha256: rec.sha256 });
+  return out;
+}
 
 /** Every upstream read answered (the API caches only these). */
 export const isComplete = (report) => report.builds.ottersec?.available !== false && report.builds.ottersec?.buildRecordAvailable !== false;
@@ -185,7 +208,7 @@ export async function verifyProgram(cfg) {
     state: 'program', loader: acct?.owner ?? null, executable: acct?.executable ?? null,
     upgrade: { canUpgrade: 'unknown', authority: null, lastDeploySlot: null, route: '' },
     bytes: { programDataAddress: null, extent: null, accountDataLength: null, elfSha256: null, solanaVerifyHash: null, trailingNonZero: null },
-    builds: { ottersec: null, registry: null },
+    builds: { ottersec: null, registry: null, published: null },
     checked: [], notChecked: [], sources: [],
   };
   const notes = [];
@@ -305,6 +328,11 @@ export async function verifyProgram(cfg) {
     report.builds.registry = { sha256: pin.sha256, elfBytes: pin.elfBytes, source: pin.source, label: pin.label, hashKind: 'elfSha256 of the pinned length, rest zero', match: pinMatch };
     sources.add(pin.source);
   }
+  const published = publishedBuild(programId, cluster);
+  if (published) {
+    report.builds.published = await publishedBuildMatch(published, region, report.upgrade.lastDeploySlot);
+    sources.add(published.source.href);
+  }
   const providerBase = (cfg.providerUrl || PROVIDER_URLS[cluster] || '').replace(/\/+$/, '');
   if (providerBase && acct?.executable) { // nothing to ask OtterSec about an account that is not a program
     report.builds.ottersec = await ottersecBuild(ctx, providerBase, programId, verifyHash, report.upgrade.authority, acct.owner === UPGRADEABLE_LOADER && !!region);
@@ -328,7 +356,8 @@ export async function verifyProgram(cfg) {
     ...(report.checked.some((c) => c.stale === null) ? ['Every fact above marked binding unknown is a registry record whose pinned bytes were not compared with this address, because no deployed bytes were read here.'] : []),
     ...(o && !o.available ? [`OtterSec's verified-build service did not answer (${o.reason}), so no build comparison from it.`] : []),
     ...(o?.buildRecordAvailable === false ? ['The Otter Verify build record could not be read.'] : []),
-    ...(region && !pin && !o?.executableHash ? ['No published build or hash to compare with: OtterSec has no verified build hash and our registry has no hash for it.'] : []),
+    ...(region && !pin && !published && !o?.executableHash ? ['No published build or hash to compare with: OtterSec has no verified build hash, our registry has no hash for it and no published build is recorded.'] : []),
+    ...(region && report.builds.published?.match === null ? [`The published build was not compared: ${report.builds.published.reason}.`] : []),
     ...notes,
   ];
   report.sources = [...sources];
@@ -392,6 +421,11 @@ export function formatReport(r, { color = false } = {}) {
     const verdict = reg.match === true ? 'Yes' : reg.match === false ? 'NO' : 'Not compared';
     push(wrap(`Our registry: ${verdict}. Pinned ${n(reg.elfBytes)}-byte ELF sha256 ${reg.sha256} from ${reg.label} (compared on elfSha256).`, '  '));
   } else push('  Our registry: no hash published for this program.');
+  const p = r.builds.published;
+  if (p) {
+    const verdict = p.match === true ? 'Yes' : p.match === false ? 'NO' : `Not compared (${p.reason})`;
+    push(wrap(`Published build: ${verdict}. ${p.build} of ${p.repo} at ${p.commit.slice(0, 12)}, sha256 ${p.sha256} from ${p.source.label} (${p.hashKind}).`, '  '));
+  } else push(wrap(`Published build: no record for this program on ${r.cluster}.`, '  '));
   const o = r.builds.ottersec;
   if (!o) push('  OtterSec: not asked (no provider for this cluster or no account).');
   else if (!o.available) push(wrap(`OtterSec: unavailable (${o.reason}).`, '  '));

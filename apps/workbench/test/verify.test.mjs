@@ -2,8 +2,9 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
-import { verifyProgram, formatReport, hasMismatch, isComplete, LEVELS, UpstreamError } from '../../../registry/verify.mjs';
-import { hashProgramElf, ELF_HASH_MAX_BYTES } from '../../../registry/programs-client.mjs';
+import { verifyProgram, formatReport, hasMismatch, isComplete, LEVELS, UpstreamError, publishedBuild, publishedBuildMatch, CLUSTERS } from '../../../registry/verify.mjs';
+import { hashProgramElf, ELF_HASH_MAX_BYTES, isValidProgramId } from '../../../registry/programs-client.mjs';
+import BUILDS from '../../../registry/published-builds.json' with { type: 'json' };
 import { handleApiRequest, isRateLimited } from '../src/worker.mjs';
 import { createUpstreamBudget } from '../src/upstream-budget.mjs';
 import { decodeBase58 } from '../../../packages/mint-proof/src/index.mjs';
@@ -210,6 +211,82 @@ describe('verifyProgram over a fake RPC', () => {
     await assert.rejects(run('not-a-program', chain), TypeError);
     await assert.rejects(run(TOURNAMENT, chain, { cluster: 'testnet' }), TypeError);
     assert.equal(chain.calls.length, 0);
+  });
+});
+
+describe('published builds (registry/published-builds.json)', () => {
+  const DEVNET_ID = 'AHrSGiiiKs976UwhbM4NQynUmAQUcBp67D9zRGUxFTSY'; // receipt_anchor, devnet only
+  const record = (over = {}) => ({ ...publishedBuild(TOURNAMENT, 'mainnet-beta'), ...over });
+
+  it('every record names its program, cluster, hash form, length, deploy slot and a pinned source', () => {
+    assert.ok(BUILDS.builds.length >= 1);
+    const keys = new Set();
+    for (const b of BUILDS.builds) {
+      assert.ok(isValidProgramId(b.id) && CLUSTERS.includes(b.cluster), b.id);
+      assert.ok(!keys.has(`${b.cluster}/${b.id}`), `one record per program and cluster: ${b.id}`);
+      keys.add(`${b.cluster}/${b.id}`);
+      assert.match(b.sha256, /^[0-9a-f]{64}$/);
+      assert.equal(b.hashForm, 'so-file');
+      assert.ok(Number.isSafeInteger(b.bytes) && b.bytes > 0);
+      assert.ok(Number.isSafeInteger(b.deploySlot), `a record holds for one deploy: ${b.id}`);
+      assert.match(b.repo, /^https:\/\/github\.com\/[^/]+\/[^/]+$/);
+      assert.match(b.commit, /^[0-9a-f]{40}([0-9a-f]{24})?$/);
+      assert.ok(b.source.href.startsWith(`${b.repo}/blob/${b.commit}/`), `source pinned to the commit: ${b.id}`);
+      assert.ok(b.build && b.name && b.source.label && b.deploySlotFrom);
+      assert.doesNotMatch(JSON.stringify(b), /—|\baudited\b|\bofficial\b|\bendorsed\b/i);
+    }
+  });
+
+  it('matching bytes at the recorded deploy: Yes, compared on the whole .so', async () => {
+    const r = await run(TOURNAMENT, fakeChain({ accounts: upgradeable(TOURNAMENT, TOURNAMENT_PD) }));
+    const p = r.builds.published;
+    assert.equal(p.match, true);
+    assert.equal(p.sha256, PIN);
+    assert.match(p.hashKind, /whole 7,224-byte \.so/);
+    assert.ok(r.sources.includes(p.source.href));
+    assert.ok(!hasMismatch(r));
+    assert.match(invariants(r), /Published build: Yes\. lean-svm build --certify/);
+  });
+
+  it('other bytes at the recorded deploy: NO and exit-code mismatch', async () => {
+    const elf = Uint8Array.from(TOURNAMENT_ELF);
+    elf[100] ^= 1;
+    const r = await run(TOURNAMENT, fakeChain({ accounts: upgradeable(TOURNAMENT, TOURNAMENT_PD, { elf }) }));
+    assert.equal(r.builds.published.match, false);
+    assert.ok(hasMismatch({ builds: { published: r.builds.published } }), 'a published mismatch alone exits 2');
+    assert.match(invariants(r), /Published build: NO\./);
+  });
+
+  it('a record for an earlier deploy is not compared and never a mismatch', async () => {
+    const elf = Uint8Array.from(TOURNAMENT_ELF);
+    elf[100] ^= 1;
+    const r = await run(TOURNAMENT, fakeChain({ accounts: upgradeable(TOURNAMENT, TOURNAMENT_PD, { elf, slot: 478662704n }) }));
+    assert.equal(r.builds.published.match, null);
+    assert.match(r.builds.published.reason, /earlier deploy.*478,662,703.*478,662,704/);
+    assert.ok(!hasMismatch({ builds: { published: r.builds.published } }));
+    assert.match(invariants(r), /Published build: Not compared \(the record is for an earlier deploy/);
+  });
+
+  it('like with like: another hash form, a non-zero tail, and no bytes', async () => {
+    const region = new Uint8Array([...TOURNAMENT_ELF, 0, 0]);
+    assert.equal((await publishedBuildMatch(record(), region, 478662703)).match, true);
+    const form = await publishedBuildMatch(record({ hashForm: 'solana-verify' }), region, 478662703);
+    assert.equal(form.match, null);
+    assert.match(form.reason, /hash form/);
+    assert.equal((await publishedBuildMatch(record(), new Uint8Array([...TOURNAMENT_ELF, 0, 1]), 478662703)).match, false);
+    assert.equal((await publishedBuildMatch(record({ bytes: 7223 }), region, 478662703)).match, false);
+    const none = await publishedBuildMatch(record(), null, 478662703);
+    assert.equal(none.match, null);
+    assert.match(none.reason, /no deployed bytes/);
+  });
+
+  it('records are per cluster: a mainnet record says nothing on devnet', async () => {
+    assert.equal(publishedBuild(TOURNAMENT, 'devnet'), null);
+    assert.equal(publishedBuild(DEVNET_ID, 'mainnet-beta'), null);
+    assert.equal(publishedBuild(DEVNET_ID, 'devnet').cluster, 'devnet');
+    const r = await run(TOURNAMENT, fakeChain({ accounts: upgradeable(TOURNAMENT, TOURNAMENT_PD) }), { cluster: 'devnet' });
+    assert.equal(r.builds.published, null);
+    assert.match(invariants(r), /Published build: no record for this program on devnet\./);
   });
 });
 

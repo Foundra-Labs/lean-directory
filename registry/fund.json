@@ -1,0 +1,190 @@
+{
+  "mint": "63SErNtBMa4oM2P2QFFu62YTzuNQCtxwBufH5rLHpump",
+  "feePda": "F7rSFefv75yrJhjH5bU27DTqVaKMNzCRwrgsw68cLnN9",
+  "wallet": "9tcoiUim24CRXkuNNziNU8S9pF9oANA2uV5Xs1Lu1vQu",
+  "readAt": "2026-12-10T04:08:22.222Z",
+  "walletBalance": 133727386681,
+  "totals": {
+    "feesIn": 138682887081,
+    "claimed": 138732046556,
+    "spentOut": 0,
+    "boughtLdr": 5004457480,
+    "soldLdr": 0,
+    "otherIn": 0,
+    "dustTxs": 3
+  },
+  "rows": [
+    {
+      "sig": "zKsd414Ro2ZBQbZtLu5tE8mKdiZpgipPyB3exNMFueiqHJuFXaiyKhVEanyXygWhJofMwrmnecm5YoEFmd1Uz6j",
+      "time": "2026-12-07T13:43:31.000Z",
+      "failed": false,
+      "kind": "fees-in",
+      "lamports": 1559560
+    },
+    {
+      "sig": "4jBM3PpWpSryBUHNQqfnqZwc8kPbCkB9p5rht7QJ6fV7nLw4kDzWj4Gkbw21oZuAmRvondTivaBfs12Fs1yaWXrP",
+      "time": "2026-12-09T05:17:38.000Z",
+      "failed": false,
+      "kind": "fees-in",
+      "lamports": 0
+    },
+    {
+      "sig": "4zJ6skK6WJMsHrecxCv8aKx3kFNmgz5NxxpLeGduKu9ryK6wJe4PD7QSCYgiApv8qBUJK9h8nntdwB24DkJeDAYv",
+      "time": "2026-12-09T05:37:37.000Z",
+      "failed": false,
+      "kind": "other",
+      "lamports": 0
+    },
+    {
+      "sig": "ao5Fif7ZK8RV6b1qJ6vyBf1exBbVi6h1YSRs8ptVNvBB4nfFjZSFzCYYAs5uP6mi2VFaFnAJhhybXECzhqipwqj",
+      "time": "2026-12-09T05:37:44.000Z",
+      "failed": false,
+      "kind": "claim",
+      "lamports": 50000000
+    },
+    {
+      "sig": "48iGVpuEPiqewRGgupLSRsSwUPL1y9apAN443xd7nnV2urjep3XbGaUyfUBwSQBzPGgd2MDCW2xnV8Xf8rGDFB3Q",
+      "time": "2026-12-09T05:52:50.000Z",
+      "failed": false,
+      "kind": "fees-in",
+      "lamports": 4186752833
+    },
+    {
+      "sig": "3YwB3adsitN1rm7m8hfnmGV6GicHsVPJo3WB8wiHkbcurH2uEZ5A2gQQ2aLnpQBAZscWYHKFwFkT1mhbc7N8Y3V3",
+      "time": "2026-12-09T06:13:21.000Z",
+      "failed": false,
+      "kind": "fees-in",
+      "lamports": 17335617864
+    },
+    {
+      "sig": "43D7JHgHyHLZUvzJaT5ddwgqKQmjmQTcKkG96xcfzqNrxfnA6JY6ZYyASn4iPvbRqukEeVbjBQz6ia6MsHUn5Jnh",
+      "time": "2026-12-09T06:18:16.000Z",
+      "failed": false,
+      "kind": "fees-in",
+      "lamports": 4843415617
+    },
+    {
+      "sig": "24w9yGZVf755cKSsSG4VT7YC9uCcbUWTLnpWQ39fzm7CXjLujMXN2bKsF5BEBrSRRcB7pH1eYfwtmZNRxnKF7LCJ",
+      "time": "2026-12-09T06:24:49.000Z",
+      "failed": false,
+      "kind": "claim",
+      "lamports": 26365776314
+    },
+    {
+      "sig": "2VzcC7jTtj9AEssgV7jLu76nq5i8UdrxpYgNbNFyS2P6KXKN2ekVAj7wCiof7C71q3Kznh6WUwQjyrRw3fcrH25F",
+      "time": "2026-12-09T06:24:55.000Z",
+      "failed": false,
+      "kind": "dust",
+      "lamports": 1,
+      "from": "G6qSxGYJBXXCyNDTFxsZzxyahKgnaXwcnKEhQnoqMmZh"
+    },
+    {
+      "sig": "24gkLxu1AkKKKjsqpmLkzzdJzDmRLucx2Up4XgvEnVaG2xFPNr6rau1153D8aaSqmEbJubvnwSvACPQrxz5GQyLC",
+      "time": "2026-12-09T06:25:22.000Z",
+      "failed": false,
+      "kind": "buy",
+      "lamports": 5004457480,
+      "tokens": "8636351175924"
+    },
+    {
+      "sig": "2msErsY7Nfm2e539Rnb5an9JMjtQCW92kv2edAqXBzzf6jgQJyGQAvXJpYdZRuDTdM3cG7bUqqsqtZnrdkDA8Lsc",
+      "time": "2026-12-09T06:30:11.000Z",
+      "failed": false,
+      "kind": "fees-in",
+      "lamports": 6924406096
+    },
+    {
+      "sig": "3QRXNmUUin3mEUTWRpiMwB4SWPmZeit7dgibuE5meVjPbEtPSN1aEv42415J5tx2gEjs96W7s4xM9d8rYtXZdTtv",
+      "time": "2026-12-09T07:03:43.000Z",
+      "failed": false,
+      "kind": "fees-in",
+      "lamports": 1735698572
+    },
+    {
+      "sig": "kwLqeFZbmUqpvfxBfoaTLAi9Q1XwmSMZBUb6exPA3p3CiFX8RKGGTQCpzmU7DrUJ8TkxMACAaiUXy8oHHYKh1hv",
+      "time": "2026-12-09T07:03:54.000Z",
+      "failed": false,
+      "kind": "claim",
+      "lamports": 8660094668
+    },
+    {
+      "sig": "2NmwgsSDqdseJsMvS5oSk9NdTZHsUZb2ReYzbL8oVqVaze6EufWiTxcd36ec7n9hp3Wsvq7RFN8CnVpCnH4Mft2B",
+      "time": "2026-12-09T07:03:56.000Z",
+      "failed": false,
+      "kind": "dust",
+      "lamports": 1,
+      "from": "HFiGsGGHAJ722QiW69kmnPd9VkKMPqqGAMY7MaTryeyx"
+    },
+    {
+      "sig": "4Xu5KEBn45x9md2G4UfjQyP2Rf5nbF6snF8JSb9ARS1XvaQtAtvxvxseusPAxGbcRbZusySDGq1FyFmMJyorHLt5",
+      "time": "2026-12-09T08:30:52.000Z",
+      "failed": false,
+      "kind": "fees-in",
+      "lamports": 12675736512
+    },
+    {
+      "sig": "3pQsusKvGQjxRFoG6HfsDVqFx9EPwoWstxai2EZ9gym7gTk8Eo9iZ5fxQWGMaEiqkqja1xXHnD5uRWc9RA3XnU96",
+      "time": "2026-12-09T09:18:24.000Z",
+      "failed": false,
+      "kind": "fees-in",
+      "lamports": 9138440864
+    },
+    {
+      "sig": "56o2V9ecckn68oetx4swXiwBbsvrSrmbsVwSB9tK9hAaLbHd6YazKniqetxQtAA1WFdd5hVzt9otXhcyvPwtJyRV",
+      "time": "2026-12-09T09:18:30.000Z",
+      "failed": false,
+      "kind": "claim",
+      "lamports": 21814167376
+    },
+    {
+      "sig": "3qGxk1vrZ6zqtwaVq5hgSDBBQ4TPhYeZUpoPn2NQuQczAhF2Nv955fXB88ZLLTgP6L4fMNBGRRePihA2GYhhn3us",
+      "time": "2026-12-09T09:18:34.000Z",
+      "failed": false,
+      "kind": "dust",
+      "lamports": 1,
+      "from": "HAVzS9ZuAz3kczK4LgzpfieCu8yX7F9kbt39xgriEMSk"
+    },
+    {
+      "sig": "665zTggfcivGBLYUc1QVEgjkjbMFFk77HSfgSdMMuxX67y2t9iycMGV347a3dDzVQJxnHxeFwU75oPfQe4ktBDVg",
+      "time": "2026-12-09T10:27:27.000Z",
+      "failed": false,
+      "kind": "fees-in",
+      "lamports": 10753294018
+    },
+    {
+      "sig": "3cRYT6MPyKyHYMCDKrcyeHc56aEwGxS8n9x69r9QpWcR4G9r6iGmibriKyDbU6ca5cnQ3cD8B4cWLfwbgP4tZVA4",
+      "time": "2026-12-09T23:29:32.000Z",
+      "failed": false,
+      "kind": "fees-in",
+      "lamports": 61592107586
+    },
+    {
+      "sig": "2Sthn6X12FRMEew8z2GJ2xct4ZbDT2EtJPyXiBAbrCBaqy7mLJWhhCgK2vJUbNy5vxCWC6pX64te3TsxL7GN3Pz5",
+      "time": "2026-12-09T23:29:52.000Z",
+      "failed": false,
+      "kind": "claim",
+      "lamports": 72346160639
+    },
+    {
+      "sig": "3e3hm6Z6fEicEZk1CjwcHhg2FwU4i911QEb8DUKrGmq6NQodwKig2nGDBWhgtQKahnnJtYA7Esw23PY4cwMBEQ88",
+      "time": "2026-12-10T02:40:36.000Z",
+      "failed": false,
+      "kind": "fees-in",
+      "lamports": 7314835386
+    },
+    {
+      "sig": "4YHfHBuSyTCpdusQ17frJezgibtRAD9boo6i2NSXWjTvUdnjYwqpmvXKVM7bssqn2zY46FtmAsEUNRYcGvafe6Wu",
+      "time": "2026-12-10T03:47:27.000Z",
+      "failed": false,
+      "kind": "fees-in",
+      "lamports": 2181022173
+    },
+    {
+      "sig": "5spt6NycMgxzUpssBLh9DbmFujtHLWYdxB7FtHYrYnpN52ZewEg9ZSkJTSyBen3nfUU4QksQgthU1FXdK2FBuyG5",
+      "time": "2026-12-10T03:47:36.000Z",
+      "failed": false,
+      "kind": "claim",
+      "lamports": 9495847559
+    }
+  ]
+}

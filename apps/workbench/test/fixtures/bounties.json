@@ -1,0 +1,48 @@
+{
+  "version": 1,
+  "policy": "registry/fund-policy.md",
+  "bounties": [
+    {
+      "id": "qedsvm-fixture-open",
+      "listing": "qedsvm",
+      "repo": "https://github.com/QEDGen/qedsvm",
+      "commit": "0123456789abcdef0123456789abcdef01234567",
+      "title": "Fixture: an open bounty",
+      "statement": "theorem fixture_lt (a b : Nat) (h : a < b) : a <= b && b > a := by\n  sorry -- <script>alert(1)</script>",
+      "why": "Fixture text with <b>markup</b> & an ampersand.",
+      "reward_sol": 1.5,
+      "status": "open",
+      "opened": "2026-12-10",
+      "claimed_by": null,
+      "pr": null,
+      "receipt": null,
+      "paid_tx": null,
+      "buy_txs": [],
+      "reward_ldr": null,
+      "reward_buy_tx": null,
+      "burn_tx": null
+    },
+    {
+      "id": "qedsvm-fixture-paid",
+      "listing": "qedsvm",
+      "repo": "https://github.com/QEDGen/qedsvm",
+      "commit": "0123456789abcdef0123456789abcdef01234567",
+      "title": "Fixture: a paid bounty",
+      "statement": "theorem fixture_paid : 1 + 1 = 2 := rfl",
+      "why": "Fixture.",
+      "reward_sol": 2,
+      "status": "paid",
+      "opened": "2026-12-01",
+      "claimed_by": "fixture-solver",
+      "pr": "https://github.com/kaylum54/lean-directory/pull/1",
+      "receipt": "https://lean.directory/v1/tools/qedsvm/verify",
+      "paid_tx": "5fixturePaidTxSig",
+      "buy_txs": [
+        "5fixtureBuyTxSig"
+      ],
+      "reward_ldr": "1234567.5",
+      "reward_buy_tx": null,
+      "burn_tx": "5fixtureBurnTxSig"
+    }
+  ]
+}

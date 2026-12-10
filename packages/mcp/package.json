@@ -17,7 +17,7 @@
     "README.md"
   ],
   "scripts": {
-    "test": "node --test test/mcp.test.mjs test/listings.test.mjs"
+    "test": "node --test test/mcp.test.mjs test/listings.test.mjs test/bounties.test.mjs"
   },
   "engines": {
     "node": ">=20.0.0"

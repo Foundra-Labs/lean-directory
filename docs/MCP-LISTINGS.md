@@ -1,6 +1,6 @@
 # MCP directory listings
 
-How Lean Directory's MCP server gets listed. The server runs at `https://lean.directory/mcp` (Streamable HTTP, stateless, `GET` answers 405) and over stdio with `npx -y lean-solana mcp`. It has 9 tools (`TOOLS` in `packages/mcp/src/tools.mjs`); `verify_program`, added after the 4 Dec check below, is described in its own section. Every listing below is self-submitted; none of these directories has reviewed or endorsed the server.
+How Lean Directory's MCP server gets listed. The server runs at `https://lean.directory/mcp` (Streamable HTTP, stateless, `GET` answers 405) and over stdio with `npx -y lean-solana mcp`. It has 11 tools (`TOOLS` in `packages/mcp/src/tools.mjs`); `verify_program`, `list_bounties` and `get_bounty` were added after the 4 Dec check below. Every listing below is self-submitted; none of these directories has reviewed or endorsed the server.
 
 Sources were read on 4 Dec 2026. A row marked UNVERIFIED means the directory's own docs did not confirm the method on that date.
 
