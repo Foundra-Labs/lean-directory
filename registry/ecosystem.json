@@ -584,10 +584,10 @@
   {
     "slug": "foundra-receipt-anchor",
     "packageName": "Foundra-Labs/receipt_anchor",
-    "version": "4628222d7f3437674c3de146892f25decf0d521b",
+    "version": "52e7287808c29b991e78164862a55f814262e755",
     "tier": "ecosystem",
     "category": "cryptography",
-    "summary": "Lean 4 Solana program that seals the SHA-256 digest of a receipt and the publisher address in a write-once account.",
+    "summary": "Lean 4 Solana program for write-once receipt commitments. A model theorem shows that successful publication requires both signer flags, a writable program-owned record, a 32-byte digest, and an unsealed record.",
     "license": "MIT",
     "repository": {
       "url": "https://github.com/Foundra-Labs/receipt_anchor",
@@ -613,12 +613,12 @@
       "useCase": "Publish and verify a commitment to exact receipt bytes using a Solana account."
     },
     "install": {
-      "cli": "git clone https://github.com/Foundra-Labs/receipt_anchor.git && cd receipt_anchor && git checkout 4628222d7f3437674c3de146892f25decf0d521b && lake build",
-      "lakeRequire": "[[require]]\nname = \"foundra-receipt-anchor\"\ngit = \"https://github.com/Foundra-Labs/receipt_anchor\"\nrev = \"4628222d7f3437674c3de146892f25decf0d521b\""
+      "cli": "git clone https://github.com/Foundra-Labs/receipt_anchor.git && cd receipt_anchor && git checkout 52e7287808c29b991e78164862a55f814262e755 && lake build",
+      "lakeRequire": "[[require]]\nname = \"foundra-receipt-anchor\"\ngit = \"https://github.com/Foundra-Labs/receipt_anchor\"\nrev = \"52e7287808c29b991e78164862a55f814262e755\""
     },
     "verification": {
       "status": "indexed-external",
-      "note": "Repository metadata and Lean toolchain checked. See the README for the verified devnet deployment and reproduction steps."
+      "note": "The pinned source proves authorization and write confinement for the modeled entrypoint. LiteSVM tests the compiled program separately. The anchor commits to bytes and a publisher key, not the truth of a receipt."
     }
   },
   {
