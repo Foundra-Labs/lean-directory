@@ -1321,5 +1321,45 @@
       "status": "indexed-external",
       "note": "Pinned to 4e44fb2; the Lean package is in lean/ (lean-svm d27a8bf). The repository's axiom census checks 49 headline theorems and every LeanBunker declaration for sorry, native_decide, bv_decide and axioms beyond propext, Classical.choice and Quot.sound. SPEC invariants I1 to I3, I5 to I8 and I15 to I17 are proved about a state-machine model; no theorem relates the handlers to the model. On the handler code, in lean-svm's semantics: verifier CPIs target the pinned verifier, Execute makes no CPI without a pending, approved, hash-matching proposal, ExecuteWithSigs makes none below threshold (entry count only, not signature validity), and Execute bumps the nonce by one assuming the CPI callee leaves it alone. The stake CPI target is not proved. Falcon-512 is checked by a separate Rust program (7kU2N9ZLbjvFLBUnMD3PLQqsD65TAH8JUyzkz7utDymX) called by CPI. Devnet program DpYnhiu1auwMJtEYmefkSKDVw82aFmGSMArnG7XzEp55. On 10 Dec both devnet ELF hashes equalled those in docs/LEAN.md; Lean Directory compared hashes and did not rebuild. Both programs are upgradeable by one key. Not affiliated with toly; no third-party audit; devnet demo only."
     }
+  },
+  {
+    "slug": "proof-of-engagement",
+    "packageName": "Foundra-Labs/proof-of-engagement-proofs",
+    "version": "fd54984f85475709408ebe2c953e68a1d19479ba",
+    "tier": "ecosystem",
+    "category": "agent",
+    "summary": "Lean 4 acceptance and redemption policy for signed SDK trial receipts, with a reproducible Solana System Program transfer using the Solana SDK and a local VM.",
+    "license": "MIT",
+    "repository": {
+      "url": "https://github.com/Foundra-Labs/proof-of-engagement-proofs",
+      "owner": "Foundra-Labs",
+      "repo": "proof-of-engagement-proofs",
+      "defaultBranch": "main"
+    },
+    "github": {
+      "stars": 0,
+      "language": "Lean",
+      "pushedAt": "2026-12-12T04:39:30Z",
+      "indexedAt": "2026-12-12T04:40:10.833Z"
+    },
+    "lean": {
+      "toolchain": "leanprover/lean4:v4.36.0",
+      "rootModule": "ProofOfEngagement",
+      "requiresMathlib": false
+    },
+    "solana": {
+      "programs": [
+        "System"
+      ],
+      "useCase": "Record a completed Solana SDK quickstart from a locally executed System Program transfer, then verify and redeem the signed receipt offline."
+    },
+    "install": {
+      "cli": "git clone https://github.com/Foundra-Labs/proof-of-engagement-proofs.git && cd proof-of-engagement-proofs && git checkout fd54984f85475709408ebe2c953e68a1d19479ba && lake build",
+      "lakeRequire": "[[require]]\nname = \"proof-of-engagement\"\ngit = \"https://github.com/Foundra-Labs/proof-of-engagement-proofs\"\nrev = \"fd54984f85475709408ebe2c953e68a1d19479ba\""
+    },
+    "verification": {
+      "status": "indexed-external",
+      "note": "Public MIT package pinned to Lean 4.36.0. The Lean proofs cover modeled receipt redemption and accept the signature result as input. The example runs a Solana transfer in LiteSVM and supplies an Ed25519-verified receipt to the executable policy."
+    }
   }
 ]
