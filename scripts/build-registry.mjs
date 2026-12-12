@@ -8,7 +8,7 @@ import { boundedReader, validateDataDir } from '../registry/program-ci.mjs';
 import { programEntry } from '../registry/program-schema.mjs';
 import { checkEcosystem } from '../registry/ecosystem-check.mjs';
 import { VALID_TEMPLATES } from '../registry/templates.mjs';
-import { audit, AUDIT_POLICY, subjectError, TOOLCHAIN, TRUSTED_DEPS } from './audit-listing.mjs';
+import { audit, AUDIT_POLICY, subjectError, toolchainError, TRUSTED_DEPS } from './audit-listing.mjs';
 import { hygieneOf, scanTree, walkLean } from './hygiene.mjs';
 
 const ROOT = resolve(import.meta.dirname, '..');
@@ -195,14 +195,14 @@ export function verifyPackage(manifest) {
     throw new Error(`lake build failed for ${manifest.slug}:\n${buildRes.stderr || buildRes.stdout}`);
   }
 
-  // The declaration policy listings get (audit-listing.mjs): every declaration's axioms, [init] code refused except
-  // attribute setup, then leanchecker replays each module, since #print axioms trusts what the elaborator added
+  // The declaration policy listings get (audit-listing.mjs): every declaration's axioms, all [init] code refused,
+  // then leanchecker replays each module, since #print axioms trusts what the elaborator added
   // (debug.skipKernelTC fools it). The source scan above stays as a second check, not as the declaration inventory.
   // It imports with initializers off, so it runs before the plain import below, which would run them.
   const decl = audit(pkgDir);
   if (!decl.replay.ok) throw new Error(`Kernel replay (leanchecker) failed for ${manifest.slug} on ${decl.replay.failedModule} (exit ${decl.replay.exitCode}):\n${decl.replay.log}`);
   if (!decl.ok) {
-    const why = [...decl.bad.map((b) => `${b.theorem} uses ${b.axiom}`), ...decl.init.map((d) => `${d} is [init] code`), ...decl.dup.map((d) => `${d} is in two folders`), ...decl.unresolved.map((d) => `${d} is not from this build`)];
+    const why = [...decl.bad.map((b) => `${b.theorem} uses ${b.axiom}`), ...decl.init.map((d) => `${d} is [init] code`), ...decl.dup.map((d) => `${d} is in two folders`), ...decl.unresolved.map((d) => `${d} is not from this build`), ...decl.odd.map((d) => `module ${JSON.stringify(d)} has an odd name`), ...decl.malformed.map((d) => `audit output did not parse: ${JSON.stringify(d.slice(0, 200))}`)];
     throw new Error(`Declaration audit failed for ${manifest.slug}:\n${why.join('\n')}`);
   }
 
@@ -276,8 +276,8 @@ export function kernelCheckError(kc, listing) {
   if (kc.policy !== undefined) {
     if (!Number.isInteger(kc.policy) || kc.policy < 2 || kc.policy > AUDIT_POLICY) return `policy must be 2 to ${AUDIT_POLICY}`;
     if (!/^[0-9a-f]{64}$/.test(kc.digest ?? '')) return 'needs the digest of the checked artifacts';
-    if (!Array.isArray(kc.exempt) || !kc.exempt.every((e) => Object.hasOwn(TRUSTED_DEPS, e?.name) && /^[0-9a-f]{40}$/.test(e.rev ?? ''))) return 'exempt must list allowlisted packages with exact revs';
-    if (!TOOLCHAIN.test(kc.toolchain ?? '')) return 'needs the toolchain it checked with (leanprover/lean4:v...)';
+    if (!Array.isArray(kc.exempt) || !kc.exempt.every((e) => Object.hasOwn(TRUSTED_DEPS, e?.name) && Object.hasOwn(TRUSTED_DEPS[e.name].pins, e.rev ?? ''))) return 'exempt must list allowlisted packages at pinned revs';
+    if (toolchainError(kc.toolchain)) return `needs the toolchain it checked with: ${toolchainError(kc.toolchain)}`;
     if (typeof kc.ref !== 'string') return 'needs the ref it checked';
     const wrong = listing ? subjectError(kc, listing) : 'needs its listing';
     if (wrong) return wrong;
@@ -301,6 +301,14 @@ export function kernelCheckFlags(kc, listing) {
 // Fields that change on every run; --check ignores them.
 const VOLATILE = new Set(['generatedAt', 'verifiedAt', 'lakeBuildMs', 'axiomAuditMs']);
 const stable = (value) => JSON.stringify(value, (k, v) => (VOLATILE.has(k) ? undefined : v));
+// registrySha256 also leaves out the ecosystem refresh timestamps, so a refresh that moves only "when" keeps the digest.
+const TIMESTAMPS = new Set([...VOLATILE, 'pushedAt', 'indexedAt', 'checkedAt']);
+/** The registry digest: core tools by slug, version and source hash, then every ecosystem listing through hashable(). */
+export const registryDigest = (tools) => sha256([
+  ...tools.filter((t) => t.tier === 'core').map((t) => `${t.slug}@${t.version}:${t.verification.sourceSha256}`),
+  ...tools.filter((t) => t.tier === 'ecosystem').map((t) => hashable(t)),
+].join('\n'));
+export const hashable = (value) => JSON.stringify(value, (k, v) => (TIMESTAMPS.has(k) ? undefined : v));
 
 function buildRegistry() {
   const manifestFiles = readdirSync(MANIFESTS_DIR)
@@ -344,10 +352,7 @@ function buildRegistry() {
   const totalTheorems = coreTools.reduce((acc, t) => acc + t.verification.theoremCount, 0);
   const totalLeanFiles = coreTools.reduce((acc, t) => acc + t.verification.leanFileCount, 0);
   // Ecosystem listings and their kernel-check receipts are hashed too, so any change to the served tool set moves the digest.
-  const registrySha256 = sha256([
-    ...coreTools.map((t) => `${t.slug}@${t.version}:${t.verification.sourceSha256}`),
-    ...ecosystemTools.map((t) => stable(t)),
-  ].join('\n'));
+  const registrySha256 = registryDigest(tools);
 
   const registry = {
     apiVersion: 'v1',
@@ -390,6 +395,7 @@ function buildRegistry() {
       bountyBrief: '/bounties/:id.md',
       fund: '/v1/fund',
       fundPolicy: '/fund-policy.md',
+      proof: '/v1/proof',
       betaApply: 'POST /v1/beta/apply',
       llms: '/llms.txt',
       mcp: 'POST /mcp',

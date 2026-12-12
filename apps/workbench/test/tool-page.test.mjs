@@ -63,15 +63,19 @@ test('a kernel check shows what it trusted and when it needs a re-audit', async 
   const old = checkOf({ kernelCheck: { ...base, reaudit: ['audit policy 1, current 2'] } });
   assert.equal(old.depsChecked, false);
   assert.equal(Object.fromEntries(old.rows)['Re-audit'], 'Pending: audit policy 1, current 2');
+  assert.equal(old.stale, true);
+  assert.equal(checkOf({ kernelCheck: { ...base, policy: 2, exempt: [] } }).stale, false);
   // a receipt from before the dependency audit keeps the old sentence; a current one says dependencies were checked
   const legacy = await (await get('/tools/hedgehog-lean')).text();
   assert.ok(legacy.includes('Packages it imports are trusted as built and not checked again.'));
   assert.ok(legacy.includes('Re-audit'));
 });
 
-test('a third-party kernel check is labelled apart from Core: builds, checked by us, not reviewed', async () => {
+test('a third-party kernel check is labelled apart from Core, and shows no badge while it waits for a re-audit', async () => {
   const eco = await (await get('/tools/hedgehog-lean')).text();
-  assert.ok(eco.includes('Builds; kernel check by us'));
+  // hedgehog-lean's record predates audit policy 3 (11 Dec 2026 audit findings C1, C2, M4, M5)
+  assert.ok(eco.includes('Kernel check pending re-audit'));
+  assert.ok(!eco.includes('Builds; kernel check by us'));
   assert.ok(eco.includes('third-party, not reviewed'));
   assert.ok(!eco.includes('Kernel check passed'));
   const core = await (await get('/tools/svm-model')).text();

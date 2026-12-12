@@ -12,6 +12,7 @@
   "scripts": {
     "build:registry": "node scripts/build-registry.mjs",
     "check:registry": "node scripts/build-registry.mjs --check",
+    "check:pins": "node scripts/check-pins.mjs",
     "check:ecosystem": "node registry/ecosystem-check.mjs",
     "test:registry": "node --test scripts/test/registry.test.mjs",
     "test:mint-proof": "node --test packages/mint-proof/test/mint-proof.test.mjs packages/mint-proof/test/transfer-fee.test.mjs",
@@ -22,8 +23,9 @@
     "test:prove": "node --test \"packages/prove/test/*.test.mjs\"",
     "test:mcp": "node --test packages/mcp/test/mcp.test.mjs packages/mcp/test/listings.test.mjs packages/mcp/test/bounties.test.mjs",
     "test:cli": "node --test packages/cli/test/cli.test.mjs packages/cli/test/bounty.test.mjs",
+    "test:live": "node -e \"process.exit(require('child_process').spawnSync(process.execPath,['--test','--test-concurrency=1','scripts/test/audit-lean.test.mjs','scripts/test/check-bounty-lean.test.mjs','scripts/test/live-audit-policy-3.test.mjs','apps/workbench/test/programs.test.mjs'],{stdio:'inherit',env:{...process.env,LD_AUDIT_LIVE:'1'}}).status??1)\"",
     "test:bounty": "node --test --test-concurrency=1 scripts/test/check-bounty.test.mjs scripts/test/check-bounty-lean.test.mjs packages/cli/test/bounty.test.mjs",
-    "test:workbench": "node --test apps/workbench/test/workbench.test.mjs apps/workbench/test/mint-route.test.mjs apps/workbench/test/programs.test.mjs apps/workbench/test/programs-page.test.mjs apps/workbench/test/rate-limit.test.mjs apps/workbench/test/statements-page.test.mjs apps/workbench/test/status.test.mjs apps/workbench/test/tool-page.test.mjs apps/workbench/test/usage.test.mjs apps/workbench/test/verify.test.mjs apps/workbench/test/fund-page.test.mjs apps/workbench/test/beta-apply.test.mjs apps/workbench/test/agent-surface.test.mjs",
+    "test:workbench": "node --test apps/workbench/test/workbench.test.mjs apps/workbench/test/mint-route.test.mjs apps/workbench/test/programs.test.mjs apps/workbench/test/programs-page.test.mjs apps/workbench/test/rate-limit.test.mjs apps/workbench/test/statements-page.test.mjs apps/workbench/test/status.test.mjs apps/workbench/test/tool-page.test.mjs apps/workbench/test/usage.test.mjs apps/workbench/test/verify.test.mjs apps/workbench/test/fund-page.test.mjs apps/workbench/test/beta-apply.test.mjs apps/workbench/test/agent-surface.test.mjs apps/workbench/test/proof-page.test.mjs",
     "test": "node scripts/run-all.mjs"
   }
 }

@@ -1,0 +1,51 @@
+name: Bounty result comment
+
+# Writes one result comment on a proof-bounty pull request after its Verify bounty run completes, and edits it in place
+# on later runs (scripts/bounty-comment.mjs, docs/bounties/COMMENTS.md).
+#
+# Trust model
+# - workflow_run runs THIS file from the default branch, and the job checks out the default branch only. No code,
+#   workflow or script from the pull request runs here.
+# - The token can read the run's jobs, artifacts and check runs and write pull request comments; nothing else.
+# - It comments only on the run's own pull request (the run's head repository and branch, into the default branch),
+#   while that pull request's head is still the run's commit (read again just before and after the write), and only
+#   when it changes exactly bounties/<id>/Proof.lean and PAYOUT.txt, so the run used the base branch's workflow.
+# - Only after those checks does the script fetch the audit job's bounty-verdict artifact itself, with size bounds on
+#   the listing, the download and the inflated file (no download step here). Its details are labelled as reported by
+#   the run; job conclusions, check suites, the pull request and the author come from GitHub's API.
+# - Values from the event (head sha, run id) reach the script through env, never ${{ }} inside a shell line, and the
+#   script validates them. Every field the pull request controls is rendered as a capped inline code span.
+
+on:
+  workflow_run:
+    workflows: ['Verify bounty']
+    types: [completed]
+
+permissions: {}
+
+jobs:
+  comment:
+    if: github.event.workflow_run.event == 'pull_request' && (github.event.workflow_run.conclusion == 'success' || github.event.workflow_run.conclusion == 'failure')
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      actions: read
+      checks: read
+      contents: read
+      pull-requests: write
+    concurrency:
+      group: bounty-comment-${{ github.event.workflow_run.head_sha }}
+    steps:
+      # No ref: the default branch, never the pull request.
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+      - name: Write or update the result comment
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN_ID: ${{ github.event.workflow_run.id }}
+          HEAD_SHA: ${{ github.event.workflow_run.head_sha }}
+        run: node scripts/bounty-comment.mjs --repo "$GITHUB_REPOSITORY" --run-id "$RUN_ID" --sha "$HEAD_SHA"

@@ -24,10 +24,11 @@ import { renderProgramsPage } from './programs-page.mjs';
 import { renderFundPage, renderBountiesPage, renderBountyPage, fundPayload, bountiesPayload, renderBountyMd, renderPolicyMd } from './fund-page.mjs';
 import { findBounty, bountyDetail } from '../../../registry/bounties.mjs';
 import { handleBetaApply } from './beta-apply.mjs';
+import { proofJson, renderProofPage } from './proof-page.mjs';
 import { createUpstreamBudget, RETRY_AFTER_SECONDS } from './upstream-budget.mjs';
 import { verifyProgram, verifyInputError, isComplete, formatReport, UpstreamError } from '../../../registry/verify.mjs';
 
-// One upstream budget per isolate, shared by /v1/mint, /api/inspect, /v1/programs, /v1/verify, /mcp and /programs.
+// One upstream budget per isolate, shared by /v1/mint, /api/inspect, /v1/programs, /v1/verify, /v1/proof, /mcp, /programs and /proof.
 let isolateBudget = null;
 export const upstreamBudget = () => (isolateBudget ??= createUpstreamBudget());
 
@@ -49,7 +50,17 @@ export const isApiPath = (p) => p === '/mcp' || p === '/v1' || p.startsWith('/v1
 
 /** Requests that cost an upstream call or a parse: every POST, plus live mint and program lookups (badges included; see isCachedBadge). */
 export const isRateLimited = (method, p) =>
-  method === 'POST' || p.startsWith('/v1/mint/') || p === '/api/inspect' || p.startsWith('/v1/verify/') || p.startsWith('/v1/programs/');
+  method === 'POST' || p.startsWith('/v1/mint/') || p === '/api/inspect' || p.startsWith('/v1/verify/') || p.startsWith('/v1/programs/') || p === '/v1/proof';
+
+/** A 429 when the client is over the limit, else null. Does nothing without the RATE_LIMITER binding. */
+async function rateLimitRefusal(request, env) {
+  if (!env.RATE_LIMITER) return null;
+  const { success } = await env.RATE_LIMITER.limit({ key: request.headers.get('cf-connecting-ip') ?? 'unknown' });
+  if (success) return null;
+  const res = json({ ok: false, errorCode: 'RATE_LIMITED', error: 'Too many requests. Retry in a minute.', retryAfter: 60 }, 429);
+  res.headers.set('retry-after', '60');
+  return res;
+}
 
 /** A badge whose program status is already in the edge cache stays free: GitHub fetches badges from a few shared IPs. A miss calls OtterSec and RPC, so it counts. */
 async function isCachedBadge(url, env) {
@@ -237,6 +248,7 @@ export async function handleApiRequest(request, env = {}, opts = {}) {
 
   if (path === '/v1/fund' && request.method === 'GET') return json(fundPayload());
   if (path === '/v1/bounties' && request.method === 'GET') return json(bountiesPayload());
+  if (path === '/v1/proof' && request.method === 'GET') return proofJson(env, { fetchImpl: upstream.fetchImpl, cache: upstream.cache, now: opts.now });
   const bountyId = path.match(/^\/v1\/bounties\/([A-Za-z0-9-]{1,64})$/);
   if (bountyId && request.method === 'GET') {
     const b = findBounty(bountyId[1]);
@@ -354,17 +366,40 @@ export default {
 };
 
 async function dispatch(request, env, url) {
-  if (url.pathname.startsWith('/x402/proofs/')) return (await import('./x402-proofs.mjs')).handleX402Proof(request, env);
+  // Anything that can reach the facilitator (a POST, or a proof request carrying a payment) counts against the limit.
+  if (url.pathname.startsWith('/x402/') && (request.method === 'POST' || request.headers.has('payment-signature')) && env.RATE_LIMITER
+      && !(await env.RATE_LIMITER.limit({ key: request.headers.get('cf-connecting-ip') ?? 'unknown' })).success) {
+    return json({ ok: false, errorCode: 'RATE_LIMITED', error: 'Too many requests. Retry in a minute.', retryAfter: 60 }, 429);
+  }
+  if (url.pathname.startsWith('/x402/facilitator/')) {
+    // Only /supported is public. verify and settle run in-process from /x402/proofs, which settles only the order built
+    // from a signed verdict, so even the payout key cannot get the sponsor to pay fees for other transfers.
+    if (request.method !== 'GET') return json({ ok: false, error: 'Not found' }, 404);
+    return (await import('../../../packages/x402-payout/src/facilitator.mjs')).handleWorkerFacilitator(request, env);
+  }
+  if (url.pathname.startsWith('/x402/proofs/')) {
+    // A facilitator URL on this Worker's own origin is called in-process, not over the network back to itself.
+    const fetchImpl = async (u, init) => {
+      const t = new URL(u);
+      if (t.origin !== url.origin || !t.pathname.startsWith('/x402/facilitator/')) return fetch(u, init);
+      return (await import('../../../packages/x402-payout/src/facilitator.mjs')).handleWorkerFacilitator(new Request(t, init), env);
+    };
+    return (await import('./x402-proofs.mjs')).handleX402Proof(request, env, { fetchImpl });
+  }
   if (/^\/statements\/?$/.test(url.pathname) && request.method === 'GET') return renderStatementsPage();
   if (/^\/fund\/?$/.test(url.pathname) && request.method === 'GET') return renderFundPage();
   if (/^\/bounties\/?$/.test(url.pathname) && request.method === 'GET') return renderBountiesPage();
+  if (/^\/proof\/?$/.test(url.pathname) && request.method === 'GET') return renderProofPage(env, { fetchImpl: upstreamBudget() });
   const bMd = url.pathname.match(/^\/bounties(?:\/([A-Za-z0-9-]{1,64}))?\.md$/);
   if (bMd && request.method === 'GET') return renderBountyMd(bMd[1]);
   // ids never contain a dot, so this cannot take a /bounties/<id>.md request
   const bPage = url.pathname.match(/^\/bounties\/([A-Za-z0-9-]{1,64})\/?$/);
   if (bPage && request.method === 'GET') return renderBountyPage(bPage[1]);
   if (url.pathname === '/fund-policy.md' && request.method === 'GET') return renderPolicyMd();
-  if (/^\/programs\/?$/.test(url.pathname) && request.method === 'GET') return renderProgramsPage(env, { fetchImpl: upstreamBudget() });
+  if (/^\/programs\/?$/.test(url.pathname) && request.method === 'GET') {
+    // The page reads OtterSec and RPC for every listed program, so it counts against the same per-IP limit as /v1/programs.
+    return (await rateLimitRefusal(request, env)) ?? renderProgramsPage(env, { fetchImpl: upstreamBudget() });
+  }
   const page = url.pathname.match(/^\/tools\/([a-z0-9-]+)\/?$/);
   if (page && request.method === 'GET') {
     const res = renderToolPage(page[1]);
@@ -378,14 +413,9 @@ async function dispatch(request, env, url) {
     return Response.redirect(`${url.origin}/tools/${apiTool[1]}`, 302);
   }
   if (isApiPath(url.pathname)) {
-    if (env.RATE_LIMITER && isRateLimited(request.method, url.pathname) && !(await isCachedBadge(url, env))) {
-      const key = request.headers.get('cf-connecting-ip') ?? 'unknown';
-      const { success } = await env.RATE_LIMITER.limit({ key });
-      if (!success) {
-        const res = json({ ok: false, errorCode: 'RATE_LIMITED', error: 'Too many requests. Retry in a minute.', retryAfter: 60 }, 429);
-        res.headers.set('retry-after', '60');
-        return res;
-      }
+    if (isRateLimited(request.method, url.pathname) && !(await isCachedBadge(url, env))) {
+      const refused = await rateLimitRefusal(request, env);
+      if (refused) return refused;
     }
     return handleApiRequest(request, env);
   }

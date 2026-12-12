@@ -606,3 +606,37 @@ test('a missing, changed or extended target artifact fails closed before any Lea
     assert.match(checkTargetArtifact(join(dir, 'nowhere'), d).reason, /missing/);
   } finally { rmSync(dir, { recursive: true, force: true }); }
 });
+
+// ---- the eleven-field verdict the payout rail signs (scripts/sign-verdict.mjs), pushedAt from GitHub's check suites
+
+test('pushedAt is the earliest check suite GitHub created for the head commit in this repository, never a commit date', () => {
+  const sha = 'c'.repeat(40);
+  const suites = { total_count: 3, check_suites: [
+    { head_sha: sha, created_at: '2026-12-12T10:05:00Z' }, { head_sha: sha, created_at: '2026-12-12T10:00:07Z' }, { head_sha: 'd'.repeat(40), created_at: '2026-12-01T00:00:00Z' },
+  ] };
+  assert.equal(CB.pushedAtFromSuites(suites, sha), '2026-12-12T10:00:07Z');
+  assert.throws(() => CB.pushedAtFromSuites({ check_suites: [] }, sha), /no check suite .* re-run the gate/);
+  assert.throws(() => CB.pushedAtFromSuites(suites, 'd'.repeat(39)), /no check suite/);
+  assert.throws(() => CB.pushedAtFromSuites({ check_suites: [{ head_sha: sha, created_at: 'soon' }] }, sha), /no check suite/);
+});
+
+test('the record carries proofUrl at the head commit, and the verdict has exactly the signed fields', async () => {
+  const s = stages();
+  const gate = withRecord(structuredClone(s.gate), B1, s.bytes, { ...GH, repo: 'kaylum54/lean-directory' });
+  assert.equal(gate.record.proofUrl, `https://raw.githubusercontent.com/kaylum54/lean-directory/${GH.commit}/bounties/b-001/Proof.lean`);
+  const rec = payoutRecord(gate, s.audit);
+  const v = CB.verdictFields(rec, { ...B1, reward_ldr: '1234.5' });
+  const { FIELDS } = await import('../../packages/x402-payout/src/order.mjs');
+  assert.deepEqual(Object.keys(v), FIELDS);
+  assert.deepEqual(v, { accountCreatedAt: GH.accountCreatedAt, amount: '1234500000', bounty: 'b-001', checkedAt: s.audit.record.checkedAt, commit: GH.commit, decimals: 6, login: 'solver', mint: CB.LDR_MINT, network: NETWORK, payTo: s.addr, pr: 7, proofSha256: h256(s.bytes), proofUrl: gate.record.proofUrl, pushedAt: GH.pushedAt, userId: 4242 });
+  assert.throws(() => CB.verdictFields(rec, B1), /reward_ldr null/, 'no reward bought yet: nothing to sign');
+  assert.throws(() => CB.verdictFields(rec, { ...B1, id: 'b-003', reward_ldr: '1' }), /record is for b-001/);
+  assert.throws(() => CB.verdictFields(payoutRecord(s.gate, s.audit), { ...B1, reward_ldr: '1' }), /no proofUrl/);
+});
+
+test('ldrRaw: reward_ldr is an exact decimal string of $LDR', () => {
+  assert.equal(CB.ldrRaw('1'), '1000000');
+  assert.equal(CB.ldrRaw('0.000001'), '1');
+  assert.equal(CB.ldrRaw('8636351.175924'), '8636351175924');
+  for (const bad of [1.5, '1.0000001', '-1', '0', '1e6', '', null, ' 1']) assert.throws(() => CB.ldrRaw(bad), /reward_ldr/, String(bad));
+});

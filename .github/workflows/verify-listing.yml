@@ -15,12 +15,14 @@ run-name: ${{ inputs.slug && format('Re-check {0} at {1}', inputs.slug, inputs.r
 #   runs the audit program, which loads the built .olean files with importModules (loadExts := false),
 #   so no [init] code runs, and `leanchecker` replays without loading extensions either. The .olean
 #   files themselves were written in job "build", where the repository's code did run.
-# - Coverage: every module the listing imports is audited for [init] code and axioms and replayed by
-#   leanchecker, dependencies included, except the Lean toolchain and the allowlisted packages
-#   (TRUSTED_DEPS in scripts/audit-listing.mjs) that lake-manifest.json pins to an exact rev from
-#   their own repository. The receipt names each of those with its rev.
-# - Limits: the trusted packages' .olean files and lake-manifest.json come from job "build", where the
-#   listing's lakefile ran, so a hostile lakefile could alter them; the audit does not rebuild them.
+# - Coverage (audit policy 4): every module the listing imports is audited for [init] code (all of it
+#   refused) and axioms (a checked module that declares propext, Quot.sound or Classical.choice itself
+#   fails; so do `prelude` sources and toolchains older than MIN_TOOLCHAIN), and every .olean of the listing and of each untrusted package is replayed by
+#   leanchecker, imported or not. Exempt: the Lean toolchain, and a TRUSTED_DEPS package only when its
+#   manifest rev is pinned there and its .olean files hash to that rev's pinned digest (none are pinned
+#   yet). Names reach the receipt hex-encoded and counted; a line that does not parse fails the run.
+# - Limits: the .olean files come from job "build", where the listing's lakefile ran; that is why a
+#   manifest rev alone never earns trust.
 # - Receipt: names the repository, ref, subdir, commit, toolchain, audit policy, a digest of the
 #   checked .olean files, the trusted packages and this run. `audit-listing.mjs record` and the
 #   verify-receipts step in verify.yml accept it only from a passing run of this workflow.
@@ -104,13 +106,17 @@ jobs:
           # Path dependencies and a lakeRequire name the lakefile does not use break every fresh clone: refuse them first.
           node scripts/audit-listing.mjs lakefile "$w" "$NAME"
           tc="$(tr -d '[:space:]' < "$w/lean-toolchain")"
-          [[ "$tc" =~ ^leanprover/lean4:v[0-9A-Za-z.+-]+$ ]] || { echo "lean-toolchain must be leanprover/lean4:v..., got '$tc'"; exit 1; }
+          # A leanprover/lean4 release no older than MIN_TOOLCHAIN: the listing picks the lean and leanchecker that audit it.
+          node scripts/audit-listing.mjs toolchain "$tc"
           echo "commit=$(git -C "$src" rev-parse HEAD)" >> "$GITHUB_OUTPUT"
           echo "toolchain=$tc" >> "$GITHUB_OUTPUT"
           curl -sSf https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
           export PATH="$HOME/.elan/bin:$PATH"
           elan toolchain install "$tc"
-          (cd "$w" && env -i PATH="$PATH" HOME="$HOME" timeout 45m lake build)
+          # The build sees PATH, ELAN_HOME and an empty HOME only. Elaboration can still read the machine (hostname,
+          # file layout), so the receipt certifies the .olean files built here, not every build of the commit.
+          bhome="$(mktemp -d)"
+          (cd "$w" && env -i PATH="$PATH" ELAN_HOME="$HOME/.elan" HOME="$bhome" timeout 45m lake build)
           mkdir -p "$RUNNER_TEMP/out/.lake"
           cp "$w/lean-toolchain" "$RUNNER_TEMP/out/"
           # The audit trusts only allowlisted packages this manifest pins to an exact rev.

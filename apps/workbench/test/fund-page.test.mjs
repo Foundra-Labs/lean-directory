@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import worker from '../src/worker.mjs';
 import { FUND, SPENDS, BOUNTIES, SPLIT, renderBountiesPage, renderBountyPage, bountiesPayload } from '../src/fund-page.mjs';
-import { reward } from '../../../registry/bounties.mjs';
+import { reward, TIER } from '../../../registry/bounties.mjs';
 import { renderToolPage } from '../src/tool-page.mjs';
 import { FUND_POLICY } from '../../../registry/fund-policy.mjs';
 import { REGISTRY } from '../../../registry/index.mjs';
@@ -108,13 +108,14 @@ test('bounties render open first with $LDR reward, burn and escaped Lean code', 
   assert.equal(json.bounties[1].burn_ldr, '1234567.5');
 });
 
-test('/bounties keeps the beta form first, then figures computed from the file', async () => {
+test('/bounties shows the beta has finished first, then figures computed from the file', async () => {
   const html = await (await get('/bounties')).text();
   clean(html);
   const open = BOUNTIES.bounties.filter((b) => b.status === 'open' || b.status === 'claimed').length;
   const paid = BOUNTIES.bounties.filter((b) => b.status === 'paid').length;
-  assert.ok(html.includes('<form class="bf" id="beta-form"') && html.includes('<script src="/beta.js" defer>'));
-  assert.ok(html.indexOf('id="beta-form"') < html.indexOf('class="bt-figs"'));
+  // Catches: the closed beta still showing a form that can only fail.
+  assert.ok(!html.includes('id="beta-form"') && html.includes('Beta applications have now finished.'));
+  assert.ok(html.indexOf('id="beta-h"') < html.indexOf('class="bt-figs"'));
   assert.ok(html.includes(`<dt>Open</dt><dd>${open}</dd>`));
   assert.ok(html.includes(`<dt>Paid</dt><dd>${paid}</dd>`));
   assert.ok(html.includes('<link rel="alternate" type="text/markdown" href="/bounties.md">'));
@@ -138,7 +139,7 @@ test('/bounties tabs are links to panels that work without JS, with rows linking
   for (const b of BOUNTIES.bounties.filter((x) => x.status === 'open')) {
     const row = html.slice(html.indexOf(`href="/bounties/${b.id}"`), html.indexOf('</a></li>', html.indexOf(`href="/bounties/${b.id}"`)));
     assert.ok(row.length > 0, b.id);
-    for (const s of [b.title, b.listing, b.tier === 'S' ? 'Tier Small' : 'Tier Medium', reward(b), 'Beta batch']) assert.ok(row.includes(s), `${b.id} ${s}`);
+    for (const s of [b.title, b.listing, `Tier ${TIER[b.tier]}`, reward(b), 'Beta batch']) assert.ok(row.includes(s), `${b.id} ${s}`);
   }
   // opening next: title, listing and tier only, no page link and no reward
   const next = html.slice(html.indexOf('id="next"'), html.indexOf('id="paid"'));

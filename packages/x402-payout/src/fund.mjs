@@ -4,7 +4,7 @@ import { getCreateAccountInstruction, getCreateAccountWithSeedInstruction } from
 import {
   TOKEN_2022_PROGRAM_ADDRESS, AuthorityType, getMintSize, getTokenSize, getInitializeMint2Instruction, getInitializeAccount3Instruction,
   getMintToCheckedInstruction, getApproveCheckedInstruction, getBurnCheckedInstruction, getSetAuthorityInstruction, findAssociatedTokenPda,
-  getCreateAssociatedTokenIdempotentInstruction, getTokenDecoder,
+  getCreateAssociatedTokenIdempotentInstruction, getTokenDecoder, getMintDecoder,
 } from '@solana-program/token-2022';
 import { MEMO_PROGRAM_ADDRESS } from '@x402/svm';
 import { sendIxs } from './chain.mjs';
@@ -32,9 +32,31 @@ const seeded = (vault, seed) => createAddressWithSeed({ baseAddress: vault, prog
 export const rewardAccountFor = (vault, bountyId) => seeded(vault, rewardSeed(bountyId));
 export const burnAccountFor = (vault, bountyId) => seeded(vault, burnSeed(bountyId));
 
+const opt = (o) => (o.__option === 'Some' ? o.value : null);
 export const ataFor = async (owner, mint) => (await findAssociatedTokenPda({ owner, mint, tokenProgram: TOKEN_2022_PROGRAM_ADDRESS }))[0];
 
-const opt = (o) => (o.__option === 'Some' ? o.value : null);
+// Mint extensions that need nothing on a token account and do not change what a transfer moves. Anything else (a
+// transfer fee, a transfer hook, non-transferable, confidential transfers, pausable, ...) changes account size or the
+// exact-amount guarantee the rail relies on, so the rail refuses such a mint rather than guess.
+const SAFE_MINT_EXTENSIONS = new Set(['MetadataPointer', 'TokenMetadata']);
+
+/**
+ * Read a mint account ({ owner, data }) and say whether the rail can use it: Token-2022, `decimals` as expected, only
+ * MetadataPointer and TokenMetadata extensions. Returns { decimals, extensions, accountSize, mintAuthority, freezeAuthority }.
+ * accountSize is what a reward or burn account needs: the base Token-2022 account, since neither extension requires an
+ * account extension (mainnet $LDR, read 11 Dec 2026: 165 bytes).
+ */
+export function checkMintForRail(account, { decimals = LDR_DECIMALS } = {}) {
+  if (!account) throw new Error('mint account not found');
+  if (account.owner !== TOKEN_2022_PROGRAM_ADDRESS) throw new Error(`mint is owned by ${account.owner}, not Token-2022`);
+  const m = getMintDecoder().decode(account.data);
+  if (m.decimals !== decimals) throw new Error(`mint has ${m.decimals} decimals, expected ${decimals}`);
+  const extensions = (opt(m.extensions) ?? []).map((e) => e.__kind);
+  const unsafe = extensions.filter((k) => !SAFE_MINT_EXTENSIONS.has(k));
+  if (unsafe.length) throw new Error(`mint has ${unsafe.join(', ')}; the payout rail supports only ${[...SAFE_MINT_EXTENSIONS].join(' and ')}`);
+  return { decimals: m.decimals, extensions, accountSize: getTokenSize(), mintAuthority: opt(m.mintAuthority), freezeAuthority: opt(m.freezeAuthority) };
+}
+
 export async function readTokenAccount(chain, addr) {
   const acc = await chain.getAccount(addr);
   if (!acc) return null;
@@ -56,8 +78,8 @@ async function ensureSeededAccount(chain, vault, mint, seed, addr) {
 /**
  * Buyers bring $LDR into a token account the vault owns. `buy({ amount, into })` returns { sig }.
  * Devnet: there is no market for the stand-in, so the buy is a MintToChecked by the vault (the mint authority).
- * Mainnet: a Jupiter recurring order spread over 12 to 24 hours (fund policy rule 5), placed and signed by Kay, with the
- * burn account as its output; it is documented in docs/bounties/PAYOUTS.md and deliberately not implemented here.
+ * Mainnet: swaps the fund wallet signs itself, spread over 12 to 24 hours (fund policy rule 5), signed by Kay; documented
+ * in docs/bounties/PAYOUTS.md and deliberately not implemented here.
  */
 export const devnetMintBuyer = (chain, vault, mint) => ({
   kind: 'devnet-mint',
@@ -67,9 +89,25 @@ export const devnetMintBuyer = (chain, vault, mint) => ({
     return { sig: await sendIxs(chain, vault, [getMintToCheckedInstruction({ mint, token: into, mintAuthority: vault, amount, decimals: LDR_DECIMALS }, { programAddress: TOKEN_2022_PROGRAM_ADDRESS }), nonce]) };
   },
 });
-export const jupiterRecurringBuyer = () => ({
-  kind: 'jupiter-recurring',
-  async buy() { throw new Error('mainnet buys are a Jupiter recurring order that Kay places; not implemented in the devnet rail'); },
+/**
+ * Mainnet buyer: a stub. It never trades; it throws the swaps Kay signs by hand. Each swap is signed by the vault and
+ * fills into its own $LDR account, so `--bought` can prove it (the vault pays and receives in one transaction; a Jupiter
+ * Recurring fill is keeper-executed from the order's escrow and is refused). A second, exact TransferChecked moves the
+ * amount into the bounty's account (scripts/x402-mainnet.mjs prints that transaction).
+ */
+export const jupiterSwapBuyer = ({ vault, mint = 'LDR_MINT', hours = '12 to 24', script = 'node scripts/x402-mainnet.mjs' } = {}) => ({
+  kind: 'jupiter-swap',
+  async buy({ amount, into, bountyId = '<bounty>', purpose = 'reward' }) {
+    const ui = `${amount / 10n ** BigInt(LDR_DECIMALS)}.${String(amount % 10n ** BigInt(LDR_DECIMALS)).padStart(LDR_DECIMALS, '0')}`;
+    throw Object.assign(new Error([
+      `Kay signs these swaps; nothing here trades on mainnet.`,
+      `1. jup.ag > Swap, signed by the vault ${vault ?? '<vault>'} itself (not a Recurring order): sell SOL, buy ${mint}, in several swaps over ${hours} hours (fund policy rule 5),`,
+      `   together at least ${ui} $LDR (${amount} raw units). They fill into the vault's own $LDR account.`,
+      `2. When they have landed, move exactly ${amount} raw units into ${into}:`,
+      `   ${script} tx ${purpose === 'burn' ? `fund-burn ${bountyId} --bought <fill sig>...` : `open ${bountyId}`}   (prints the transaction for you to sign)`,
+      purpose === 'burn' ? '3. tx fund-burn records the fill signatures in registry/fund-spends.json itself; do not add them by hand.' : '3. Record the swap signatures as reward_buy entries in registry/fund-spends.json.',
+    ].join('\n')), { manualOrder: { amount: String(amount), into, mint, hours } });
+  },
 });
 
 /**

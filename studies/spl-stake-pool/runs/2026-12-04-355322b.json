@@ -1,0 +1,130 @@
+{
+  "id": "2026-12-04-355322b",
+  "date": "2026-12-04",
+  "proverCommit": "355322b",
+  "label": "CI Docker runner, commit 355322b",
+  "receiptsKept": false,
+  "toolchains": {
+    "charon": "0.1.332 (c15e066e00d7e4968a743d5095aa8e14e5a7c530)",
+    "aeneas": "aeneas nightly-2026.12.03-bdd300b",
+    "lean": "leanprover/lean4:v4.36.0",
+    "requiresMathlib": true,
+    "mathlibRev": "v4.36.0@fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
+    "images": {
+      "translate": "sha256:0f5e9849aa80454090ab433a2424774f0d1e042020d6bbec48d6df636226e93a",
+      "check": "sha256:0f5e9849aa80454090ab433a2424774f0d1e042020d6bbec48d6df636226e93a"
+    }
+  },
+  "results": [
+    {
+      "function": "state::Fee::apply",
+      "status": "proven",
+      "theorem": "ProveBridge.state_Fee_apply_refines",
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ]
+    },
+    {
+      "function": "state::StakePool::calc_epoch_fee_amount",
+      "status": "proven",
+      "theorem": "ProveBridge.state_StakePool_calc_epoch_fee_amount_refines",
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ]
+    },
+    {
+      "function": "state::StakePool::calc_lamports_withdraw_amount",
+      "status": "proven",
+      "theorem": "ProveBridge.state_StakePool_calc_lamports_withdraw_amount_refines",
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ]
+    },
+    {
+      "function": "state::StakePool::calc_pool_tokens_for_deposit",
+      "status": "proven",
+      "theorem": "ProveBridge.state_StakePool_calc_pool_tokens_for_deposit_refines",
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ]
+    },
+    {
+      "function": "state::StakePool::calc_pool_tokens_sol_deposit_fee",
+      "status": "proven",
+      "theorem": "ProveBridge.state_StakePool_calc_pool_tokens_sol_deposit_fee_refines",
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ]
+    },
+    {
+      "function": "state::StakePool::calc_pool_tokens_sol_referral_fee",
+      "status": "proven",
+      "theorem": "ProveBridge.state_StakePool_calc_pool_tokens_sol_referral_fee_refines",
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ]
+    },
+    {
+      "function": "state::StakePool::calc_pool_tokens_sol_withdrawal_fee",
+      "status": "proven",
+      "theorem": "ProveBridge.state_StakePool_calc_pool_tokens_sol_withdrawal_fee_refines",
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ]
+    },
+    {
+      "function": "state::StakePool::calc_pool_tokens_stake_deposit_fee",
+      "status": "proven",
+      "theorem": "ProveBridge.state_StakePool_calc_pool_tokens_stake_deposit_fee_refines",
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ]
+    },
+    {
+      "function": "state::StakePool::calc_pool_tokens_stake_referral_fee",
+      "status": "proven",
+      "theorem": "ProveBridge.state_StakePool_calc_pool_tokens_stake_referral_fee_refines",
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ]
+    },
+    {
+      "function": "state::StakePool::calc_pool_tokens_stake_withdrawal_fee",
+      "status": "proven",
+      "theorem": "ProveBridge.state_StakePool_calc_pool_tokens_stake_withdrawal_fee_refines",
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ]
+    },
+    {
+      "function": "state::StakePool::get_lamports_per_pool_token",
+      "status": "proven",
+      "theorem": "ProveBridge.state_StakePool_get_lamports_per_pool_token_refines",
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ]
+    }
+  ]
+}

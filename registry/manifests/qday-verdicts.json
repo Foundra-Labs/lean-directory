@@ -28,7 +28,7 @@
   },
   "install": {
     "cli": "git clone https://github.com/kaylum54/lean-directory && cd lean-directory/packages/qday-verdicts && lake build",
-    "lakeRequire": "[[require]]\nname = \"qday-verdicts\"\ngit = \"https://github.com/kaylum54/lean-directory\"\nsubDir = \"packages/qday-verdicts\"\nrev = \"v0.6.0\""
+    "lakeRequire": "[[require]]\nname = \"qday-verdicts\"\ngit = \"https://github.com/kaylum54/lean-directory\"\nsubDir = \"packages/qday-verdicts\"\nrev = \"c9c1ec5cfde2fbe2616e056b944106e34d95c5a7\""
   },
   "changelog": [
     {

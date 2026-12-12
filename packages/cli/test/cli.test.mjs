@@ -193,7 +193,7 @@ describe('@leansvm/cli (leansvm / lean-solana)', () => {
     assert.deepEqual(JSON.parse(before.stdout), JSON.parse(after.stdout));
   });
 
-  it('unmodified starters pin every library to its release tag on the public repo', () => {
+  it('unmodified starters pin every library to a full commit sha on the public repo (the commit its receipt hashes; check:pins)', () => {
     for (const tmpl of VALID_TEMPLATES) {
       const dest = mkdtempSync(join(tmpdir(), `leansvm-pin-${tmpl}-`));
       try {
@@ -201,7 +201,7 @@ describe('@leansvm/cli (leansvm / lean-solana)', () => {
         const lakefile = readFileSync(join(dest, 'lakefile.toml'), 'utf8');
         const requires = lakefile.match(/\[\[require\]\]/g) ?? [];
         assert.equal(requires.length, tmpl === 'full' ? CORE.length : 1, tmpl);
-        assert.equal((lakefile.match(/git = "https:\/\/github\.com\/kaylum54\/lean-directory"\nsubDir = "packages\/[a-z-]+"\nrev = "v\d+\.\d+\.\d+"/g) ?? []).length, requires.length, lakefile);
+        assert.equal((lakefile.match(/git = "https:\/\/github\.com\/kaylum54\/lean-directory"\nsubDir = "packages\/[a-z-]+"\nrev = "[0-9a-f]{40}"/g) ?? []).length, requires.length, lakefile);
         assert.doesNotMatch(lakefile, /path = /);
       } finally {
         rmSync(dest, { recursive: true, force: true });

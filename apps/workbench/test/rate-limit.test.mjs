@@ -50,3 +50,12 @@ it('a badge counts against the limit on a cache miss and stays free on a cache h
     globalThis.caches = saved;
   }
 });
+
+it('the /programs page counts against the same per-IP limit as /v1/programs', async () => {
+  const keys = [];
+  const env = { RATE_LIMITER: { limit: async ({ key }) => (keys.push(key), { success: false }) } };
+  const res = await worker.fetch(new Request('https://lean.directory/programs', { headers: { 'cf-connecting-ip': '203.0.113.9' } }), env);
+  assert.equal(res.status, 429);
+  assert.equal(res.headers.get('retry-after'), '60');
+  assert.deepEqual(keys, ['203.0.113.9']);
+});

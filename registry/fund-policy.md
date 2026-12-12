@@ -24,12 +24,13 @@ A bucket left unspent for 90 days moves to the reserve. No month spends more tha
 2. **Anyone can claim it** by opening a pull request to github.com/kaylum54/lean-directory that adds `bounties/<id>/Proof.lean` (the exact statement, proved) and `bounties/<id>/PAYOUT.txt` (one Solana wallet address). A pull request without a valid address in that file fails the check, and the fund pays only the address in the winning pull request as of its passing commit. The proof is kernel-checked against the pinned commit, using only Lean's standard axioms (`propext`, `Classical.choice`, `Quot.sound`). No `sorry`, no `native_decide`, no new axioms.
 3. **First passing proof wins.** The winner is the pull request whose proof passes the check first, ordered by when its passing commit was pushed. Opening a pull request early reserves nothing.
 4. **Rewards are fixed in $LDR.** When a bounty opens, the fund buys its reward in $LDR and holds it for that bounty; the bounty shows the exact amount and the buy transaction. The winner is paid exactly that amount, to the address in the winning pull request, within 24 hours of the pull request being reviewed and found to match, often sooner. If a bounty is withdrawn, its $LDR stays with the fund for a later bounty.
-5. **Each payout triggers a buy-and-burn of the same amount**: the fund buys the same number of $LDR as the reward through a recurring order spread over 12 to 24 hours, then burns it.
+5. **Each payout triggers a buy-and-burn of the same amount**: the fund buys the same number of $LDR as the reward in swaps the fund wallet signs itself, spread over 12 to 24 hours, then burns it.
 6. **Every reward buy, payout, buy-and-burn and burn is a row on /fund**, linked to its transactions and to the proof's receipt.
 7. The fund may withdraw an open bounty that turns out to be false, trivial or already proven. A bounty that is already being claimed in an open pull request is not withdrawn.
 8. **Fair share**: one solver (one GitHub account and one payout address) is paid for at most 3 bounties in any rolling 7 days. A further passing proof from that solver is queued, and paid if no one else passes that bounty within 72 hours.
 9. **Batched releases**: new bounties open together, at a time announced on /bounties, so everyone sees them at once.
 10. **Account age**: a pull request from a GitHub account less than 30 days old is not eligible for payment.
+11. **Authors are not paid for their own repository**: the GitHub account that owns a bounty's target repository is not paid for that bounty. Its passing proof never blocks the earliest eligible one.
 
 ## What the fund never does
 
@@ -40,6 +41,9 @@ A bucket left unspent for 90 days moves to the reserve. No month spends more tha
 
 ## Dated decisions
 
+- **12 Dec 2026.** Operational self-tests of the payout rail are not bounties. Each pays at most 1 $LDR to a wallet the fund controls, is labelled rehearsal on /fund, and gets the same matching buy-and-burn as a bounty payout.
+- **11 Dec 2026.** Rule 11: the owner of a bounty's target repository is not paid for that bounty.
+- **11 Dec 2026.** Rule 5's buys are swaps the fund wallet signs itself (several over 12 to 24 hours), not a recurring order, so every buy shows on the public ledger as the fund wallet paying and receiving $LDR in one transaction. No payout has been made yet.
 - **10 Dec 2026.** Beta first: the first batch of bounties is worked by an approved beta cohort, applied for with the form at lean.directory/bounties#beta; the bounties open to everyone on a date announced on /fund.
 
 ## Changes

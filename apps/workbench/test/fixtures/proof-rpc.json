@@ -1,0 +1,950 @@
+{
+ "about": "Real JSON-RPC answers captured read-only from the public Solana mainnet and devnet endpoints by readProof, once with registry/proof.json and once with the real Squads v4 multisig 34gyiALyYpbFHW9D2YH6zkDSShqomHcbTMiZhGbdcnHq (and its vault 0) in place of the fund vault. Tests replay them; nothing here was edited by hand.",
+ "capturedAt": "2026-12-10T16:58:14.766Z",
+ "squads": {
+  "multisig": "34gyiALyYpbFHW9D2YH6zkDSShqomHcbTMiZhGbdcnHq",
+  "vault": "AqfQLYcJR7biJZ2rczHkgEWw4VeZbRiZ3LvJaH2gsfpS"
+ },
+ "calls": [
+  {
+   "url": "https://api.mainnet-beta.solana.com",
+   "method": "getAccountInfo",
+   "params": [
+    "strmRqUCoQUgGUan5YhzUZa6KqdzwX5L6FpUxfmKg5m",
+    {
+     "encoding": "base64",
+     "commitment": "confirmed",
+     "dataSlice": {
+      "offset": 0,
+      "length": 36
+     }
+    }
+   ],
+   "response": {
+    "jsonrpc": "2.0",
+    "result": {
+     "context": {
+      "apiVersion": "4.5.0-rc.1",
+      "slot": 479875155
+     },
+     "value": {
+      "data": [
+       "AgAAAAGSpTGpl8b+SbZVhThxZCQxDHMtR6d+m4f2ljQafl6s",
+       "base64"
+      ],
+      "executable": true,
+      "lamports": 1141440,
+      "owner": "BPFLoaderUpgradeab1e11111111111111111111111",
+      "rentEpoch": 18446744073709552000,
+      "space": 36
+     }
+    },
+    "id": 1
+   }
+  },
+  {
+   "url": "https://api.mainnet-beta.solana.com",
+   "method": "getMultipleAccounts",
+   "params": [
+    [
+     "63SErNtBMa4oM2P2QFFu62YTzuNQCtxwBufH5rLHpump",
+     "9tcoiUim24CRXkuNNziNU8S9pF9oANA2uV5Xs1Lu1vQu",
+     "FHGbwNN8nyTgRTZ4KPUsCjYQnmfd1rSB57YsxGM923kb",
+     "9n1MrZn6gFBaocA4xc9faEGDXuP2QxySWfWTUVtEfX1u"
+    ],
+    {
+     "encoding": "base64",
+     "commitment": "confirmed"
+    }
+   ],
+   "response": {
+    "jsonrpc": "2.0",
+    "result": {
+     "context": {
+      "apiVersion": "4.5.0-rc.1",
+      "slot": 479875156
+     },
+     "value": [
+      {
+       "data": [
+        "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAArPd0HTlgAwAGAQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAARIAQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAErqIkVRwZG3t/s1cGBpXkMmB282rVuuPZvm+etLmXbvEwCxAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAASuoiRVHBkbe3+zVwYGleQyYHbzatW649m+b560uZdu8OAAAATGVhbiBEaXJlY3RvcnkDAAAATERSUAAAAGh0dHBzOi8vaXBmcy5pby9pcGZzL2JhZmtyZWlmM2JueXVxcmFibHB6d25mZWtrZXh2cnlhZXQ0aWxzaGhxdGF1cmt4cDNxdTUzaW81MnFxAAAAAA==",
+        "base64"
+       ],
+       "executable": false,
+       "lamports": 2758440,
+       "owner": "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+       "rentEpoch": 18446744073709552000,
+       "space": 415
+      },
+      {
+       "data": [
+        "",
+        "base64"
+       ],
+       "executable": false,
+       "lamports": 132197561240,
+       "owner": "11111111111111111111111111111111",
+       "rentEpoch": 18446744073709552000,
+       "space": 0
+      },
+      {
+       "data": [
+        "BAAAAAAAAAAEmz8aawAAAAAAAAAAAAAAAAAAAAAAAAAA8DOsawAAAAAAAAAAAAAAAIQWmh0U63EE2MfNvBi6UQVlz7a/CmAc52K2GGJGqHL+Q9+eSCNONMqzAwoIczQ3C4stx3FyHYewohGuwZkMY8eEFpodFOtxBNjHzbwYulEFZc+2vwpgHOdithhiRqhy/kPfnkgjTjTKswMKCHM0NwuLLcdxch2HsKIRrsGZDGPHSuoiRVHBkbe3+zVwYGleQyYHbzatW649m+b560uZdu+CZQnTDzogfwpCAy40+5nbm/8sexNBeppuLlcHgmsrjEHl5R1mQ0ba9Ai8PKVNKf8XMsMfSRvbApBNvbh6jHDC91CI1hHV198ZeQeK1FvtUFdMNNOsPPnUan//+3UwGEafXWONEwAAAJ9dY40TAAAAAAAAP4QWmh0U63EE2MfNvBi6UQVlz7a/CmAc52K2GGJGqHL+Q9+eSCNONMqzAwoIczQ3C4stx3FyHYewohGuwZkMY8cAAAAAAAAAAAAAAAAAAAAAAAAAAPAzrGsAAAAA0CShdUYPAAABAAAAAAAAANAkoXVGDwAA8DOsawAAAADQJKF1Rg8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAeAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACAk9wUAYCy5g4AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACXKtd/fozEf03V+Hpqoy4BvjCWURYkgeItMe3+x8rMhQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+        "base64"
+       ],
+       "executable": false,
+       "lamports": 3172400,
+       "owner": "strmRqUCoQUgGUan5YhzUZa6KqdzwX5L6FpUxfmKg5m",
+       "rentEpoch": 18446744073709552000,
+       "space": 1104
+      },
+      {
+       "data": [
+        "SuoiRVHBkbe3+zVwYGleQyYHbzatW649m+b560uZdu+CZQnTDzogfwpCAy40+5nbm/8sexNBeppuLlcHgmsrjNAkoXVGDwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+        "base64"
+       ],
+       "executable": false,
+       "lamports": 754475,
+       "owner": "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+       "rentEpoch": 18446744073709552000,
+       "space": 165
+      }
+     ]
+    },
+    "id": 1
+   }
+  },
+  {
+   "url": "https://api.devnet.solana.com",
+   "method": "getAccountInfo",
+   "params": [
+    "CqsqZ8nzTPdYNM3JEdmkFX52HUkco7mqnSxmx5qxzmg6",
+    {
+     "encoding": "base64",
+     "commitment": "confirmed",
+     "dataSlice": {
+      "offset": 0,
+      "length": 36
+     }
+    }
+   ],
+   "response": {
+    "jsonrpc": "2.0",
+    "result": {
+     "context": {
+      "apiVersion": "4.5.0-rc.1",
+      "slot": 531610139
+     },
+     "value": {
+      "data": [
+       "AgAAAPrfo+22NyXYl7iZrDDp6hgvanTFiYjdqEP6iqZ2l+A8",
+       "base64"
+      ],
+      "executable": true,
+      "lamports": 422300,
+      "owner": "BPFLoaderUpgradeab1e11111111111111111111111",
+      "rentEpoch": 18446744073709552000,
+      "space": 36
+     }
+    },
+    "id": 1
+   }
+  },
+  {
+   "url": "https://api.mainnet-beta.solana.com",
+   "method": "getAccountInfo",
+   "params": [
+    "796tZf2QrH1ebZTQC1mDHYP6weDqSKuqbeyaXd64Prs",
+    {
+     "encoding": "base64",
+     "commitment": "confirmed",
+     "dataSlice": {
+      "offset": 0,
+      "length": 45
+     }
+    }
+   ],
+   "response": {
+    "jsonrpc": "2.0",
+    "result": {
+     "context": {
+      "apiVersion": "4.5.0-rc.1",
+      "slot": 479875156
+     },
+     "value": {
+      "data": [
+       "AwAAAH0rxBoAAAAAAUjIoZripQuYK4PG1dLS/KdMVQ7N2d04U9QC/+M9RAa0",
+       "base64"
+      ],
+      "executable": false,
+      "lamports": 5572947960,
+      "owner": "BPFLoaderUpgradeab1e11111111111111111111111",
+      "rentEpoch": 18446744073709552000,
+      "space": 1096909
+     }
+    },
+    "id": 1
+   }
+  },
+  {
+   "url": "https://api.devnet.solana.com",
+   "method": "getAccountInfo",
+   "params": [
+    "HtJiMraqV2VBxQ4efBbZLuf9TSQw9rbAs8bWQ2HBrYSo",
+    {
+     "encoding": "base64",
+     "commitment": "confirmed",
+     "dataSlice": {
+      "offset": 0,
+      "length": 45
+     }
+    }
+   ],
+   "response": {
+    "jsonrpc": "2.0",
+    "result": {
+     "context": {
+      "apiVersion": "4.5.0-rc.1",
+      "slot": 531610139
+     },
+     "value": {
+      "data": [
+       "AwAAAAXVrh8AAAAAAWp4k+fQsLKRJIWMwBHHwyJud7UYrnMt9MsSYCE+Wxrz",
+       "base64"
+      ],
+      "executable": false,
+      "lamports": 103610275,
+      "owner": "BPFLoaderUpgradeab1e11111111111111111111111",
+      "rentEpoch": 18446744073709552000,
+      "space": 40109
+     }
+    },
+    "id": 1
+   }
+  },
+  {
+   "url": "https://api.mainnet-beta.solana.com",
+   "method": "getSignaturesForAddress",
+   "params": [
+    "9tcoiUim24CRXkuNNziNU8S9pF9oANA2uV5Xs1Lu1vQu",
+    {
+     "limit": 25,
+     "commitment": "confirmed"
+    }
+   ],
+   "response": {
+    "jsonrpc": "2.0",
+    "result": [
+     {
+      "blockTime": 1796901245,
+      "confirmationStatus": "finalized",
+      "err": null,
+      "memo": null,
+      "signature": "4XJWzzF8WGhzUWqJUwHZr4P9mM3pJZYn5S42StUb99oiREyoq8Z4QA4eniv4Z26hgPAKiok4CLJuEGjUoZSwew8F",
+      "slot": 479778765,
+      "transactionIndex": 187
+     },
+     {
+      "blockTime": 1796901236,
+      "confirmationStatus": "finalized",
+      "err": null,
+      "memo": null,
+      "signature": "5TuonbGGDCiiNz8URECJkvohPracpMgacdazVwxKTjYHd1iDcE9PTaRTaWcaK35MYNcUXfs3gDJrW3LJoAm2FTnh",
+      "slot": 479778722,
+      "transactionIndex": 16
+     },
+     {
+      "blockTime": 1796895151,
+      "confirmationStatus": "finalized",
+      "err": null,
+      "memo": null,
+      "signature": "2viQJPNTT561gtzo2nQ59bEbyC6TQCwHnmckqB77W5NGfUBfSEnWh1Bd3xhSuGHmxyCYfSa1YU9bmV4fKCsNn7X6",
+      "slot": 479750335,
+      "transactionIndex": 55
+     },
+     {
+      "blockTime": 1796882754,
+      "confirmationStatus": "finalized",
+      "err": null,
+      "memo": null,
+      "signature": "5bXfz7PSkbNvA4LAz4pJNQWqnDsFjgU5pf1S4y6txrcGJL9u1sHriiuDFJbYgMxKND4FPiuCSUX9Qj71kHfL6RBj",
+      "slot": 479692440,
+      "transactionIndex": 238
+     },
+     {
+      "blockTime": 1796882331,
+      "confirmationStatus": "finalized",
+      "err": null,
+      "memo": null,
+      "signature": "29f31CSZPm27f4TEgpQMAMJ6pC4dPNESWQ1dnSUsuiQ5LyjRp2BWZHfD9gDn9GyaX9Y2SuGLE172XXBYi7pjxvm6",
+      "slot": 479690467,
+      "transactionIndex": 184
+     },
+     {
+      "blockTime": 1796881944,
+      "confirmationStatus": "finalized",
+      "err": null,
+      "memo": null,
+      "signature": "5BVYTfSTP7RnezUxmCjhsEwnRCH1Gvrof8XhZRjrcYSSM5a1PxBjZkAtMe8kfnE42pmfnfcWRnbADobUwMXVsYBJ",
+      "slot": 479688653,
+      "transactionIndex": 28
+     },
+     {
+      "blockTime": 1796881848,
+      "confirmationStatus": "finalized",
+      "err": null,
+      "memo": null,
+      "signature": "ruHNMWuoovA1TDEo16kmfLCMcxzXGQNDRYqwmxou1NxbHTu6m2RtHkmNchTU1DVRTcgLruYbaiJ6KzeskRB95Sm",
+      "slot": 479688211,
+      "transactionIndex": 214
+     },
+     {
+      "blockTime": 1796881802,
+      "confirmationStatus": "finalized",
+      "err": null,
+      "memo": null,
+      "signature": "4axFbrQeZGArBBqBGaLyESW6wiq67pSvt3DtPMD3BqiNydbdRPnWCWVygYNd2P9ySg8qiD11KpyMGYHPit4oQgE4",
+      "slot": 479687997,
+      "transactionIndex": 106
+     },
+     {
+      "blockTime": 1796874456,
+      "confirmationStatus": "finalized",
+      "err": null,
+      "memo": null,
+      "signature": "5spt6NycMgxzUpssBLh9DbmFujtHLWYdxB7FtHYrYnpN52ZewEg9ZSkJTSyBen3nfUU4QksQgthU1FXdK2FBuyG5",
+      "slot": 479653715,
+      "transactionIndex": 128
+     },
+     {
+      "blockTime": 1796874447,
+      "confirmationStatus": "finalized",
+      "err": null,
+      "memo": null,
+      "signature": "4YHfHBuSyTCpdusQ17frJezgibtRAD9boo6i2NSXWjTvUdnjYwqpmvXKVM7bssqn2zY46FtmAsEUNRYcGvafe6Wu",
+      "slot": 479653673,
+      "transactionIndex": 302
+     },
+     {
+      "blockTime": 1796870436,
+      "confirmationStatus": "finalized",
+      "err": null,
+      "memo": null,
+      "signature": "3e3hm6Z6fEicEZk1CjwcHhg2FwU4i911QEb8DUKrGmq6NQodwKig2nGDBWhgtQKahnnJtYA7Esw23PY4cwMBEQ88",
+      "slot": 479634951,
+      "transactionIndex": 150
+     },
+     {
+      "blockTime": 1796858992,
+      "confirmationStatus": "finalized",
+      "err": null,
+      "memo": null,
+      "signature": "2Sthn6X12FRMEew8z2GJ2xct4ZbDT2EtJPyXiBAbrCBaqy7mLJWhhCgK2vJUbNy5vxCWC6pX64te3TsxL7GN3Pz5",
+      "slot": 479581763,
+      "transactionIndex": 48
+     },
+     {
+      "blockTime": 1796858972,
+      "confirmationStatus": "finalized",
+      "err": null,
+      "memo": null,
+      "signature": "3cRYT6MPyKyHYMCDKrcyeHc56aEwGxS8n9x69r9QpWcR4G9r6iGmibriKyDbU6ca5cnQ3cD8B4cWLfwbgP4tZVA4",
+      "slot": 479581671,
+      "transactionIndex": 270
+     },
+     {
+      "blockTime": 1796812047,
+      "confirmationStatus": "finalized",
+      "err": null,
+      "memo": null,
+      "signature": "665zTggfcivGBLYUc1QVEgjkjbMFFk77HSfgSdMMuxX67y2t9iycMGV347a3dDzVQJxnHxeFwU75oPfQe4ktBDVg",
+      "slot": 479362477,
+      "transactionIndex": 109
+     },
+     {
+      "blockTime": 1796807914,
+      "confirmationStatus": "finalized",
+      "err": null,
+      "memo": null,
+      "signature": "3qGxk1vrZ6zqtwaVq5hgSDBBQ4TPhYeZUpoPn2NQuQczAhF2Nv955fXB88ZLLTgP6L4fMNBGRRePihA2GYhhn3us",
+      "slot": 479343098,
+      "transactionIndex": 142
+     },
+     {
+      "blockTime": 1796807910,
+      "confirmationStatus": "finalized",
+      "err": null,
+      "memo": null,
+      "signature": "56o2V9ecckn68oetx4swXiwBbsvrSrmbsVwSB9tK9hAaLbHd6YazKniqetxQtAA1WFdd5hVzt9otXhcyvPwtJyRV",
+      "slot": 479343081,
+      "transactionIndex": 57
+     },
+     {
+      "blockTime": 1796807904,
+      "confirmationStatus": "finalized",
+      "err": null,
+      "memo": null,
+      "signature": "3pQsusKvGQjxRFoG6HfsDVqFx9EPwoWstxai2EZ9gym7gTk8Eo9iZ5fxQWGMaEiqkqja1xXHnD5uRWc9RA3XnU96",
+      "slot": 479343052,
+      "transactionIndex": 35
+     },
+     {
+      "blockTime": 1796805052,
+      "confirmationStatus": "finalized",
+      "err": null,
+      "memo": null,
+      "signature": "4Xu5KEBn45x9md2G4UfjQyP2Rf5nbF6snF8JSb9ARS1XvaQtAtvxvxseusPAxGbcRbZusySDGq1FyFmMJyorHLt5",
+      "slot": 479329683,
+      "transactionIndex": 35
+     },
+     {
+      "blockTime": 1796799836,
+      "confirmationStatus": "finalized",
+      "err": null,
+      "memo": null,
+      "signature": "2NmwgsSDqdseJsMvS5oSk9NdTZHsUZb2ReYzbL8oVqVaze6EufWiTxcd36ec7n9hp3Wsvq7RFN8CnVpCnH4Mft2B",
+      "slot": 479305240,
+      "transactionIndex": 64
+     },
+     {
+      "blockTime": 1796799834,
+      "confirmationStatus": "finalized",
+      "err": null,
+      "memo": null,
+      "signature": "kwLqeFZbmUqpvfxBfoaTLAi9Q1XwmSMZBUb6exPA3p3CiFX8RKGGTQCpzmU7DrUJ8TkxMACAaiUXy8oHHYKh1hv",
+      "slot": 479305230,
+      "transactionIndex": 81
+     },
+     {
+      "blockTime": 1796799823,
+      "confirmationStatus": "finalized",
+      "err": null,
+      "memo": null,
+      "signature": "3QRXNmUUin3mEUTWRpiMwB4SWPmZeit7dgibuE5meVjPbEtPSN1aEv42415J5tx2gEjs96W7s4xM9d8rYtXZdTtv",
+      "slot": 479305176,
+      "transactionIndex": 113
+     },
+     {
+      "blockTime": 1796797811,
+      "confirmationStatus": "finalized",
+      "err": null,
+      "memo": null,
+      "signature": "2msErsY7Nfm2e539Rnb5an9JMjtQCW92kv2edAqXBzzf6jgQJyGQAvXJpYdZRuDTdM3cG7bUqqsqtZnrdkDA8Lsc",
+      "slot": 479295720,
+      "transactionIndex": 180
+     },
+     {
+      "blockTime": 1796797522,
+      "confirmationStatus": "finalized",
+      "err": null,
+      "memo": null,
+      "signature": "24gkLxu1AkKKKjsqpmLkzzdJzDmRLucx2Up4XgvEnVaG2xFPNr6rau1153D8aaSqmEbJubvnwSvACPQrxz5GQyLC",
+      "slot": 479294372,
+      "transactionIndex": 202
+     },
+     {
+      "blockTime": 1796797495,
+      "confirmationStatus": "finalized",
+      "err": null,
+      "memo": null,
+      "signature": "2VzcC7jTtj9AEssgV7jLu76nq5i8UdrxpYgNbNFyS2P6KXKN2ekVAj7wCiof7C71q3Kznh6WUwQjyrRw3fcrH25F",
+      "slot": 479294248,
+      "transactionIndex": 110
+     },
+     {
+      "blockTime": 1796797489,
+      "confirmationStatus": "finalized",
+      "err": null,
+      "memo": null,
+      "signature": "24w9yGZVf755cKSsSG4VT7YC9uCcbUWTLnpWQ39fzm7CXjLujMXN2bKsF5BEBrSRRcB7pH1eYfwtmZNRxnKF7LCJ",
+      "slot": 479294219,
+      "transactionIndex": 109
+     }
+    ],
+    "id": 1
+   }
+  },
+  {
+   "url": "https://api.mainnet-beta.solana.com",
+   "method": "getAccountInfo",
+   "params": [
+    "strmRqUCoQUgGUan5YhzUZa6KqdzwX5L6FpUxfmKg5m",
+    {
+     "encoding": "base64",
+     "commitment": "confirmed",
+     "dataSlice": {
+      "offset": 0,
+      "length": 36
+     }
+    }
+   ],
+   "response": {
+    "jsonrpc": "2.0",
+    "result": {
+     "context": {
+      "apiVersion": "4.5.0-rc.1",
+      "slot": 479875160
+     },
+     "value": {
+      "data": [
+       "AgAAAAGSpTGpl8b+SbZVhThxZCQxDHMtR6d+m4f2ljQafl6s",
+       "base64"
+      ],
+      "executable": true,
+      "lamports": 1141440,
+      "owner": "BPFLoaderUpgradeab1e11111111111111111111111",
+      "rentEpoch": 18446744073709552000,
+      "space": 36
+     }
+    },
+    "id": 1
+   }
+  },
+  {
+   "url": "https://api.devnet.solana.com",
+   "method": "getAccountInfo",
+   "params": [
+    "CqsqZ8nzTPdYNM3JEdmkFX52HUkco7mqnSxmx5qxzmg6",
+    {
+     "encoding": "base64",
+     "commitment": "confirmed",
+     "dataSlice": {
+      "offset": 0,
+      "length": 36
+     }
+    }
+   ],
+   "response": {
+    "jsonrpc": "2.0",
+    "result": {
+     "context": {
+      "apiVersion": "4.5.0-rc.1",
+      "slot": 531610144
+     },
+     "value": {
+      "data": [
+       "AgAAAPrfo+22NyXYl7iZrDDp6hgvanTFiYjdqEP6iqZ2l+A8",
+       "base64"
+      ],
+      "executable": true,
+      "lamports": 422300,
+      "owner": "BPFLoaderUpgradeab1e11111111111111111111111",
+      "rentEpoch": 18446744073709552000,
+      "space": 36
+     }
+    },
+    "id": 1
+   }
+  },
+  {
+   "url": "https://api.mainnet-beta.solana.com",
+   "method": "getMultipleAccounts",
+   "params": [
+    [
+     "63SErNtBMa4oM2P2QFFu62YTzuNQCtxwBufH5rLHpump",
+     "9tcoiUim24CRXkuNNziNU8S9pF9oANA2uV5Xs1Lu1vQu",
+     "FHGbwNN8nyTgRTZ4KPUsCjYQnmfd1rSB57YsxGM923kb",
+     "9n1MrZn6gFBaocA4xc9faEGDXuP2QxySWfWTUVtEfX1u",
+     "AqfQLYcJR7biJZ2rczHkgEWw4VeZbRiZ3LvJaH2gsfpS",
+     "34gyiALyYpbFHW9D2YH6zkDSShqomHcbTMiZhGbdcnHq"
+    ],
+    {
+     "encoding": "base64",
+     "commitment": "confirmed"
+    }
+   ],
+   "response": {
+    "jsonrpc": "2.0",
+    "result": {
+     "context": {
+      "apiVersion": "4.5.0-rc.1",
+      "slot": 479875161
+     },
+     "value": [
+      {
+       "data": [
+        "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAArPd0HTlgAwAGAQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAARIAQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAErqIkVRwZG3t/s1cGBpXkMmB282rVuuPZvm+etLmXbvEwCxAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAASuoiRVHBkbe3+zVwYGleQyYHbzatW649m+b560uZdu8OAAAATGVhbiBEaXJlY3RvcnkDAAAATERSUAAAAGh0dHBzOi8vaXBmcy5pby9pcGZzL2JhZmtyZWlmM2JueXVxcmFibHB6d25mZWtrZXh2cnlhZXQ0aWxzaGhxdGF1cmt4cDNxdTUzaW81MnFxAAAAAA==",
+        "base64"
+       ],
+       "executable": false,
+       "lamports": 2758440,
+       "owner": "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+       "rentEpoch": 18446744073709552000,
+       "space": 415
+      },
+      {
+       "data": [
+        "",
+        "base64"
+       ],
+       "executable": false,
+       "lamports": 132197561240,
+       "owner": "11111111111111111111111111111111",
+       "rentEpoch": 18446744073709552000,
+       "space": 0
+      },
+      {
+       "data": [
+        "BAAAAAAAAAAEmz8aawAAAAAAAAAAAAAAAAAAAAAAAAAA8DOsawAAAAAAAAAAAAAAAIQWmh0U63EE2MfNvBi6UQVlz7a/CmAc52K2GGJGqHL+Q9+eSCNONMqzAwoIczQ3C4stx3FyHYewohGuwZkMY8eEFpodFOtxBNjHzbwYulEFZc+2vwpgHOdithhiRqhy/kPfnkgjTjTKswMKCHM0NwuLLcdxch2HsKIRrsGZDGPHSuoiRVHBkbe3+zVwYGleQyYHbzatW649m+b560uZdu+CZQnTDzogfwpCAy40+5nbm/8sexNBeppuLlcHgmsrjEHl5R1mQ0ba9Ai8PKVNKf8XMsMfSRvbApBNvbh6jHDC91CI1hHV198ZeQeK1FvtUFdMNNOsPPnUan//+3UwGEafXWONEwAAAJ9dY40TAAAAAAAAP4QWmh0U63EE2MfNvBi6UQVlz7a/CmAc52K2GGJGqHL+Q9+eSCNONMqzAwoIczQ3C4stx3FyHYewohGuwZkMY8cAAAAAAAAAAAAAAAAAAAAAAAAAAPAzrGsAAAAA0CShdUYPAAABAAAAAAAAANAkoXVGDwAA8DOsawAAAADQJKF1Rg8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAeAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACAk9wUAYCy5g4AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACXKtd/fozEf03V+Hpqoy4BvjCWURYkgeItMe3+x8rMhQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+        "base64"
+       ],
+       "executable": false,
+       "lamports": 3172400,
+       "owner": "strmRqUCoQUgGUan5YhzUZa6KqdzwX5L6FpUxfmKg5m",
+       "rentEpoch": 18446744073709552000,
+       "space": 1104
+      },
+      {
+       "data": [
+        "SuoiRVHBkbe3+zVwYGleQyYHbzatW649m+b560uZdu+CZQnTDzogfwpCAy40+5nbm/8sexNBeppuLlcHgmsrjNAkoXVGDwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+        "base64"
+       ],
+       "executable": false,
+       "lamports": 754475,
+       "owner": "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+       "rentEpoch": 18446744073709552000,
+       "space": 165
+      },
+      {
+       "data": [
+        "",
+        "base64"
+       ],
+       "executable": false,
+       "lamports": 87519242,
+       "owner": "11111111111111111111111111111111",
+       "rentEpoch": 18446744073709552000,
+       "space": 0
+      },
+      {
+       "data": [
+        "4HR5ukShT+xR9huQOFllqyK9ogXQLAT/gNuATQ69KO2PPfRa5GkJ2QAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAgAAAAAADgYAAAAAAAD8AAAAAAAAAAHluEAvFwtra1vFj158r7oHGEXF3s6ERZdU+WY8nlTlXP8GAAAAFw7TB4ol0+CGTR1O//OzsskiFz8jPmWnwdakNp6LhHwHGfvWwgKof3S3y0zpZwRywP45TeS1BTN7v4k5vE6R8aAHHVbWYgKNMqoxF3+vci+Ima/w9aVvlJZNixrnx4p85zkHlj6ium19X8IVXrCMRgJWYSKM62z2wyv4ZqoYCGSJFbUByLHW8RmpfYnPTQzTorI+QRwff4RCfLhK0XIRlJYqrecH5bhALxcLa2tbxY9efK+6BxhFxd7OhEWXVPlmPJ5U5VwHAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+        "base64"
+       ],
+       "executable": false,
+       "lamports": 4572426,
+       "owner": "SQDS4ep65T869zMMBKyuUq6aD6EgTu8psMjkvj52pCf",
+       "rentEpoch": 18446744073709552000,
+       "space": 594
+      }
+     ]
+    },
+    "id": 1
+   }
+  },
+  {
+   "url": "https://api.devnet.solana.com",
+   "method": "getAccountInfo",
+   "params": [
+    "HtJiMraqV2VBxQ4efBbZLuf9TSQw9rbAs8bWQ2HBrYSo",
+    {
+     "encoding": "base64",
+     "commitment": "confirmed",
+     "dataSlice": {
+      "offset": 0,
+      "length": 45
+     }
+    }
+   ],
+   "response": {
+    "jsonrpc": "2.0",
+    "result": {
+     "context": {
+      "apiVersion": "4.5.0-rc.1",
+      "slot": 531610144
+     },
+     "value": {
+      "data": [
+       "AwAAAAXVrh8AAAAAAWp4k+fQsLKRJIWMwBHHwyJud7UYrnMt9MsSYCE+Wxrz",
+       "base64"
+      ],
+      "executable": false,
+      "lamports": 103610275,
+      "owner": "BPFLoaderUpgradeab1e11111111111111111111111",
+      "rentEpoch": 18446744073709552000,
+      "space": 40109
+     }
+    },
+    "id": 1
+   }
+  },
+  {
+   "url": "https://api.mainnet-beta.solana.com",
+   "method": "getAccountInfo",
+   "params": [
+    "796tZf2QrH1ebZTQC1mDHYP6weDqSKuqbeyaXd64Prs",
+    {
+     "encoding": "base64",
+     "commitment": "confirmed",
+     "dataSlice": {
+      "offset": 0,
+      "length": 45
+     }
+    }
+   ],
+   "response": {
+    "jsonrpc": "2.0",
+    "result": {
+     "context": {
+      "apiVersion": "4.5.0-rc.1",
+      "slot": 479875162
+     },
+     "value": {
+      "data": [
+       "AwAAAH0rxBoAAAAAAUjIoZripQuYK4PG1dLS/KdMVQ7N2d04U9QC/+M9RAa0",
+       "base64"
+      ],
+      "executable": false,
+      "lamports": 5572947960,
+      "owner": "BPFLoaderUpgradeab1e11111111111111111111111",
+      "rentEpoch": 18446744073709552000,
+      "space": 1096909
+     }
+    },
+    "id": 1
+   }
+  },
+  {
+   "url": "https://api.mainnet-beta.solana.com",
+   "method": "getSignaturesForAddress",
+   "params": [
+    "9tcoiUim24CRXkuNNziNU8S9pF9oANA2uV5Xs1Lu1vQu",
+    {
+     "limit": 25,
+     "commitment": "confirmed"
+    }
+   ],
+   "response": {
+    "jsonrpc": "2.0",
+    "result": [
+     {
+      "blockTime": 1796901245,
+      "confirmationStatus": "finalized",
+      "err": null,
+      "memo": null,
+      "signature": "4XJWzzF8WGhzUWqJUwHZr4P9mM3pJZYn5S42StUb99oiREyoq8Z4QA4eniv4Z26hgPAKiok4CLJuEGjUoZSwew8F",
+      "slot": 479778765,
+      "transactionIndex": 187
+     },
+     {
+      "blockTime": 1796901236,
+      "confirmationStatus": "finalized",
+      "err": null,
+      "memo": null,
+      "signature": "5TuonbGGDCiiNz8URECJkvohPracpMgacdazVwxKTjYHd1iDcE9PTaRTaWcaK35MYNcUXfs3gDJrW3LJoAm2FTnh",
+      "slot": 479778722,
+      "transactionIndex": 16
+     },
+     {
+      "blockTime": 1796895151,
+      "confirmationStatus": "finalized",
+      "err": null,
+      "memo": null,
+      "signature": "2viQJPNTT561gtzo2nQ59bEbyC6TQCwHnmckqB77W5NGfUBfSEnWh1Bd3xhSuGHmxyCYfSa1YU9bmV4fKCsNn7X6",
+      "slot": 479750335,
+      "transactionIndex": 55
+     },
+     {
+      "blockTime": 1796882754,
+      "confirmationStatus": "finalized",
+      "err": null,
+      "memo": null,
+      "signature": "5bXfz7PSkbNvA4LAz4pJNQWqnDsFjgU5pf1S4y6txrcGJL9u1sHriiuDFJbYgMxKND4FPiuCSUX9Qj71kHfL6RBj",
+      "slot": 479692440,
+      "transactionIndex": 238
+     },
+     {
+      "blockTime": 1796882331,
+      "confirmationStatus": "finalized",
+      "err": null,
+      "memo": null,
+      "signature": "29f31CSZPm27f4TEgpQMAMJ6pC4dPNESWQ1dnSUsuiQ5LyjRp2BWZHfD9gDn9GyaX9Y2SuGLE172XXBYi7pjxvm6",
+      "slot": 479690467,
+      "transactionIndex": 184
+     },
+     {
+      "blockTime": 1796881944,
+      "confirmationStatus": "finalized",
+      "err": null,
+      "memo": null,
+      "signature": "5BVYTfSTP7RnezUxmCjhsEwnRCH1Gvrof8XhZRjrcYSSM5a1PxBjZkAtMe8kfnE42pmfnfcWRnbADobUwMXVsYBJ",
+      "slot": 479688653,
+      "transactionIndex": 28
+     },
+     {
+      "blockTime": 1796881848,
+      "confirmationStatus": "finalized",
+      "err": null,
+      "memo": null,
+      "signature": "ruHNMWuoovA1TDEo16kmfLCMcxzXGQNDRYqwmxou1NxbHTu6m2RtHkmNchTU1DVRTcgLruYbaiJ6KzeskRB95Sm",
+      "slot": 479688211,
+      "transactionIndex": 214
+     },
+     {
+      "blockTime": 1796881802,
+      "confirmationStatus": "finalized",
+      "err": null,
+      "memo": null,
+      "signature": "4axFbrQeZGArBBqBGaLyESW6wiq67pSvt3DtPMD3BqiNydbdRPnWCWVygYNd2P9ySg8qiD11KpyMGYHPit4oQgE4",
+      "slot": 479687997,
+      "transactionIndex": 106
+     },
+     {
+      "blockTime": 1796874456,
+      "confirmationStatus": "finalized",
+      "err": null,
+      "memo": null,
+      "signature": "5spt6NycMgxzUpssBLh9DbmFujtHLWYdxB7FtHYrYnpN52ZewEg9ZSkJTSyBen3nfUU4QksQgthU1FXdK2FBuyG5",
+      "slot": 479653715,
+      "transactionIndex": 128
+     },
+     {
+      "blockTime": 1796874447,
+      "confirmationStatus": "finalized",
+      "err": null,
+      "memo": null,
+      "signature": "4YHfHBuSyTCpdusQ17frJezgibtRAD9boo6i2NSXWjTvUdnjYwqpmvXKVM7bssqn2zY46FtmAsEUNRYcGvafe6Wu",
+      "slot": 479653673,
+      "transactionIndex": 302
+     },
+     {
+      "blockTime": 1796870436,
+      "confirmationStatus": "finalized",
+      "err": null,
+      "memo": null,
+      "signature": "3e3hm6Z6fEicEZk1CjwcHhg2FwU4i911QEb8DUKrGmq6NQodwKig2nGDBWhgtQKahnnJtYA7Esw23PY4cwMBEQ88",
+      "slot": 479634951,
+      "transactionIndex": 150
+     },
+     {
+      "blockTime": 1796858992,
+      "confirmationStatus": "finalized",
+      "err": null,
+      "memo": null,
+      "signature": "2Sthn6X12FRMEew8z2GJ2xct4ZbDT2EtJPyXiBAbrCBaqy7mLJWhhCgK2vJUbNy5vxCWC6pX64te3TsxL7GN3Pz5",
+      "slot": 479581763,
+      "transactionIndex": 48
+     },
+     {
+      "blockTime": 1796858972,
+      "confirmationStatus": "finalized",
+      "err": null,
+      "memo": null,
+      "signature": "3cRYT6MPyKyHYMCDKrcyeHc56aEwGxS8n9x69r9QpWcR4G9r6iGmibriKyDbU6ca5cnQ3cD8B4cWLfwbgP4tZVA4",
+      "slot": 479581671,
+      "transactionIndex": 270
+     },
+     {
+      "blockTime": 1796812047,
+      "confirmationStatus": "finalized",
+      "err": null,
+      "memo": null,
+      "signature": "665zTggfcivGBLYUc1QVEgjkjbMFFk77HSfgSdMMuxX67y2t9iycMGV347a3dDzVQJxnHxeFwU75oPfQe4ktBDVg",
+      "slot": 479362477,
+      "transactionIndex": 109
+     },
+     {
+      "blockTime": 1796807914,
+      "confirmationStatus": "finalized",
+      "err": null,
+      "memo": null,
+      "signature": "3qGxk1vrZ6zqtwaVq5hgSDBBQ4TPhYeZUpoPn2NQuQczAhF2Nv955fXB88ZLLTgP6L4fMNBGRRePihA2GYhhn3us",
+      "slot": 479343098,
+      "transactionIndex": 142
+     },
+     {
+      "blockTime": 1796807910,
+      "confirmationStatus": "finalized",
+      "err": null,
+      "memo": null,
+      "signature": "56o2V9ecckn68oetx4swXiwBbsvrSrmbsVwSB9tK9hAaLbHd6YazKniqetxQtAA1WFdd5hVzt9otXhcyvPwtJyRV",
+      "slot": 479343081,
+      "transactionIndex": 57
+     },
+     {
+      "blockTime": 1796807904,
+      "confirmationStatus": "finalized",
+      "err": null,
+      "memo": null,
+      "signature": "3pQsusKvGQjxRFoG6HfsDVqFx9EPwoWstxai2EZ9gym7gTk8Eo9iZ5fxQWGMaEiqkqja1xXHnD5uRWc9RA3XnU96",
+      "slot": 479343052,
+      "transactionIndex": 35
+     },
+     {
+      "blockTime": 1796805052,
+      "confirmationStatus": "finalized",
+      "err": null,
+      "memo": null,
+      "signature": "4Xu5KEBn45x9md2G4UfjQyP2Rf5nbF6snF8JSb9ARS1XvaQtAtvxvxseusPAxGbcRbZusySDGq1FyFmMJyorHLt5",
+      "slot": 479329683,
+      "transactionIndex": 35
+     },
+     {
+      "blockTime": 1796799836,
+      "confirmationStatus": "finalized",
+      "err": null,
+      "memo": null,
+      "signature": "2NmwgsSDqdseJsMvS5oSk9NdTZHsUZb2ReYzbL8oVqVaze6EufWiTxcd36ec7n9hp3Wsvq7RFN8CnVpCnH4Mft2B",
+      "slot": 479305240,
+      "transactionIndex": 64
+     },
+     {
+      "blockTime": 1796799834,
+      "confirmationStatus": "finalized",
+      "err": null,
+      "memo": null,
+      "signature": "kwLqeFZbmUqpvfxBfoaTLAi9Q1XwmSMZBUb6exPA3p3CiFX8RKGGTQCpzmU7DrUJ8TkxMACAaiUXy8oHHYKh1hv",
+      "slot": 479305230,
+      "transactionIndex": 81
+     },
+     {
+      "blockTime": 1796799823,
+      "confirmationStatus": "finalized",
+      "err": null,
+      "memo": null,
+      "signature": "3QRXNmUUin3mEUTWRpiMwB4SWPmZeit7dgibuE5meVjPbEtPSN1aEv42415J5tx2gEjs96W7s4xM9d8rYtXZdTtv",
+      "slot": 479305176,
+      "transactionIndex": 113
+     },
+     {
+      "blockTime": 1796797811,
+      "confirmationStatus": "finalized",
+      "err": null,
+      "memo": null,
+      "signature": "2msErsY7Nfm2e539Rnb5an9JMjtQCW92kv2edAqXBzzf6jgQJyGQAvXJpYdZRuDTdM3cG7bUqqsqtZnrdkDA8Lsc",
+      "slot": 479295720,
+      "transactionIndex": 180
+     },
+     {
+      "blockTime": 1796797522,
+      "confirmationStatus": "finalized",
+      "err": null,
+      "memo": null,
+      "signature": "24gkLxu1AkKKKjsqpmLkzzdJzDmRLucx2Up4XgvEnVaG2xFPNr6rau1153D8aaSqmEbJubvnwSvACPQrxz5GQyLC",
+      "slot": 479294372,
+      "transactionIndex": 202
+     },
+     {
+      "blockTime": 1796797495,
+      "confirmationStatus": "finalized",
+      "err": null,
+      "memo": null,
+      "signature": "2VzcC7jTtj9AEssgV7jLu76nq5i8UdrxpYgNbNFyS2P6KXKN2ekVAj7wCiof7C71q3Kznh6WUwQjyrRw3fcrH25F",
+      "slot": 479294248,
+      "transactionIndex": 110
+     },
+     {
+      "blockTime": 1796797489,
+      "confirmationStatus": "finalized",
+      "err": null,
+      "memo": null,
+      "signature": "24w9yGZVf755cKSsSG4VT7YC9uCcbUWTLnpWQ39fzm7CXjLujMXN2bKsF5BEBrSRRcB7pH1eYfwtmZNRxnKF7LCJ",
+      "slot": 479294219,
+      "transactionIndex": 109
+     }
+    ],
+    "id": 1
+   }
+  }
+ ]
+}

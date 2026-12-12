@@ -60,6 +60,8 @@ export function checkOf(tool) {
       ],
       // records from audit policy 2 on audit and replay the packages a listing imports, except the trusted ones
       depsChecked: Boolean(k.exempt),
+      // a record under an older audit policy or for an older version: no badge until it is re-audited
+      stale: Boolean(k.reaudit),
       run: k.run,
       local: !k.run,
       empty: k.theorems === 0,
@@ -113,7 +115,7 @@ export function renderToolPage(slug, bounties = BOUNTIES.bounties) {
   const tierName = core ? 'Core library' : 'Ecosystem listing: third-party, not reviewed';
 
   const status = check
-    ? `<p class="tp-verdict" data-ok="${check.ok}"><span class="tp-dot" aria-hidden="true"></span>${!check.ok ? 'Kernel check failed' : check.empty ? 'Builds. No theorems in this package' : core ? 'Kernel check passed' : 'Builds; kernel check by us'}</p>`
+    ? `<p class="tp-verdict" data-ok="${check.stale ? 'none' : check.ok}"><span class="tp-dot" aria-hidden="true"></span>${check.stale ? 'Kernel check pending re-audit' : !check.ok ? 'Kernel check failed' : check.empty ? 'Builds. No theorems in this package' : core ? 'Kernel check passed' : 'Builds; kernel check by us'}</p>`
     : `<p class="tp-verdict" data-ok="none"><span class="tp-dot" aria-hidden="true"></span>Not kernel-checked by Lean Directory</p>`;
 
   const facts = [
@@ -128,7 +130,7 @@ export function renderToolPage(slug, bounties = BOUNTIES.bounties) {
 
   const checkSec = check
     ? `<ul class="tp-facts">${rows(check.rows)}</ul>${check.run ? `<p class="tp-note"><a class="ep" href="${esc(check.run)}" rel="noopener">The CI run that checked it${ARROW}</a></p>` : check.local ? '<p class="tp-note">Checked locally; no public CI run.</p>' : ''}
-      <p class="tp-note">A kernel check means every theorem in the package builds and depends only on the axioms listed. ${check.depsChecked ? 'Packages it imports are checked the same way, except the ones listed as trusted, which are used as built.' : 'Packages it imports are trusted as built and not checked again.'} It says nothing about whether the theorems state what the authors intend, and it is not an audit.</p>`
+      <p class="tp-note">A kernel check means every theorem in the package builds and depends only on the axioms listed. ${check.depsChecked ? 'Packages it imports are checked the same way, except the ones listed as trusted, which are used as built.' : 'Packages it imports are trusted as built and not checked again.'} It says nothing about whether the theorems state what the authors intend, and it is not an audit.${core ? '' : ' It covers the files our CI built: Lean code runs while a package builds and can read the machine it runs on, so a build elsewhere can differ; rebuild it and run the check yourself if that matters.'}</p>`
     : notLean
       ? `<p class="tp-note">Lean Directory lists this tool from its GitHub repository and has not built it. Follow its README to build it.</p>`
       : `<p class="tp-note">Lean Directory lists this package from its GitHub repository and has not built it. Clone it and run <code>lake build</code> to check it yourself.</p>`;

@@ -1,5 +1,24 @@
 # Changelog
 
+## Unreleased
+
+### fixes reported by Trench-launches
+
+- Core library pins (#46): `lean-solana init` and every core `install.lakeRequire` pinned tag `v0.6.0`, but the receipts hash the sources first published at `ea86f61`, so borsh-lean installed 3 of its 6 receipted files at older contents. All 8 core libraries now pin commit `c9c1ec5cfde2fbe2616e056b944106e34d95c5a7`, where every receipted file matches. `npm run check:pins` fetches each receipted file at its pinned rev and compares sha256; CI verify runs it.
+- Bounty brief (#47): the brief, the agent loop, `llms.txt`, the bounty pages and `docs/bounties` said to add `#print axioms` to `Proof.lean`, which the forbidden stage of `bounty check` rejects. They now say to print the axioms from a scratch copy (`Axioms.lean`) and keep `#print` out of `Proof.lean`. `scripts/test/bounty-guidance.test.mjs` scans every published guidance text with the checker's own forbidden scan.
+
+### kernel checks (audit policy 4)
+
+- A checked module that declares `propext`, `Quot.sound` or `Classical.choice` itself now fails: a `prelude` listing's own `axiom propext : False` passed policy 3 as "axioms propext only". `prelude` source files are refused before the build.
+- Toolchains older than `leanprover/lean4:v4.29.1` (`MIN_TOOLCHAIN`, the oldest any listing pins) are refused for listings, receipts, records and bounties, since the listing picks the `lean` and `leanchecker` that audit it.
+- The listing build runs with an empty `HOME` and only `PATH` and `ELAN_HOME` set. Tool pages say the check covers the files CI built, since build-time code can read its machine.
+- Records under policy 3 or older are flagged for re-audit.
+
+### kernel checks (audit policy 3)
+
+- Fixes four findings from the 11 Dec 2026 external audit, each rebuilt as a Lean project that passed policy 2 and fails now (`scripts/test/audit-lean.test.mjs`): names reach the parser hex-encoded and every marker is counted in the closing line, so an axiom or module whose name holds a newline, a space or `»` can no longer hide; module names that are not plain identifiers are refused; every .olean of the listing and of each untrusted package is replayed by `leanchecker`; all `[init]` code is refused, attribute setup included, since import runs compiled code the kernel value does not show; a package is trusted only at a pinned rev whose .olean files match a pinned digest (none pinned yet).
+- Every kernel-check record made before policy 3 is flagged for re-audit, and the site shows no "kernel check by us" badge for it until it is re-run.
+
 ## 0.7.0 (10 Dec 2026)
 
 ### proof bounties

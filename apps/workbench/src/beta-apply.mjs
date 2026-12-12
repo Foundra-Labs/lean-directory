@@ -41,7 +41,11 @@ export function issueBody(app, user) {
   ].join('\n\n');
 }
 
-export async function handleBetaApply(request, env, { fetchImpl = fetch, now = Date.now() } = {}) {
+export const BETA_CLOSED = true;
+export const BETA_CLOSED_MSG = "Beta applications have now finished.";
+
+export async function handleBetaApply(request, env, { fetchImpl = fetch, now = Date.now(), closed = BETA_CLOSED } = {}) {
+  if (closed) return [410, { ok: false, error: BETA_CLOSED_MSG }];
   if (!env.BETA_REPO || !env.GITHUB_BETA_TOKEN) return [503, { ok: false, error: 'Beta applications are not open yet.' }];
   const read = await readJsonLimited(request, { maxBytes: 8 * 1024, maxDepth: 4 });
   if (!read.ok) return [read.status, { ok: false, error: read.error }];

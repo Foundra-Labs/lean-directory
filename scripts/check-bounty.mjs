@@ -6,6 +6,7 @@
 //   node scripts/check-bounty.mjs gate  --merge <rev> --head-sha <sha> [ordering flags] [--out f]   CI: data-only checks
 //   node scripts/check-bounty.mjs stage target|proof|audit --merge <rev> --work <dir> [--out f]    CI: one job each
 //   node scripts/check-bounty.mjs record <gate.json> <audit.json>                                    the record to sign
+//   node scripts/check-bounty.mjs pushed-at <check-suites.json> <head-sha>                          CI: GitHub's push time
 //   node scripts/check-bounty.mjs winner <submissions.json>                                         who is paid, by policy
 //
 // Pure checks (statement, header, forbidden constructs, payout address, files, winner) need no Lean and are unit
@@ -17,7 +18,7 @@ import { homedir, tmpdir } from 'node:os';
 import { delimiter, dirname, isAbsolute, join, relative, resolve, sep } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { parseArgs } from 'node:util';
-import { ALLOWED, TOOLCHAIN, packageDirs } from './audit-listing.mjs';
+import { ALLOWED, packageDirs, toolchainError } from './audit-listing.mjs';
 import { kernelReplay } from '../packages/prove/src/check-stage.mjs';
 import { decodeBase58, isOnCurve } from '../packages/mint-proof/src/index.mjs';
 
@@ -287,7 +288,7 @@ export function targetError(b, { allowFile = false } = {}) {
   if (!/^[0-9a-f]{40}([0-9a-f]{24})?$/.test(b.commit ?? '')) return 'commit must be a full hex commit id';
   const dir = b.package_dir ?? '.';
   if (isAbsolute(dir) || /\\|(^|\/)\.\.(\/|$)|^[A-Za-z]:/.test(dir)) return 'package_dir must be a relative folder inside the repository';
-  if (!TOOLCHAIN.test(b.toolchain ?? '')) return 'toolchain must be leanprover/lean4:v...';
+  if (toolchainError(b.toolchain)) return toolchainError(b.toolchain);
   try { parseStatement(b.statement); } catch (e) { return e.message; }
   return null;
 }
@@ -320,23 +321,29 @@ export function checkFiles(raw, bounties) {
 
 const DAY = 86_400_000;
 
+/** The GitHub owner of a bounty's target repository (its `repo` URL), lowercased: rule 11's author. */
+export const repoOwner = (bounty) => /^https:\/\/github\.com\/([^/]+)\//.exec(bounty?.repo ?? '')?.[1]?.toLowerCase() ?? null;
+
 /** The policy's winner among submissions to one bounty, decided at `now`. submissions: payout records ([{ pr, userId,
  *  login, payTo, pushedAt, accountCreatedAt, ok }], see payoutRecord); priorWins: the paid ledger across all bounties as
  *  it stands at `now` ([{ userId, payTo, at }], at = payment time), plus every award already decided but not yet paid
  *  (at = its decision time). Decisions run one at a time, each adding its award to that list before the next.
- *  Rules (registry/fund-policy.md 3, 8, 10): priority is the push time of the passing commit (ties: lower PR number);
- *  an account under 30 days old at push time is not eligible; quota is separate from priority: a solver (same GitHub
+ *  Rules (registry/fund-policy.md 3, 8, 10, 11): priority is the push time of the passing commit (ties: lower PR number);
+ *  an account under 30 days old at push time is not eligible; nor is `author`, the GitHub owner of the bounty's target
+ *  repository (repoOwner; compared to login without case, so pass it whenever the bounty is known); quota is separate from priority: a solver (same GitHub
  *  user id, or same payout address) paid 3 times in the 7 days up to `now` is queued, and wins only if no eligible,
  *  unqueued solver passed within 72 hours after the queued proof's push time. login is display only: it can change.
  *  Returns { winner, pending, ranked } where pending means a queued proof's 72 hours have not run out at `now`. */
-export function pickWinner({ submissions, priorWins = [], now = Date.now() }) {
+export function pickWinner({ submissions, priorWins = [], now = Date.now(), author = null }) {
   const t = (s) => Date.parse(s);
   const same = (w, s) => (Number.isSafeInteger(s.userId) && w.userId === s.userId) || w.payTo === s.payTo;
   const ranked = submissions.filter((s) => s.ok).map((s) => {
     const age = (t(s.pushedAt) - t(s.accountCreatedAt)) / DAY;
     const wins = priorWins.filter((w) => same(w, s) && t(w.at) <= now && t(w.at) > now - 7 * DAY).length;
-    const reason = !(age >= 30) ? 'account under 30 days old' : wins >= 3 ? 'queued: paid 3 times in the 7 days to the decision' : null;
-    return { ...s, eligible: age >= 30, queued: age >= 30 && wins >= 3, reason };
+    const own = !!author && String(s.login ?? '').toLowerCase() === author.toLowerCase();
+    const eligible = age >= 30 && !own;
+    const reason = own ? 'author of the target repository (rule 11)' : !(age >= 30) ? 'account under 30 days old' : wins >= 3 ? 'queued: paid 3 times in the 7 days to the decision' : null;
+    return { ...s, eligible, queued: eligible && wins >= 3, reason };
   }).sort((a, b) => t(a.pushedAt) - t(b.pushedAt) || a.pr - b.pr);
   const firstFree = ranked.find((s) => s.eligible && !s.queued);
   for (const q of ranked.filter((s) => s.queued)) {
@@ -564,6 +571,8 @@ export function withRecord(v, b, proofBytes, gh = {}) {
     bountySha256: b?.statement ? sha256(JSON.stringify(b)) : null, base: gh.base ?? null,
     commit: gh.commit ?? null, pushedAt: gh.pushedAt ?? null, pr: gh.pr ?? null, userId: gh.userId ?? null, login: gh.login ?? null, payTo, network: NETWORK,
     ok: v.ok, checkedAt: new Date().toISOString(), ...(gh.accountCreatedAt !== undefined && { accountCreatedAt: gh.accountCreatedAt, run: gh.run ?? null }),
+    // The exact bytes the checker passed, at the pull request's head commit (served for any commit of the fork network).
+    ...(gh.repo && gh.commit && b?.id && { proofUrl: `https://raw.githubusercontent.com/${gh.repo}/${gh.commit}/bounties/${b.id}/Proof.lean` }),
   };
   return v;
 }
@@ -605,6 +614,43 @@ export function payoutRecord(gate, audit) {
     if (!ok(g[k])) throw new Error(`the gate record's ${k} is missing or malformed: ${g[k]}`);
   }
   return { ...g, checkedAt: a.checkedAt };
+}
+
+// ---------------------------------------------------------------- the signed verdict (docs/bounties/PAYOUTS.md)
+
+export const LDR_MINT = '63SErNtBMa4oM2P2QFFu62YTzuNQCtxwBufH5rLHpump';
+export const LDR_DECIMALS = 6;
+
+/** pushedAt: when the passing head commit first reached this repository's pull request, set by GitHub, never by the
+ *  author. GitHub creates a check suite for a pull request's head commit in the base repository when the push or the
+ *  opening arrives, so the earliest check suite created for that commit here is that moment. `suites` is the body of
+ *  GET /repos/<repo>/commits/<sha>/check-suites. Throws when there is none yet (re-run the gate). */
+export function pushedAtFromSuites(suites, headSha) {
+  const times = (suites?.check_suites ?? []).filter((s) => s?.head_sha === headSha).map((s) => Date.parse(s.created_at)).filter(Number.isFinite);
+  if (!/^[0-9a-f]{40}$/.test(headSha ?? '') || !times.length) throw new Error(`no check suite for ${headSha} in this repository yet; re-run the gate`);
+  return new Date(Math.min(...times)).toISOString().replace('.000Z', 'Z');
+}
+
+/** A bounty's reward_ldr (a decimal string of $LDR, up to 6 places, fixed at opening) as raw units. */
+export function ldrRaw(reward) {
+  const m = /^(\d+)(?:\.(\d{1,6}))?$/.exec(typeof reward === 'string' ? reward : '');
+  if (!m) throw new Error(`reward_ldr ${JSON.stringify(reward)} is not a decimal string of $LDR with at most 6 places`);
+  const raw = BigInt(m[1]) * 10n ** 6n + BigInt((m[2] ?? '').padEnd(6, '0'));
+  if (raw <= 0n) throw new Error('reward_ldr must be more than 0');
+  return raw.toString();
+}
+
+/** The fields the payout rail signs (packages/x402-payout/src/order.mjs FIELDS: the eleven payment fields plus the
+ *  solver's user id, login, account creation time and pull request, so the payer can apply rules 8 and 10 and the beta
+ *  cohort from signed data), from a payoutRecord and the bounty entry. The amount is the bounty's reward_ldr, so a bounty whose reward has not been bought yet cannot be signed. */
+export function verdictFields(record, bounty) {
+  if (!record?.proofUrl) throw new Error('the record has no proofUrl (the gate ran without --repo)');
+  if (bounty?.id !== record.bounty) throw new Error(`the bounty entry is ${bounty?.id}, the record is for ${record.bounty}`);
+  return {
+    accountCreatedAt: record.accountCreatedAt, amount: ldrRaw(bounty.reward_ldr), bounty: record.bounty, checkedAt: record.checkedAt, commit: record.commit,
+    decimals: LDR_DECIMALS, login: record.login, mint: LDR_MINT, network: record.network, payTo: record.payTo, pr: record.pr, proofSha256: record.proofSha256,
+    proofUrl: record.proofUrl, pushedAt: record.pushedAt, userId: record.userId,
+  };
 }
 
 /** (a)(b)(g) The checks that need no Lean. */
@@ -678,7 +724,7 @@ export async function main(argv) {
   const { values: f, positionals: pos } = parseArgs({ args: argv, allowPositionals: true, options: {
     json: { type: 'boolean' }, work: { type: 'string' }, bounties: { type: 'string' }, out: { type: 'string' }, merge: { type: 'string' },
     'head-sha': { type: 'string' }, pr: { type: 'string' }, author: { type: 'string' }, 'author-created': { type: 'string' },
-    'pushed-at': { type: 'string' }, run: { type: 'string' }, 'author-id': { type: 'string' }, 'target-digest': { type: 'string' }, 'no-rpc': { type: 'boolean' } } });
+    'pushed-at': { type: 'string' }, run: { type: 'string' }, 'author-id': { type: 'string' }, repo: { type: 'string' }, 'target-digest': { type: 'string' }, 'no-rpc': { type: 'boolean' } } });
   const bounties = loadBounties(f.bounties);
   if (pos[0] === 'record') {
     // For the trusted signing step: the combined record, or exit 1 with the reason. Signing is not done here.
@@ -691,6 +737,11 @@ export async function main(argv) {
     if (typeof w.now === 'string') w.now = Date.parse(w.now);
     if (w.now !== undefined && !Number.isFinite(w.now)) throw new Error('now must be an ISO time or milliseconds');
     console.log(JSON.stringify(pickWinner(w), null, 2));
+    return 0;
+  }
+  if (pos[0] === 'pushed-at') {
+    // CI: pushedAt for the gate, from the check suites GitHub created for the head commit in this repository.
+    console.log(pushedAtFromSuites(JSON.parse(readFileSync(pos[1], 'utf8')), pos[2]));
     return 0;
   }
   if (pos[0] === 'digest') {
@@ -709,7 +760,8 @@ export async function main(argv) {
     }
     // pushedAt, pr and login come from the event payload (the workflow passes them), never the runner clock.
     // userId is the account's numeric id (logins can be renamed and reused); login is kept for display.
-    const gh = { commit: f['head-sha'] ?? null, base: sub.base ?? null, pushedAt: f['pushed-at'] ?? null, pr: Number(f.pr) || null, userId: Number(f['author-id']) || null, login: f.author ?? null, accountCreatedAt: f['author-created'] ?? null, run: f.run ?? null };
+    const gh = { commit: f['head-sha'] ?? null, base: sub.base ?? null, pushedAt: f['pushed-at'] ?? null, pr: Number(f.pr) || null, userId: Number(f['author-id']) || null, login: f.author ?? null, accountCreatedAt: f['author-created'] ?? null, run: f.run ?? null,
+      ...(f.repo && { repo: /^[\w.-]+\/[\w.-]+$/.test(f.repo) ? f.repo : (() => { throw new Error('--repo must be <owner>/<repo>'); })() }) };
     return emit(withRecord(verdict(sub.bounty ?? { id: sub.files.id }, checks, { stage: 'gate' }), sub.bounty, sub.proofBytes, gh), f);
   }
   if (pos[0] === 'stage') {

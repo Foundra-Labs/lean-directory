@@ -153,8 +153,9 @@ describe('LeanSVM Workbench API', () => {
     assert.equal(idxRes.headers.get('access-control-allow-origin'), '*');
     const idx = await idxRes.json();
     assert.equal(idx.apiVersion, 'v1');
-    // counts follow the registry files, so a submission PR doesn't have to edit this test
-    const ecoList = JSON.parse(readFileSync(resolve(import.meta.dirname, '../../../registry/ecosystem.json'), 'utf8'));
+    // Catches: a listing PR (edits only ecosystem.json; the index is rebuilt after merge) failing CI here.
+    // Counts follow the committed index, which is what /v1 serves.
+    const ecoList = JSON.parse(readFileSync(resolve(import.meta.dirname, '../../../registry/index.json'), 'utf8')).tools.filter((t) => t.tier === 'ecosystem');
     assert.equal(idx.stats.coreTools, CORE.length);
     assert.equal(idx.stats.ecosystemTools, ecoList.length);
     assert.equal(idx.stats.totalTools, idx.stats.coreTools + ecoList.length);

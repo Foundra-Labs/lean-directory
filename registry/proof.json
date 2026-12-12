@@ -1,0 +1,10 @@
+{
+  "about": "Addresses /proof reads from Solana on each load. Set fundVault.vault and fundVault.multisig when the Squads v4 multisig exists, and escrowProgram.mainnet when the escrow program is deployed to mainnet; the rows flip by themselves.",
+  "fundVault": { "vault": null, "multisig": null },
+  "lock": {
+    "tx": "29f31CSZPm27f4TEgpQMAMJ6pC4dPNESWQ1dnSUsuiQ5LyjRp2BWZHfD9gDn9GyaX9Y2SuGLE172XXBYi7pjxvm6",
+    "contract": "FHGbwNN8nyTgRTZ4KPUsCjYQnmfd1rSB57YsxGM923kb",
+    "escrowTokens": "9n1MrZn6gFBaocA4xc9faEGDXuP2QxySWfWTUVtEfX1u"
+  },
+  "escrowProgram": { "mainnet": null, "devnet": "CqsqZ8nzTPdYNM3JEdmkFX52HUkco7mqnSxmx5qxzmg6" }
+}

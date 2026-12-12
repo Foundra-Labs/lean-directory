@@ -33,7 +33,7 @@ cd leansvm-full && lake build
 | Transaction firewall | `lean-solana firewall`, `POST /v1/firewall/check`, MCP `check_transaction` | Decodes a legacy or v0 transaction and checks its top-level instructions against a policy. The lamport, rent-floor, authority, nonce and allowlist rules are proven in `AgentGuard.Firewall`; token caps per mint, the fee cap and the Allocate/Assign check are tested JS, not proven | CPI inner instructions. Signer balance, `debitBounds` and lookup-table contents are trusted as the caller gives them |
 | Live mint check | `lean-solana mint`, `GET /v1/mint/:address`, MCP `check_mint` | SPL Token and Token-2022 mint facts, extension and fee-config flags, computed by a JS mirror of MintProof from the RPC node's answer | The live answer is not kernel-checked unless you compile the `includeLean=1` certificate. The RPC node is trusted |
 | Share and AMM maths | `@leansvm/share-math`, `@leansvm/amm-math` | Vault share rounding and the first-depositor bound; constant-product and CLMM rounding pinned to Raydium sources at recorded commits | That a deployed program uses these formulas |
-| MCP server | `POST /mcp` (Streamable HTTP), `lean-solana mcp` (stdio) | Eight tools over the registry and the three live checks above, each description ending with its trust limit | Same limits as the tools it calls |
+| MCP server | `POST /mcp` (Streamable HTTP), `lean-solana mcp` (stdio) | Eleven tools: the registry, the live mint, program and transaction checks above, program verification, and the open bounties, each description ending with its trust limit | Same limits as the tools it calls |
 
 There are 0 CI-attested programs today (`stats.attestedPrograms` in `registry/programs.index.json`). The `/programs` page is a separate list: it shows the 3 programs in `registry/deployed-programs.json` (the Stake program and two tournament-checker programs), each read from mainnet and compared with a published hash. Those are not CI attestations and do not count toward `attestedPrograms`. `registry/programs.index.json` lists every submitted program: an entry with a CI record has `ciReproduced: true`, and a submission CI has not reproduced (`record: null`) is listed with `ciReproduced: false` and never raises a status. Only `ciReproduced: true` entries count toward `stats.attestedPrograms`. To submit one, see [`registry/CONTRIBUTING-PROGRAM.md`](./registry/CONTRIBUTING-PROGRAM.md).
 
@@ -57,6 +57,10 @@ Base URL `https://lean.directory`. Routes are in `apps/workbench/src/worker.mjs`
 | `GET /v1/verify/:programId?cluster=` | The `lean-solana verify` report for any deployed program (`cluster` is `mainnet-beta`, the default, or `devnet`): deployed bytes with `elfSha256` and `solanaVerifyHash`, who can change them, OtterSec and registry build matches, machine-checked facts by level, and what is not checked. `?format=text` returns the same text the CLI prints, as `text/plain`. Cached 600 s only when every read answered; `400` for a bad id, cluster or percent-encoding, `503` with `Retry-After: 5` when the chain cannot be read (never cached) |
 | `GET /v1/statements` | Open statements about deployed programs, each pinned to a program id and the sha256 of its ELF, with its level (tested against deployed bytes, proved about the model, or open) |
 | `GET /v1/status` | Whether each live dependency passed the external monitor's last check, and when. A check that has not run recently is `stale`, never up |
+| `GET /v1/fund` | The fund wallet's figures as of the last build: balance, claimed creator fees, buys, the bucket split, every ledger row and every recorded spend. The rules are in `registry/fund-policy.md` |
+| `GET /v1/bounties` | Every proof bounty with its status, reward in $LDR and links. `GET /v1/bounties/:id` returns one bounty with its brief; `404` for an unknown id |
+| `POST /v1/beta/apply` | Applies for the bounty beta. A JSON body with `github`, `agent`, `compute`, `lean` (`none`, `some` or `shipped proofs`) and `commit: true`, plus optional `x` and `notes`, becomes an issue in a private repo. The GitHub account must be 30 days old. `503` until the operator has set it up |
+| `GET /v1/proof` | Six claims about $LDR and the fund (mint, wallet, lock, ledger, escrow, policy), each re-read from the chain now, with a status and how to check it yourself, cached for 60 seconds. Same data as the `/proof` page |
 | `POST /v1/firewall/check` | Firewall verdict `no_top_level_violation` or `block`, per-instruction flags and violations. No RPC |
 | `POST /mcp` | MCP Streamable HTTP (stateless). `OPTIONS /mcp` answers the browser preflight |
 
@@ -165,19 +169,19 @@ Each library has a `lean-toolchain` pinned to `leanprover/lean4:v4.36.0`, no Mat
 | Package | Lean files | Theorems | Tests | Purpose |
 |---|---|---|---|---|
 | [`@leansvm/svm-model`](./packages/svm-model/README.md) | 4 | 24 | 17 | Account model, rent formula (`0B = 890,880`, `82B = 1,461,600`), owner/signer/writable/executable guards, CPI privilege non-escalation, multi-instruction lamport conservation |
-| [`@leansvm/borsh-lean`](./packages/borsh-lean/README.md) | 6 | 36 | 23 | Borsh little-endian `u8/u16/u32/u64/Bool` roundtrips, 36-byte SPL `COption<Pubkey>`, Anchor 8-byte discriminators, bounded `BorshVec`, the ProgramData header and the ELF64 extent behind `lean-solana verify` |
-| [`@leansvm/mint-proof`](./packages/mint-proof/README.md) | 6 | 37 | 59 | SPL Mint (82 bytes), Token-2022 TLV extensions and transfer-fee schedules, pump.fun bonding curve and `FeeSharingConfig` decoders, live mint check |
-| [`@leansvm/vault-specs`](./packages/vault-specs/README.md) | 6 | 28 | 20 | TokenVault, FeeSplitter, Escrow, TimeLockVault, multi-step traces, Anchor `// @lean-theorem` audit, reference `rust-core`, 6 exploit mutations |
-| [`@leansvm/agent-guard`](./packages/agent-guard/README.md) | 8 | 46 | 64 | MoneyMath, Slippage, Lease, Transaction, Reconciliation, WireFormat and Firewall proofs, static JS/TS money-bug scanner, transaction firewall |
+| [`@leansvm/borsh-lean`](./packages/borsh-lean/README.md) | 6 | 50 | 24 | Borsh little-endian `u8/u16/u32/u64/Bool` roundtrips, 36-byte SPL `COption<Pubkey>`, Anchor 8-byte discriminators, bounded `BorshVec`, the ProgramData header and the ELF64 extent behind `lean-solana verify` |
+| [`@leansvm/mint-proof`](./packages/mint-proof/README.md) | 6 | 37 | 61 | SPL Mint (82 bytes), Token-2022 TLV extensions and transfer-fee schedules, pump.fun bonding curve and `FeeSharingConfig` decoders, live mint check |
+| [`@leansvm/vault-specs`](./packages/vault-specs/README.md) | 6 | 31 | 22 | TokenVault, FeeSplitter, Escrow, TimeLockVault, multi-step traces, Anchor `// @lean-theorem` audit, reference `rust-core`, 6 exploit mutations |
+| [`@leansvm/agent-guard`](./packages/agent-guard/README.md) | 8 | 46 | 70 | MoneyMath, Slippage, Lease, Transaction, Reconciliation, WireFormat and Firewall proofs, static JS/TS money-bug scanner, transaction firewall |
 | [`@leansvm/share-math`](./packages/share-math/README.md) | 6 | 17 | 26 | Virtual-offset vault share maths, reference `rust-core` and Anchor program, 5 mutations |
 | [`@leansvm/amm-math`](./packages/amm-math/README.md) | 5 | 25 | 25 | Constant-product and CLMM maths pinned to Raydium CP-Swap and CLMM |
 | [`@leansvm/qday-verdicts`](./packages/qday-verdicts/README.md) | 3 | 11 | 3 | The verdict rule of qday (a Q-Day simulator for Solana accounts): it never reports SAFE or INDIRECT when an on-curve route can take funds. Contributed by @frozzhub |
 | [`@leansvm/prove`](./packages/prove/README.md) | none | none | 237 | `lean-solana prove` and `audit-annotations` |
-| [`@leansvm/mcp`](./packages/mcp/README.md) | none | none | 45 | MCP tool table, HTTP and stdio transports |
-| [`lean-solana`](./packages/cli/package.json) | none | none | 12 | The CLI and its npm pack |
-| [`apps/workbench`](./apps/workbench) | none | none | 146 | Cloudflare Worker (API, `/mcp` and site), configured by `wrangler.jsonc` |
+| [`@leansvm/mcp`](./packages/mcp/README.md) | none | none | 55 | MCP tool table, HTTP and stdio transports |
+| [`lean-solana`](./packages/cli/package.json) | none | none | 27 | The CLI and its npm pack |
+| [`apps/workbench`](./apps/workbench) | none | none | 293 | Cloudflare Worker (API, `/mcp` and site), configured by `wrangler.jsonc` |
 
-Lean file and theorem totals for the eight libraries: 44 files, 224 theorems. Lean counts come from `scripts/build-registry.mjs`; test counts come from `node --test` in each package during `npm test`. The `mint-proof` total includes 1 live mainnet test and the `prove` total includes 34 live pipeline tests; they are skipped unless `MINT_PROOF_LIVE=1` or `LEANSVM_PROVE_LIVE=1` is set. `scripts/test` adds 55 tests (11 of them registry tests).
+Lean file and theorem totals for the eight libraries: 44 files, 241 theorems. Lean counts come from `scripts/build-registry.mjs`; test counts come from `node --test` in each package during `npm test`. The `mint-proof` total includes 1 live mainnet test and the `prove` total includes 34 live pipeline tests; they are skipped unless `MINT_PROOF_LIVE=1` or `LEANSVM_PROVE_LIVE=1` is set. `scripts/test` adds 204 tests (20 of them registry tests) and `apps/workbench` counts its 4 skipped tests; the real Lean and cargo suites (`audit-lean`, `check-bounty-lean`, `live-audit-policy-3` and one `programs.test.mjs` test) skip unless `LD_AUDIT_LIVE=1`; `npm run test:live` runs them serially and CI sets the flag.
 
 ## Ecosystem index (`tier: "ecosystem"`)
 

@@ -929,7 +929,7 @@ describe('verify-programs trusted runner (registry/program-ci.mjs)', () => {
     assert.throws(() => refuseCustomBuild(meta([['vault-a', '/build/programs/vault-a', 'cdylib']]), '/build/crates/vault-core'), /not a workspace member/);
   });
 
-  it('Astra r5-1 / r6: [profile.release] must set overflow checks, no debug assertions, no package overrides, no profile rustflags', () => {
+  it('Astra r5-1 / r6: [profile.release] must set overflow checks, no debug assertions, no package overrides, no profile rustflags', { skip: process.env.LD_AUDIT_LIVE !== '1' && 'set LD_AUDIT_LIVE=1 (24 s of real cargo runs: npm run test:live)' }, () => {
     const ws = '[workspace]\nmembers = ["programs/vault-a", "crates/vault-core"]\n';
     const run = (rootToml, opts) => {
       const repo = makeRepo({ ...CLEAN, 'Cargo.toml': rootToml + ws }); // case keys first so top-level and dotted keys stay top level

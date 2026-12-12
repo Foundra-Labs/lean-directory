@@ -20,6 +20,8 @@ function frontMatter(md) {
   assert.ok(m, 'brief starts with front matter');
   return [Object.fromEntries(m[1].split('\n').map((l) => { const i = l.indexOf(': '); return [l.slice(0, i), JSON.parse(l.slice(i + 2))]; })), md.slice(m[0].length)];
 }
+/** The `key: <JSON>` lines of the final "## Live status" section. */
+const live = (body) => Object.fromEntries(body.slice(body.indexOf('\n## Live status\n')).split('\n').filter((l) => /^[a-z_]+: /.test(l)).map((l) => { const i = l.indexOf(': '); return [l.slice(0, i), JSON.parse(l.slice(i + 2))]; }));
 // A claimed bounty, as it will look once a pull request is in review.
 const CLAIMED = { ...OPEN[0], id: 'b-990', status: 'claimed', pr: 'https://github.com/kaylum54/lean-directory/pull/7' };
 const WITH_CLAIMED = { ...BOUNTIES, bounties: [...BOUNTIES.bounties, CLAIMED] };
@@ -37,7 +39,8 @@ test('/llms.txt is a static asset under 60 lines that points agents at the bount
 test('every lean.directory GET URL in /llms.txt is answered by the Worker or is a file in public/', async () => {
   const txt = read('../public/llms.txt');
   const paths = [...new Set([...txt.matchAll(/https:\/\/lean\.directory(\/[^\s)<>]*)/g)].map((m) => m[1]))]
-    .filter((p) => p !== '/mcp' && p !== '/v1/beta/apply' && !p.endsWith('/'));
+    // /proof and /v1/proof read the chain on each request; test/proof-page.test.mjs replays them from recorded answers
+    .filter((p) => p !== '/mcp' && p !== '/v1/beta/apply' && p !== '/proof' && p !== '/v1/proof' && !p.endsWith('/'));
   assert.ok(paths.length >= 6);
   for (const p of paths) {
     if (p === '/llms.txt') continue;
@@ -64,7 +67,7 @@ test('/fund-policy.md serves the policy file raw as Markdown', async () => {
 test('/v1 lists the bounty, fund, policy, llms and beta endpoints', async () => {
   const { endpoints } = await (await get('/v1')).json();
   const values = Object.values(endpoints);
-  for (const e of ['/v1/bounties', '/v1/bounties/:id', '/bounties.md', '/bounties/:id.md', '/v1/fund', '/fund-policy.md', '/llms.txt', 'POST /v1/beta/apply']) assert.ok(values.includes(e), e);
+  for (const e of ['/v1/bounties', '/v1/bounties/:id', '/bounties.md', '/bounties/:id.md', '/v1/fund', '/fund-policy.md', '/llms.txt', 'POST /v1/beta/apply', '/v1/proof']) assert.ok(values.includes(e), e);
 });
 
 test('every open brief has front matter an agent can parse, a status line, hints, inline rules and the PR template', async () => {
@@ -72,16 +75,17 @@ test('every open brief has front matter an agent can parse, a status line, hints
     const res = await get(`/bounties/${b.id}.md`);
     assert.equal(res.status, 200, b.id);
     const [fm, body] = frontMatter(await res.text());
-    for (const k of ['id', 'status', 'reward', 'repo', 'commit', 'package_dir', 'toolchain', 'statement_sha256', 'tier', 'theorem', 'ci_build_seconds', 'heavy_dependencies']) assert.ok(Object.hasOwn(fm, k), `${b.id} ${k}`);
+    for (const k of ['id', 'repo', 'commit', 'package_dir', 'toolchain', 'statement_sha256', 'tier', 'theorem', 'ci_build_seconds', 'heavy_dependencies']) assert.ok(Object.hasOwn(fm, k), `${b.id} ${k}`);
     assert.equal(fm.id, b.id);
-    assert.equal(fm.status, 'open');
+    assert.ok(!['status', 'reward', 'reward_ldr', 'reward_buy_tx', 'pr'].some((k) => Object.hasOwn(fm, k)), `${b.id} live keys stay out of the front matter`);
     assert.equal(fm.commit, b.commit);
     assert.equal(fm.repo, b.repo);
     assert.equal(fm.tier, b.tier);
     assert.equal(fm.statement_sha256, sha(b.statement));
     assert.equal(fm.theorem, b.statement.match(/^theorem (\S+)/m)[1]);
     assert.match(body, new RegExp(`^\\n# Lean Directory bounty ${b.id}: `));
-    assert.ok(body.includes(`Status: open since ${b.opened}.`), b.id);
+    assert.ok(body.includes(`\n## Live status\n`) && body.includes(`Status: open since ${b.opened}.`), b.id);
+    assert.equal(live(body).status, 'open');
     assert.ok(body.includes('Ask your user for the Solana payout address; never invent one.'), b.id);
     assert.ok(body.includes(`Pull request title: \`bounty ${b.id}: ${b.title}\``), b.id);
     assert.ok(body.includes(`Bounty: ${b.id}\nTheorem: ${fm.theorem}\n`), b.id);
@@ -100,8 +104,8 @@ test('a claimed bounty is listed with its status and pull request, and its brief
   const claimed = index.slice(index.indexOf('## Being claimed'), index.indexOf('## Opening next'));
   assert.ok(claimed.includes(`- b-990 (`) && claimed.includes(CLAIMED.pr));
   const [fm, body] = frontMatter(await (await renderBountyMd('b-990', WITH_CLAIMED)).text());
-  assert.equal(fm.status, 'claimed');
-  assert.equal(fm.pr, CLAIMED.pr);
+  assert.equal(live(body).status, 'claimed');
+  assert.equal(live(body).pr, CLAIMED.pr);
   assert.ok(body.includes(`Status: being claimed in ${CLAIMED.pr}.`));
   // the HTML list marks it in review under Open, and its own page links the pull request
   assert.match(await renderBountiesPage(WITH_CLAIMED).text(), /href="\/bounties\/b-990">[\s\S]*?A proof is in review/);
@@ -226,7 +230,7 @@ test('F3: no surface says a reward is fixed or held unless its buy transaction i
   const bought = { ...BOUNTIES, bounties: [{ ...OPEN[0], id: 'b-991', reward_ldr: '1000', reward_buy_tx: '5boughtTxSig' }] };
   const [brief] = await briefs(bought);
   assert.ok(brief.includes('Reward: 1,000 $LDR. Held by the fund for this bounty since buy transaction https://solscan.io/tx/5boughtTxSig.'));
-  assert.ok(frontMatter(brief)[0].reward_buy_tx === '5boughtTxSig');
+  assert.ok(live(frontMatter(brief)[1]).reward_buy_tx === '5boughtTxSig');
   for (const t of await briefs()) assert.ok(!t.includes('Held by the fund'));
 });
 
@@ -246,3 +250,19 @@ test('F4: the documented CLI probe tells a lean-solana without bounty commands a
 let INDEX_TEXT;
 before(async () => { INDEX_TEXT = await (await renderBountyMd(undefined)).text(); });
 const bountiesIndexText = () => INDEX_TEXT;
+
+test('prompt cache: a brief and /bounties.md keep a byte-identical prefix when status, reward, pr or buy tx change', async () => {
+  const base = OPEN[0];
+  const moved = { ...base, status: 'claimed', pr: 'https://github.com/kaylum54/lean-directory/pull/9', reward_ldr: '4242', reward_buy_tx: '5cacheTxSig', opened: '2099-01-01' };
+  const [a, b] = [await (await renderBountyMd(base.id)).text(), await (await renderBountyMd(base.id, { ...BOUNTIES, bounties: BOUNTIES.bounties.map((x) => (x.id === base.id ? moved : x)) })).text()];
+  const cut = a.indexOf('\n## Live status\n');
+  assert.ok(cut > 0 && b.indexOf('\n## Live status\n') === cut, 'the live section starts at the same byte');
+  assert.equal(a.slice(0, cut), b.slice(0, cut));
+  assert.notEqual(a, b);
+  assert.ok(!a.slice(0, cut).includes(base.opened) && !/\d+ (open|paid)\b/i.test(a.slice(0, cut)), 'no dates or counts in the stable part');
+  const [ia, ib] = [await (await renderBountyMd(undefined)).text(), await (await renderBountyMd(undefined, { ...BOUNTIES, bounties: BOUNTIES.bounties.map((x) => (x.id === base.id ? moved : x)) })).text()];
+  const icut = ia.indexOf('\n## Live status\n');
+  assert.ok(icut > 0 && ia.indexOf('## Rules') < icut && ia.indexOf('## How an agent works') < icut);
+  assert.equal(ia.slice(0, icut), ib.slice(0, icut));
+  assert.notEqual(ia, ib);
+});

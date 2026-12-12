@@ -91,3 +91,23 @@
 .bt-hints li + li { margin-top: var(--space-2); }
 .bt-hints a { overflow-wrap: anywhere; }
 .tp-main .tp-note code { overflow-wrap: anywhere; }
+
+/* /proof, rendered by src/proof-page.mjs: one claim per row, its status, what was read and how to check it */
+.pf-list { list-style: none; margin: var(--space-8) 0 0; padding: 0; }
+.pf { padding: var(--space-10) 0 var(--space-8); border-top: var(--size-hair) solid var(--color-line-strong); scroll-margin-top: var(--space-20); }
+.pf .tp-facts { border-top-color: var(--color-line); }
+.pf-claim { max-width: var(--size-measure); font: 400 var(--text-28) / var(--text-lh-28) var(--font-serif); letter-spacing: var(--text-track-title); text-wrap: pretty; }
+.pf-st { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); margin-top: var(--space-3); font-weight: 500; }
+.pf-mark { flex: none; width: 0.6em; height: 0.6em; border: var(--size-hair) solid var(--color-text-subtle); }
+.pf-st[data-st="holds"] .pf-mark { background: var(--color-sol-green); border-color: var(--color-line-strong); }
+.pf-st[data-st="fails"] { color: var(--color-fault-text); }
+.pf-st[data-st="fails"] .pf-mark { background: var(--color-fault-text); border-color: var(--color-fault-text); }
+.pf-st[data-st="unreadable"] .pf-mark { border-style: dashed; }
+.pf-st a { margin-left: var(--space-2); font-weight: 400; }
+.pf-lines { list-style: none; margin: 0; padding: 0; }
+.pf-lines li + li { margin-top: var(--space-2); }
+.pf-code { margin-top: var(--space-4); }
+.pf-code .code-body { white-space: pre-wrap; overflow-wrap: anywhere; color: var(--color-code-text); }
+.pf-not { padding-left: var(--space-5); }
+.pf-not li + li { margin-top: var(--space-2); }
+@media (max-width: 720px) { .pf-claim { font-size: var(--text-18); line-height: var(--text-lh-18); } }

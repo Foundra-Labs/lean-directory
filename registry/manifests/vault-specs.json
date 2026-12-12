@@ -26,7 +26,7 @@
   },
   "install": {
     "cli": "npx lean-solana init vault-specs",
-    "lakeRequire": "[[require]]\nname = \"vault-specs\"\ngit = \"https://github.com/kaylum54/lean-directory\"\nsubDir = \"packages/vault-specs\"\nrev = \"v0.6.0\""
+    "lakeRequire": "[[require]]\nname = \"vault-specs\"\ngit = \"https://github.com/kaylum54/lean-directory\"\nsubDir = \"packages/vault-specs\"\nrev = \"c9c1ec5cfde2fbe2616e056b944106e34d95c5a7\""
   },
   "changelog": [
     {

@@ -1,0 +1,32 @@
+# The bounty result comment
+
+After the Verify bounty run on a proof-bounty pull request completes, `.github/workflows/bounty-comment.yml` writes one comment on that pull request with the result. Later runs edit the same comment. Code: `scripts/bounty-comment.mjs`; tests: `scripts/test/bounty-comment.test.mjs`.
+
+## What it says
+
+- PASS, FAIL or OUTDATED, with the commit it describes. PASS needs the gate job (`verify-bounty-gate.yml`) and the `target` and `audit` jobs to have passed for the head commit, the audit verdict to say `ok` for the same bounty with every audit check (`AUDIT_CHECKS` in `check-bounty.mjs`) present once and passing, its statement hash to equal the sha256 of the statement in the default branch's `registry/bounties.json`, and its registry entry hash (`record.bountySha256`: target repo, pinned commit, toolchain, statement) to equal the hash of that entry. OUTDATED: the pull request's head moved while the comment was being written; the newer commit's run updates it.
+- The bounty id, statement hash match, registry entry match, build at the pinned commit (the `target` job), kernel replay (the `replay` check), the axioms the theorem uses (the `axioms` check), `pushedAt` (the first check suite GitHub created for the head commit, as in `check-bounty.mjs pushed-at`) and the solver's login.
+- On a fail, the first failing check and its reason.
+- Standing: whether this is currently the earliest passing eligible proof for the bounty, or which pull request is ahead and when it was pushed. It ranks the open pull requests that change only that bounty's two files and whose latest `gate` and `audit` check runs passed, with `pickWinner` from `scripts/check-bounty.mjs`: push time first, lower pull request number on a tie, accounts under 30 days old at push time not eligible, nor the owner of the bounty's target repository (rule 11). The 3-in-7-days quota needs the paid ledger and is applied at review, so the comment says so instead of applying it. Ranking is best effort: one page of open pull requests (100 or more open means standing unavailable), each file list read as one page of three, at most 200 API calls; on any API error or overrun the standing says unavailable and the result is still written.
+- Next: on a pass, Kay reviews the pull request and payout follows `docs/bounties/PAYOUTS.md`; on a fail, push a fix and the comment updates.
+
+It never states a reward amount, a price or a payment date. The comment is information only: `scripts/sign-verdict.mjs` reads everything it signs from GitHub's API again and never reads this comment.
+
+## Trust model
+
+- `workflow_run` runs the workflow file from the default branch, and the job checks out the default branch. No code, workflow or script from the pull request runs. The token has `actions: read`, `checks: read`, `contents: read` and `pull-requests: write`; there are no secrets.
+- The script comments only when the run is a `pull_request` run of `.github/workflows/verify-bounty.yml`, on the run's own pull request: the one open pull request from the run's head repository and branch into the default branch whose head is the run's commit. Another fork pushing the same commit neither suppresses the comment nor receives it. That pull request must change exactly `bounties/<id>/Proof.lean` and `bounties/<id>/PAYOUT.txt`, which is what makes the run's workflow and checker the base branch's: a pull request that edits the workflow, or adds a workflow named Verify bounty, gets no comment.
+- The pull request is read again just before the write: if it closed or its head moved, nothing is written and the newer commit's run writes the comment. It is read once more just after: if a push landed during the write, the comment is rewritten as OUTDATED for its commit.
+- Inputs it trusts: job conclusions, check runs, check suites, the pull request, its files and the author's account from GitHub's API, and the base branch's registry. The `bounty-verdict` artifact is fetched by the script, only after the checks above: refused unless GitHub lists it at 1 MiB or less, downloaded with a capped buffer and a timeout, accepted only as a zip holding exactly one `verdict.json`, inflated in memory to at most 1 MiB, parsed as JSON and never run. The workflow has no download step.
+- Values from the event reach the script through environment variables, never `${{ }}` in a shell line, and the script checks their shape (repo `owner/name`, run id digits, sha 40 hex).
+- Every field the pull request controls (login, check names and reasons, axiom names, anything in the verdict) is rendered as one inline code span: control, format and bidi characters and backticks removed, whitespace collapsed, length capped. Inside a code span GitHub renders no markdown, link, image, HTML, issue reference or @mention. The only links are to the run and to `Proof.lean` at the head commit, built from validated values. The pull request ahead is named by number without `#`, so it does not link either.
+- The comment to edit is the one by `github-actions[bot]` whose body starts with `<!-- lean-directory-bounty-result -->`. A marker pasted into someone else's comment is ignored. When the new body equals the old one, nothing is written.
+
+## Known limits
+
+- The audit verdict is an artifact of a run whose `proof` job ran submission code with the run's artifact access (`docs/bounties/CHECKER.md`, Known limits), so its per-check details could be forged by a hostile submission. The comment labels them "(reported by the run)". PASS also needs the `audit` job's own conclusion from the API, which that code cannot change, and Kay reviews before anything is signed.
+- The registry entry check compares the verdict's own `bountySha256`, so it catches an honest run against another pin; a forged verdict can still claim the current entry if the default branch's entry changes while a run is pending.
+- A REST write is not atomic with a push. If a newer commit's run is cancelled or times out, the older commit's result stays, named by its commit.
+- Ranking stops at one page of open pull requests and 200 API calls, then says unavailable.
+- Nothing triggers the comment when only the gate run finishes. If the gate is still running when the audit finishes, the comment shows the gate as not run and the result as FAIL until the next run.
+- Tested on rendering, escaping and the update plan; the workflow has not yet run on GitHub.

@@ -12,7 +12,7 @@ import { checkBounty, stageAudit, stageProof, stageTarget } from '../check-bount
 
 const TC = 'leanprover/lean4:v4.36.0';
 const HAVE_LEAN = existsSync(join(homedir(), '.elan', 'toolchains', 'leanprover--lean4---v4.36.0'));
-const opts = { skip: !HAVE_LEAN && 'Lean v4.36.0 is not installed' };
+const opts = { skip: process.env.LD_AUDIT_LIVE !== '1' ? 'set LD_AUDIT_LIVE=1 (real lake builds, serial: npm run test:live)' : !HAVE_LEAN && 'Lean v4.36.0 is not installed' };
 
 const LIB = `namespace Fx
 def double (n : Nat) : Nat := n + n

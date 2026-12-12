@@ -82,7 +82,7 @@ test('review F3: a payout the facilitator broadcast but could not confirm (settl
     async sendTransaction(b64) { broadcast.push(b64); return getSignatureFromTransaction(decodeWire(b64)); },
     async confirmTransaction() { throw new Error('confirmation timed out'); },
   };
-  const facHttp = facilitatorHandler(createFacilitator(slow, [DEVNET], { asset: w.mint, payer: w.payout.address }));
+  const facHttp = facilitatorHandler(createFacilitator(slow, [DEVNET], { asset: w.mint, payer: w.payout.address, vault: w.vault.address }));
   const upstream = (u, init) => (u.startsWith(w.env.X402_FACILITATOR_URL) ? facHttp(new Request(u, init)) : w.upstream(u, init));
   const worker = (u, init) => handleX402Proof(new Request(u, init), w.env, { fetchImpl: upstream });
   const a = await w.pass('b-001', PROOF);

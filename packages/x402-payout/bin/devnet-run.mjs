@@ -9,12 +9,11 @@ import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { execFileSync } from 'node:child_process';
 import { createKeyPairSignerFromBytes, createKeyPairSignerFromPrivateKeyBytes, getAddressEncoder } from '@solana/kit';
-import { toFacilitatorSvmSigner } from '@x402/svm';
 import { rpcChain } from '../src/chain.mjs';
-import { createStandInMint, openBounty, ensureRecipientAta, devnetMintBuyer, buyForBurn, burnBought, readTokenAccount, ataFor, ledgerRow, spendEntry } from '../src/fund.mjs';
-import { createFacilitator, facilitatorHandler } from '../src/facilitator.mjs';
+import { checkMintForRail, createStandInMint, openBounty, ensureRecipientAta, devnetMintBuyer, buyForBurn, burnBought, readTokenAccount, ataFor, ledgerRow, spendEntry } from '../src/fund.mjs';
+import { workerFacilitator, handleWorkerFacilitator } from '../src/facilitator.mjs';
 import { createPayoutAgent, fileState, buildPayment } from '../src/agent.mjs';
-import { DEVNET, signVerdict, sha256Hex, proofPath, requirementsFor, encodeHeader, decodeHeader } from '../src/order.mjs';
+import { DEVNET, signVerdict, sha256Hex, proofPath, requirementsFor, encodeHeader, decodeHeader, memoFor } from '../src/order.mjs';
 import { handleX402Proof } from '../../../apps/workbench/src/x402-proofs.mjs';
 
 const RPC = 'https://api.devnet.solana.com';
@@ -86,17 +85,22 @@ const commit = process.env.PROOF_COMMIT ?? execFileSync('git', ['rev-parse', 'HE
 const verdict = await signVerdict({
   bounty: BOUNTY, proofSha256, proofUrl: `https://proofs.devnet.invalid/${BOUNTY}/Proof.lean`, payTo: solver.address, mint, network: DEVNET,
   amount: String(REWARD), decimals: 6, commit, checkedAt: '2026-12-10T00:00:00Z', pushedAt: '2026-12-09T23:00:00Z', // devnet test times
+  accountCreatedAt: '2025-01-01T00:00:00Z', login: 'devnet-solver', pr: 1, userId: 1, // a test solver
 }, checker.privateKey);
 // A second, later-pushed passing proof for the same bounty, to a different address: rule 3 says it must not be paid.
 const lateProof = new TextEncoder().encode(`-- a later devnet proof for ${BOUNTY}
 `);
-const late = await signVerdict({ ...verdict, proofSha256: await sha256Hex(lateProof), proofUrl: `https://proofs.devnet.invalid/${BOUNTY}/late/Proof.lean`, payTo: payout.address, pushedAt: '2026-12-10T01:00:00Z' }, checker.privateKey);
+const late = await signVerdict({ ...verdict, proofSha256: await sha256Hex(lateProof), proofUrl: `https://proofs.devnet.invalid/${BOUNTY}/late/Proof.lean`, payTo: payout.address, pushedAt: '2026-12-10T01:00:00Z', login: 'devnet-late', pr: 2, userId: 2 }, checker.privateKey);
 const payoutTxt = `${solver.address}\n`;
 
-// The fund's facilitator: official @x402/svm exact scheme over devnet RPC, sponsor = fee payer.
-const facilitator = createFacilitator(toFacilitatorSvmSigner(sponsor, { defaultRpcUrl: RPC }), [DEVNET], { asset: mint, payer: payout.address });
-const facHttp = facilitatorHandler(facilitator);
-const env = { X402_VERDICTS_URL: 'https://verdicts.devnet.invalid/v.json', X402_CHECKER_PUBKEY: checker.pub, X402_FACILITATOR_URL: 'https://facilitator.devnet.invalid', X402_FEE_PAYER: sponsor.address, X402_NETWORK: DEVNET };
+// The rail checks the mint before using it (mainnet: the real $LDR; here the stand-in).
+const mintCheck = checkMintForRail(await chain.getAccount(mint));
+// The fund's facilitator exactly as the lean.directory Worker runs it (/x402/facilitator, sponsor key as the secret
+// X402_SPONSOR_KEY), with the official @x402/svm exact scheme over devnet RPC. The key stays in this process's memory.
+const facEnv = { X402_NETWORK: DEVNET, X402_FEE_PAYER: sponsor.address, X402_PAYOUT_PUBKEY: payout.address, X402_ASSET: mint, X402_VAULT: vault.address, X402_SPONSOR_KEY: readFileSync(join(DIR, 'sponsor.json'), 'utf8'), SOLANA_RPC_URL: RPC };
+const facilitator = await workerFacilitator(facEnv);
+const facHttp = (request) => handleWorkerFacilitator(request, facEnv);
+const env = { X402_VERDICTS_URL: 'https://verdicts.devnet.invalid/v.json', X402_CHECKER_PUBKEY: checker.pub, X402_FACILITATOR_URL: 'https://lean.directory/x402/facilitator', X402_FEE_PAYER: sponsor.address, X402_NETWORK: DEVNET };
 const upstream = async (u, init) => {
   if (u === env.X402_VERDICTS_URL) return Response.json({ version: 1, verdicts: [verdict, late] });
   if (u === verdict.proofUrl) return new Response(proof);
@@ -115,6 +119,8 @@ const agentCfg = {
   ensureRecipientAta: (owner) => ensureRecipientAta(chain, sponsor, owner, mint),
 };
 const agent = createPayoutAgent(agentCfg);
+// `reconcile`: settle a payout left pending (broadcast, outcome unknown) from the chain, then re-run `run` to finish.
+if (mode === 'reconcile') { console.log(`${BOUNTY}: ${await agent.reconcile(BOUNTY)}`); process.exit(0); }
 
 const tamper = {};
 const refusedWith = async (name, fn) => {
@@ -130,6 +136,9 @@ await refusedWith('unpinned_origin', async () => agent.pay({ url: url.replace(OR
 
 const paid = await step('pay', async () => {
   const r402 = await worker(url);
+  // Paid by an earlier run and recorded by reconcile (the confirmation had timed out): take the record from the state.
+  const done = agentCfg.state.load().paid[BOUNTY];
+  if (done?.proofSha256 === proofSha256) return { status402: r402.status, offer: decodeHeader(r402.headers.get('payment-required')), sig: done.sig, ataSig: done.ataSig, lamports: done.lamports, memo: memoFor(BOUNTY, proofSha256), proofOk: null, payment: null, reconciled: true, time: done.at };
   const offer = decodeHeader(r402.headers.get('payment-required'));
   const out = await agent.pay({ url, verdict, payoutTxt });
   return { status402: r402.status, offer, sig: out.sig, ataSig: out.ataSig, lamports: out.lamports, memo: out.memo, proofOk: out.proofOk, payment: lastPayment, time: new Date().toISOString() };
@@ -142,10 +151,10 @@ await refusedWith('second_payment_agent', async () => agent.pay({ url, verdict, 
   const r = await worker(url, { headers: { 'PAYMENT-SIGNATURE': encodeHeader(p) } });
   tamper.second_payment_bypassing_agent = `${r.status} ${decodeHeader(r.headers.get('payment-required') ?? encodeHeader({})).error ?? ''}`;
 }
-{
+if (paid.payment) {
   const r = await worker(url, { headers: { 'PAYMENT-SIGNATURE': paid.payment } });
   tamper.replayed_payload = `${r.status} ${decodeHeader(r.headers.get('payment-required') ?? encodeHeader({})).error ?? ''}`;
-}
+} else tamper.replayed_payload = 'not run: the payment was recorded by reconcile, its payload was not kept';
 {
   const req = { ...requirementsFor(verdict, sponsor.address), amount: String(REWARD + 1n) };
   const p = await buildPayment({ chain, payout, rewardAccount: opened.rewardAccount, requirements: req, decimals: 6, resource: { url } });
@@ -153,6 +162,13 @@ await refusedWith('second_payment_agent', async () => agent.pay({ url, verdict, 
   tamper.over_allowance_direct_to_facilitator = `${r.success ? 'SETTLED' : 'refused'} ${r.errorReason ?? ''}`;
 }
 
+{
+  // A payment asking the sponsor for more compute than the fund pays for (60,000 units) is refused by policy.
+  const req = requirementsFor(verdict, sponsor.address);
+  const p = await buildPayment({ chain, payout, rewardAccount: opened.rewardAccount, requirements: req, decimals: 6, resource: { url }, computeUnitLimit: 200_000 });
+  const r = await facilitator.settle(p, req);
+  tamper.compute_limit_over_fund_policy = `${r.success ? 'SETTLED' : 'refused'} ${r.errorReason ?? ''}`;
+}
 {
   // The solver now holds tokens: its own valid exact payment must not get the fund's sponsor to pay its fee.
   await ensureRecipientAta(chain, sponsor, vault.address, mint);
@@ -191,9 +207,9 @@ const what = {
   burn: 'Burned the 1,000 test tokens bought to match the payout.',
 };
 const report = {
-  network: DEVNET, rpc: RPC, ranAt: new Date().toISOString(), bounty: BOUNTY, reward: String(REWARD), decimals: 6,
+  network: DEVNET, rpc: RPC, ranAt: new Date().toISOString(), bounty: BOUNTY, facilitator: 'the Worker route code (handleWorkerFacilitator), in-process', mintCheck, reward: String(REWARD), decimals: 6,
   addresses: { mint, burnAccount: bought.account, vault: vault.address, sponsorFeePayer: sponsor.address, payoutDelegate: payout.address, solver: solver.address, rewardAccount: opened.rewardAccount, solverAta: await ataFor(solver.address, mint), checkerPubkey: checker.pub },
-  proofSha256, verdict, http402: { status: paid.status402, accepts: paid.offer.accepts },
+  proofSha256, verdict, http402: { status: paid.status402, accepts: (paid.offer ?? decodeHeader((await worker(url)).headers.get('payment-required'))).accepts },
   transactions: {
     createMint: explorer(mintSig), openBounty: explorer(opened.openSig), rewardBuy: explorer(opened.buySig),
     createSolverAta: paid.ataSig ? explorer(paid.ataSig) : null, payout: explorer(paid.sig), createBurnAccount: bought.createSig ? explorer(bought.createSig) : null, buy: explorer(burned.buySig), burn: explorer(burned.burnSig),
