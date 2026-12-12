@@ -27,8 +27,9 @@
       "date": "2026-12-12",
       "kind": "buy",
       "bounty": "b-rehearsal",
+      "purpose": "burn",
       "tokens": "353859336",
-      "what": "Matched buy for b-rehearsal's burn: 353859336 raw $LDR into the fund wallet (tx fund-burn). rehearsal (operational self-test).",
+      "what": "Matched buy for b-rehearsal's burn: one swap of 0.001095055 SOL, fees included, that bought 353859336 raw $LDR (353.859336 $LDR) into the fund wallet, 2 minutes 42 seconds after the payout. 1 $LDR of it was burned; the rest stays in the fund. rehearsal (operational self-test).",
       "receipt": "077d2116cc8bf4f717e2bcf0ab2c075bd4abfa27bfbbb34d2c66312e65f1b98e"
     },
     {
@@ -44,13 +45,13 @@
       "date": "2026-12-12",
       "kind": "buy",
       "bounty": "b-rehearsal",
-      "what": "Reward buy for b-rehearsal: about 0.1 SOL of $LDR into the fund wallet. 1 $LDR of it funded the reward; the rest stays in the fund for later bounties. rehearsal (operational self-test).",
+      "what": "Reward buy for b-rehearsal: 0.100113231 SOL, fees included, bought 34511957939 raw $LDR (34,511.957939 $LDR) into the fund wallet. 1 $LDR of it funded the reward; the rest stays in the fund for later bounties. rehearsal (operational self-test).",
       "receipt": null
     },
     {
       "sig": "2SdnQopZF5DeTHbHMS91hjFwx9YNK6TzChDDAgDrj8YdBVvtsM5vb4MznFuiZMuitLW9AETX5TU3aryYnvPpnwzH",
       "date": "2026-12-12",
-      "kind": "reward_buy",
+      "kind": "bounty_account",
       "bounty": "b-rehearsal",
       "what": "Opened b-rehearsal: reward account 84Nk9eAMTHNW32qQeURVm5ctB2ZEGEmwXxfgYyKMXCvV created and funded with 1 $LDR, payout key approved for exactly 1 $LDR. rehearsal (operational self-test).",
       "receipt": null
@@ -68,7 +69,7 @@
       "date": "2026-12-12",
       "kind": "payout",
       "bounty": "b-rehearsal",
-      "what": "x402 payout for b-rehearsal: 1 $LDR to 7MkmneqwSrgyX1a4gVPHpg17hMZMmRniuj8sC2CbzUcy, a wallet the fund controls, with the sponsor as fee payer and memo ldr:b-rehearsal:<proof hash>. rehearsal (operational self-test).",
+      "what": "x402 payout for b-rehearsal: 1 $LDR to 7MkmneqwSrgyX1a4gVPHpg17hMZMmRniuj8sC2CbzUcy, a wallet the fund controls, with the sponsor as fee payer and memo ldr:b-rehearsal:077d2116cc8bf4f717e2bcf0ab2c075bd4abfa27bfbbb34d2c66312e65f1b98e. rehearsal (operational self-test). The proof hash is a stand-in, the sha256 of the repository's LICENSE file at commit c9c1ec5, not a Lean proof.",
       "receipt": "077d2116cc8bf4f717e2bcf0ab2c075bd4abfa27bfbbb34d2c66312e65f1b98e"
     },
     {

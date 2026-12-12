@@ -2,9 +2,9 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import worker from '../src/worker.mjs';
-import { FUND, SPENDS, BOUNTIES, SPLIT, renderBountiesPage, renderBountyPage, bountiesPayload } from '../src/fund-page.mjs';
+import { FUND, SPENDS, BOUNTIES, SPLIT, renderBountiesPage, renderFundPage, renderBountyPage, bountiesPayload } from '../src/fund-page.mjs';
 import { reward, TIER } from '../../../registry/bounties.mjs';
-import { renderToolPage } from '../src/tool-page.mjs';
+import { esc, renderToolPage } from '../src/tool-page.mjs';
 import { FUND_POLICY } from '../../../registry/fund-policy.mjs';
 import { REGISTRY } from '../../../registry/index.mjs';
 
@@ -45,6 +45,41 @@ test('/fund shows the wallet, mint, balance, totals, split, ledger and spends fr
   assert.match(html, /<th scope="col">/);
   assert.ok(html.includes('Proof bounties</h3>'));
   assert.ok(html.includes('<code>Classical.choice</code>'));
+});
+
+test('/fund labels b-rehearsal rows as a self-test, never as a bounty, and says its proof hash is a stand-in', async () => {
+  // Catches: public audit P1-2, P1-3 and P2-1 (12 Dec 2026): rehearsal rows read "Bounty paid" and "Bounty reward
+  // bought", a fund-burn read as a buy, and nothing said the memo's hash is the LICENSE file's.
+  const { fundPayload, ledgerKind, SELF_TEST_NOTE } = await import('../src/fund-page.mjs');
+  const rows = fundPayload().rows.filter((r) => r.bounty === 'b-rehearsal' || SPENDS.entries.some((e) => e.sig === r.sig && e.bounty === 'b-rehearsal'));
+  assert.ok(rows.length >= 6);
+  for (const r of rows) assert.match(ledgerKind(r), /^Self-test b-rehearsal, not a bounty: /, r.sig);
+  assert.ok(!rows.some((r) => /Bounty (paid|reward)|for bounty rewards|matched buy-and-burns/.test(ledgerKind(r))));
+  assert.equal(rows.find((r) => r.sig.startsWith('uA7HEm2q')).kind, 'burn_account');
+  const html = await renderFundPage().text();
+  assert.ok(html.includes(esc(SELF_TEST_NOTE)));
+  assert.match(SELF_TEST_NOTE, /not a bounty/);
+  assert.match(SELF_TEST_NOTE, /LICENSE file at commit c9c1ec5, not a Lean proof/);
+  assert.match(SELF_TEST_NOTE, /one swap, 2 minutes 42 seconds after the payout/);
+});
+
+test('a proof-hash receipt is shown as text, never as a relative link', async () => {
+  // Catches: public audit P1-6: href="077d2116..." resolved to lean.directory/077d2116... and answered 404.
+  const { receiptCell } = await import('../src/fund-page.mjs');
+  const h = '077d2116cc8bf4f717e2bcf0ab2c075bd4abfa27bfbbb34d2c66312e65f1b98e';
+  assert.equal(receiptCell(h), `<span class="mono">${h}</span>`);
+  assert.match(receiptCell('https://example.com/r'), /^<a href="https:\/\/example\.com\/r"/);
+  assert.equal(receiptCell(null), 'None');
+  const html = await renderFundPage().text();
+  for (const [, href] of html.matchAll(/href="([^"]*)"/g)) assert.match(href, /^(https:\/\/|\/|#)/, href);
+});
+
+test('the SOL-used-to-buy breakdown sums to the total SOL used to buy $LDR', async () => {
+  // Catches: Neon F4 (12 Dec 2026): the three breakdown rows summed to less than the total above them.
+  const { fundPayload } = await import('../src/fund-page.mjs');
+  const f = fundPayload();
+  assert.equal(Object.values(f.buys).reduce((a, b) => a + b.lamports, 0), FUND.totals.boughtLdr);
+  assert.equal(f.rows.find((r) => r.sig.startsWith('2SdnQopZ')).kind, 'bounty_account', 'tx open bought nothing');
 });
 
 test('/v1/fund returns the same numbers', async () => {
@@ -139,7 +174,8 @@ test('/bounties tabs are links to panels that work without JS, with rows linking
   for (const b of BOUNTIES.bounties.filter((x) => x.status === 'open')) {
     const row = html.slice(html.indexOf(`href="/bounties/${b.id}"`), html.indexOf('</a></li>', html.indexOf(`href="/bounties/${b.id}"`)));
     assert.ok(row.length > 0, b.id);
-    for (const s of [b.title, b.listing, `Tier ${TIER[b.tier]}`, reward(b), 'Beta batch']) assert.ok(row.includes(s), `${b.id} ${s}`);
+    // the row is HTML: a title with an apostrophe (b-033, "pool's favour") is there as &#39;
+    for (const s of [esc(b.title), b.listing, `Tier ${TIER[b.tier]}`, reward(b), 'Beta batch']) assert.ok(row.includes(s), `${b.id} ${s}`);
   }
   // opening next: title, listing and tier only, no page link and no reward
   const next = html.slice(html.indexOf('id="next"'), html.indexOf('id="paid"'));

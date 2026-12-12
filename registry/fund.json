@@ -2,16 +2,16 @@
   "mint": "63SErNtBMa4oM2P2QFFu62YTzuNQCtxwBufH5rLHpump",
   "feePda": "F7rSFefv75yrJhjH5bU27DTqVaKMNzCRwrgsw68cLnN9",
   "wallet": "9tcoiUim24CRXkuNNziNU8S9pF9oANA2uV5Xs1Lu1vQu",
-  "readAt": "2026-12-12T05:07:21.311Z",
-  "walletBalance": 159057183658,
+  "readAt": "2026-12-12T07:29:24.951Z",
+  "walletBalance": 176673704219,
   "totals": {
-    "feesIn": 185611644459,
-    "claimed": 177570195337,
-    "spentOut": 50159934,
-    "boughtLdr": 18107443716,
+    "feesIn": 195137614504,
+    "claimed": 195186733979,
+    "spentOut": 51828884,
+    "boughtLdr": 18105774766,
     "soldLdr": 0,
     "otherIn": 0,
-    "dustTxs": 4
+    "dustTxs": 5
   },
   "rows": [
     {
@@ -300,7 +300,7 @@
       "sig": "2SdnQopZF5DeTHbHMS91hjFwx9YNK6TzChDDAgDrj8YdBVvtsM5vb4MznFuiZMuitLW9AETX5TU3aryYnvPpnwzH",
       "time": "2026-12-12T04:52:10.000Z",
       "failed": false,
-      "kind": "reward_buy",
+      "kind": "bounty_account",
       "lamports": 834475,
       "tokens": "1000000",
       "bounty": "b-rehearsal"
@@ -334,7 +334,7 @@
       "sig": "uA7HEm2qznCGuck3xMS8mTQqmkRAdXTYCcmboPPDZG1aHwo6wZbRqZthjACgZVRGYmuxdKmtwU3ngopRKPyW7uR",
       "time": "2026-12-12T05:01:56.000Z",
       "failed": false,
-      "kind": "buy",
+      "kind": "burn_account",
       "lamports": 834475,
       "tokens": "1000000",
       "bounty": "b-rehearsal"
@@ -347,6 +347,28 @@
       "lamports": 80000,
       "tokens": "1000000",
       "bounty": "b-rehearsal"
+    },
+    {
+      "sig": "9XENYERRWkcCRU9cUGLvLb2DwFioKEXSLPMYggMKZ3qKQVEcJRUabvpQQPYkb6qd8SaKRxMF7rqjRJTnsfVHGkn",
+      "time": "2026-12-12T05:16:37.000Z",
+      "failed": false,
+      "kind": "fees-in",
+      "lamports": 9525970045
+    },
+    {
+      "sig": "4MDLrUdUDumVk7wPMnvtmLvzL91U6qHozUZoR8EgDML2UHsDpC6oDpuWvgAtV4uUxoAyKkQXfkPYSurKyQG8n5g4",
+      "time": "2026-12-12T05:18:29.000Z",
+      "failed": false,
+      "kind": "claim",
+      "lamports": 17616538642
+    },
+    {
+      "sig": "QwSTPj98Gfy5Sxvehq19jTyXthEw9v913w1xy7a9A7Qb3NaS8TKiEMw9oweTgueS3tq8ayTbp89TaeRcF7LveMM",
+      "time": "2026-12-12T05:19:25.000Z",
+      "failed": false,
+      "kind": "dust",
+      "lamports": 1,
+      "from": "A5wxdic6r7pHFCmXBWRMt9LCvxQDYGKL8GwJBS7pqocJ"
     }
   ]
 }

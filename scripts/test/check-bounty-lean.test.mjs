@@ -157,7 +157,7 @@ test('the CI hand-off: target, proof and audit each on their own folder, passing
   const w1 = join(root, 'job-target');
   const t = stageTarget(bounty, w1, { allowFile: true });
   assert.equal(t.ok, true, t.reason);
-  exportTarget(t.pkg, join(w1, 'out', 'target'));
+  exportTarget(t.pkg, join(w1, 'out', 'target'), ['Fx']);
   cpSync(join(w1, 'expected'), join(w1, 'out', 'expected'), { recursive: true });
   // job proof: downloads the target artifact only
   const w2 = join(root, 'job-proof');

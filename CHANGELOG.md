@@ -2,6 +2,32 @@
 
 ## Unreleased
 
+### fund and payouts (public audit and rail review of 12 Dec 2026)
+
+- `docs/bounties/PAYOUTS.md` no longer carries the operator runbook, which named local paths, key file locations and the Cloudflare account id. The public file describes the rail; the runbook is private.
+- Fund policy, Draft 3: a dated 12 Dec 2026 decision sets a beta period (until the public bounty program opens, announced on /fund at least 7 days ahead) in which a change applies when published and is listed with its date. It also records that the 11 and 12 Dec changes applied the day they were published, although the policy then asked for 7 days' notice. Rule 1 adds a core-track cap of 4 bounties per program per month that counts against no listing.
+- /fund labels every `b-rehearsal` row as a self-test, not a bounty, says its proof hash is a stand-in (the sha256 of `LICENSE` at `c9c1ec5`, not a Lean proof) and that its matching buy was one swap 2 minutes 42 seconds after the payout. A proof hash in a Receipt column is shown as text instead of a relative link that answered 404. The SOL-used-to-buy breakdown now sums to the total.
+- `scripts/fund-ledger.mjs`: a reward or burn account created and funded in one transaction is `bounty_account` or `burn_account`, not a buy; $LDR sent to a bounty account by someone else is money in; an RPC answer with no meta or block time is refused.
+- /proof: the lock row names what is locked (the $LDR bought on 9 and 10 Dec) and shows the $LDR the fund wallet holds outside the lock; the ledger row also reads the payout sponsor's transactions; the escrow row says payouts do not use that program and that the reward accounts are not read there.
+- Matched-burn fills are only spends entries marked `"purpose": "burn"`, so a reward buy recorded for a bounty can never stand in for its matching buy.
+- The 402 offer for `b-rehearsal` says it is a self-test with a stand-in hash. SECURITY.md says the rail has made one mainnet payment. Beta applications are described as closed everywhere.
+- `release.mjs --sync-mirror` refuses to copy a public file that contains a local home path, the Cloudflare account id or a path into the private operations folder, and prints each `file:line`.
+
+## 0.7.1 (12 Dec 2026)
+
+### fund and payouts
+
+- x402 payout rail on mainnet (`packages/x402-payout`, `scripts/x402-mainnet.mjs`, `scripts/sign-verdict.mjs`, Worker routes `/x402/proofs/...` and `/x402/facilitator`): verdicts signed by the checker key, one Token-2022 reward account per bounty with the payout key approved for exactly the reward, the fund's own facilitator that sponsors only $LDR transfers from a reward account. Devnet run `b-904` is in `packages/x402-payout/devnet/run-b-904.json`.
+- Fund policy: rule 5's buys are swaps the fund wallet signs itself; rule 11, the owner of a bounty's target repository is not paid for that bounty (both 11 Dec); operational self-tests of the rail are not bounties (12 Dec).
+- The first mainnet payment, the `b-rehearsal` self-test of 1 $LDR, and its matching buy and burn are in `registry/fund.json` and `registry/fund-spends.json`, with the signed verdict in `registry/bounty-verdicts.json`.
+- /proof: each claim about the fund (mint, wallet, lock, ledger, escrow, policy) read from the chain on each load.
+- `rpcChain.txStatus` reads version 1 transactions.
+
+### bounties
+
+- `.github/workflows/bounty-comment.yml` comments a bounty pull request's check result.
+- Lean models of the SPL Stake Pool and Orca Whirlpools math under `docs/case-studies/*/lean`, and the SPL Stake Pool study page.
+
 ### fixes reported by Trench-launches
 
 - Core library pins (#46): `lean-solana init` and every core `install.lakeRequire` pinned tag `v0.6.0`, but the receipts hash the sources first published at `ea86f61`, so borsh-lean installed 3 of its 6 receipted files at older contents. All 8 core libraries now pin commit `c9c1ec5cfde2fbe2616e056b944106e34d95c5a7`, where every receipted file matches. `npm run check:pins` fetches each receipted file at its pinned rev and compares sha256; CI verify runs it.

@@ -2,17 +2,19 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createHash, generateKeyPairSync } from 'node:crypto';
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { dirname, join } from 'node:path';
+import { dirname, join, sep } from 'node:path';
 import {
   auditChecks, checkFiles, NETWORK, payoutRecord, withRecord, checkHeader, checkPayout, checkPayoutAccount, isWalletKey, leanImports, normalizeWs, openBounty,
-  parseBountyAudit, parseStatement, payoutAccountError, pickWinner, scanForbidden, staticChecks, stripLean, targetError, verdict,
+  parseBountyAudit, parseStatement, payoutAccountError, pickWinner, scanForbidden, stageTarget, staticChecks, stripLean, targetError, verdict,
 } from '../check-bounty.mjs';
 import * as CB from '../check-bounty.mjs';
 import { encodeBase58, findProgramAddress } from '../../packages/mint-proof/src/index.mjs';
+import { packageDirs } from '../audit-listing.mjs';
 
 const { checkTargetArtifact, targetDigest } = CB;
+const packageDirsOf = (d) => packageDirs(d).map((x) => x.dir);
 
 const BOUNTIES = JSON.parse(readFileSync(join(import.meta.dirname, '..', '..', 'registry', 'bounties.json'), 'utf8'));
 const OPEN = BOUNTIES.bounties.filter((b) => b.status === 'open');
@@ -604,6 +606,78 @@ test('a missing, changed or extended target artifact fails closed before any Lea
     rmSync(join(dir, 'target'), { recursive: true });
     assert.match(checkTargetArtifact(dir, d).reason, /missing/);
     assert.match(checkTargetArtifact(join(dir, 'nowhere'), d).reason, /missing/);
+  } finally { rmSync(dir, { recursive: true, force: true }); }
+});
+
+test('stageTarget fetches the Mathlib cache before lake build when the manifest lists mathlib, and only then', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'ldb-cache-'));
+  try {
+    const commit = 'a'.repeat(40);
+    const b = { ...B1, commit, package_dir: '.' };
+    const stage = (manifest, failOn) => {
+      const src = join(dir, 'src');
+      rmSync(dir, { recursive: true, force: true });
+      mkdirSync(src, { recursive: true });
+      writeFileSync(join(src, 'lean-toolchain'), `${b.toolchain}\n`);
+      if (manifest) writeFileSync(join(src, 'lake-manifest.json'), JSON.stringify(manifest));
+      const calls = [];
+      const runFn = (cmd, args, o = {}) => {
+        const line = `${cmd.replace(/^.*[\\/]/, '').replace(/\.exe$/, '')} ${args.join(' ')}`;
+        calls.push(line);
+        if (line === 'git -C ' + src + ' rev-parse HEAD') return { status: 0, out: commit };
+        if (line.startsWith('lean --version')) return { status: 0, out: `Lean (version ${b.toolchain.replace(/^.*:v/, '')}, release)` };
+        if (failOn && line.startsWith(failOn)) return { status: 1, out: 'error: no cache' };
+        if (line.startsWith('lean -o')) writeFileSync(join(o.cwd, args[1]), '');
+        return { status: 0, out: '' };
+      };
+      return { t: stageTarget(b, dir, { src, keep: true, runFn }), calls: calls.filter((c) => c.startsWith('lake')) };
+    };
+    const mathlib = { packages: [{ name: 'aeneas' }, { name: 'mathlib' }, { name: 'batteries' }] };
+    let r = stage(mathlib);
+    assert.equal(r.t.ok, true, r.t.reason);
+    assert.deepEqual(r.calls, ['lake exe cache get', 'lake build']);
+    r = stage({ packages: [{ name: 'batteries' }] });
+    assert.deepEqual(r.calls, ['lake build']);
+    r = stage(null);
+    assert.deepEqual(r.calls, ['lake build']);
+    // a failed cache fetch stops before lake build would compile Mathlib from source
+    r = stage(mathlib, 'lake exe cache get');
+    assert.equal(r.t.ok, false);
+    assert.match(r.t.reason, /lake exe cache get/);
+    assert.deepEqual(r.calls, ['lake exe cache get']);
+  } finally { rmSync(dir, { recursive: true, force: true }); }
+});
+
+test('exportTarget copies only the import closure, and only the files Lean reads; a path outside the target fails', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'ldb-export-'));
+  try {
+    const pkg = join(dir, 'pkg');
+    const put = (p, s = p) => { mkdirSync(dirname(join(pkg, p)), { recursive: true }); writeFileSync(join(pkg, p), s); };
+    const ml = '.lake/packages/mathlib/.lake/build/lib/lean';
+    const ae = '.lake/packages/aeneas/backends/lean/.lake/build/lib/lean';
+    put('lean-toolchain', 'leanprover/lean4:v4.36.0\n');
+    put('lake-manifest.json', JSON.stringify({ packages: [{ name: 'aeneas', subDir: 'backends/lean' }, { name: 'mathlib' }] }));
+    for (const m of [`.lake/build/lib/lean/T`, `${ae}/Aeneas`, `${ml}/Mathlib/A`, `${ml}/Mathlib/Unused`]) {
+      for (const ext of ['.olean', '.olean.server', '.olean.private', '.ir', '.ir.sig', '.ilean', '.trace', '.olean.hash', '.ir.sig.hash']) put(m + ext);
+    }
+    const closure = ['.lake/build/lib/lean/T', `${ae}/Aeneas`, `${ml}/Mathlib/A`].map((m) => join(pkg, `${m}.olean`));
+    let args;
+    const runFn = (cmd, a) => { args = a; return { status: 0, out: `${closure.join('\n')}\nDONE\n` }; };
+    const out = join(dir, 'out');
+    CB.exportTarget(pkg, out, ['T', 'T', 'Mathlib.A'], { runFn });
+    assert.equal(args[0], '--run');
+    assert.match(args[1], /bounty-closure\.lean$/);
+    assert.equal(args[2], 'T,Mathlib.A');
+    assert.ok(args.includes(join(pkg, ae)), 'the subDir package is a search root');
+    const files = readdirSync(out, { recursive: true, withFileTypes: true }).filter((e) => e.isFile()).map((e) => join(e.parentPath, e.name).slice(out.length + 1).split('\\').join('/')).sort();
+    const want = ['lake-manifest.json', 'lean-toolchain'];
+    for (const m of ['.lake/build/lib/lean/T', `${ae}/Aeneas`, `${ml}/Mathlib/A`]) for (const ext of ['.olean', '.olean.server', '.olean.private', '.ir', '.ir.sig']) want.push(m + ext);
+    assert.deepEqual(files, want.sort());
+    // the exported folder is read back with the same layout
+    assert.deepEqual(packageDirsOf(out), [join(out, '.lake/build/lib/lean'), join(out, ae), join(out, ml)].map((p) => p.split('/').join(sep)));
+    assert.throws(() => CB.exportTarget(pkg, out, ['T'], { runFn: () => ({ status: 0, out: `${join(dir, 'elsewhere', 'X.olean')}\nDONE\n` }) }), /outside/);
+    assert.throws(() => CB.exportTarget(pkg, out, ['T'], { runFn: () => ({ status: 1, out: 'uncaught exception: no .olean for Nope' }) }), /import closure/);
+    assert.throws(() => CB.exportTarget(pkg, out, ['T'], { runFn: () => ({ status: 0, out: closure.join('\n') }) }), /import closure/);
   } finally { rmSync(dir, { recursive: true, force: true }); }
 });
 

@@ -63,6 +63,8 @@ export function streamflowEscrow(contract) {
 }
 
 export function classify(tx, f = FUND) {
+  // A degraded RPC answer: never classify it (blockTime null would be written as 1970).
+  if (!tx?.meta || tx.blockTime == null) throw new Error(`${tx?.transaction?.signatures?.[0] ?? "a transaction"} came back with no meta or block time; rerun, or use another --rpc`);
   const keys = tx.transaction.message.accountKeys.map((k) => (typeof k === "string" ? k : k.pubkey));
   const delta = (a) => {
     const i = keys.indexOf(a);
@@ -101,7 +103,11 @@ export function classify(tx, f = FUND) {
     if (created && t === 0n) legs.push({ kind: role === "reward" ? "bounty_account" : "burn_account", lamports: -d, bounty });
     // The payout: the payout key moves the reward out as delegate; the sponsor (fee payer, keys[0]) pays the fee.
     else if (role === "reward" && t < 0n) legs.push({ kind: "payout", lamports: -delta(keys[0]), tokens: (-t).toString(), bounty, payer: keys[0] });
-    else if (t > 0n) legs.push({ kind: role === "reward" ? "reward_buy" : "buy", lamports: -d, tokens: t.toString(), bounty });
+    // $LDR sent to a public bounty account by someone else (the fund wallet is not in the transaction): money in.
+    else if (t > 0n && !keys.includes(f.wallet)) legs.push({ kind: "in-ldr", lamports: 0, tokens: t.toString(), bounty });
+    // An account created and funded in one transaction (mainnet tx open and fund-burn) holds $LDR the vault already
+    // had: an account opened, not a buy.
+    else if (t > 0n) legs.push({ kind: created ? (role === "reward" ? "bounty_account" : "burn_account") : role === "reward" ? "reward_buy" : "buy", lamports: -d, tokens: t.toString(), bounty });
     else if (role === "burn" && t < 0n) legs.push({ kind: burned(a) === -t ? "burn" : "out", lamports: -d, tokens: (-t).toString(), bounty });
   }
   // Each leg's bounty needs its own entry (fund-rules.mjs); the transaction's SOL stays on the row, counted once.

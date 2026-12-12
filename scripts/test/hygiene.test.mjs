@@ -1,10 +1,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { ciBuildSeconds, CLASSIFY_RULE, codeOnly, hygieneOf, NOT_MEASURED, readTree, scanCommit, scanDocs, scanLean } from '../hygiene.mjs';
+import { bountyBuild, ciBuildSeconds, CLASSIFY_RULE, codeOnly, hygieneOf, NOT_MEASURED, readTree, scanCommit, scanDocs, scanLean } from '../hygiene.mjs';
 import { auditSource, parseAudit } from '../audit-listing.mjs';
 import { REGISTRY } from '../../registry/index.mjs';
 
@@ -127,7 +127,7 @@ test('every core library and kernel-checked listing carries a hygiene section fr
   for (const t of REGISTRY.tools.filter((x) => x.tier !== 'core' && !x.kernelCheck)) assert.equal(t.hygiene, undefined, t.slug);
 });
 
-// Review findings (ops/redteam/listing-receipts): raw strings, name suppression, scans of committed blobs only.
+// Review findings (listing receipts red team, report private): raw strings, name suppression, scans of committed blobs only.
 test('raw strings end at their own delimiter, so an embedded quote cannot hide later code (sol 1, astra 2)', () => {
   const r = scanLean([{ path: 'A.lean', src: 'def msg := r#"contains " a quote"#\ntheorem bad : False := by sorry' }]);
   assert.equal(r.counts.sorry, 1);
@@ -179,4 +179,25 @@ test('scanCommit reads only the blobs committed at the commit: edited and untrac
   assert.deepEqual(r.statedCore, { text: 'The core is 1 lines.', file: 'README.md', line: 3, url: `https://github.com/o/r/blob/${commit}/README.md#L3` });
   assert.equal(scanCommit(repo, commit, '', null).leanFiles, 1);
   assert.throws(() => scanCommit(repo, 'f'.repeat(40), '', null));
+});
+
+test('bountyBuild takes a bounty build time only from a successful build step of a dispatched verify-listing run on its target', () => {
+  const b = { id: 'b-029', repo: 'https://github.com/kaylum54/lean-directory', commit: 'c'.repeat(40), package_dir: 'docs/case-studies/spl-stake-pool/lean' };
+  const run = { repository: { full_name: 'kaylum54/lean-directory' }, path: '.github/workflows/verify-listing.yml', event: 'workflow_dispatch', display_title: `Re-check spl-stake-pool at ${b.commit}`, html_url: 'https://github.com/kaylum54/lean-directory/actions/runs/1' };
+  const jobs = (conclusion) => ({ jobs: [{ name: 'build', steps: [{ name: 'Build the listed repository', conclusion, started_at: '2026-12-13T09:00:00Z', completed_at: '2026-12-13T09:07:01Z' }] }, { name: 'audit', conclusion: 'failure', steps: [] }] });
+  assert.deepEqual(bountyBuild(run, jobs('success'), b), { ci_build_seconds: 421, ci_build_run: run.html_url });
+  assert.throws(() => bountyBuild(run, jobs('failure'), b), /did not succeed/);
+  assert.throws(() => bountyBuild({ ...run, display_title: `Re-check orca-whirlpools at ${b.commit}` }, jobs('success'), b), /slug=spl-stake-pool/);
+  assert.throws(() => bountyBuild({ ...run, display_title: 'Re-check spl-stake-pool at main' }, jobs('success'), b), /expected/);
+  assert.throws(() => bountyBuild({ ...run, path: '.github/workflows/verify.yml' }, jobs('success'), b), /verify-listing/);
+  assert.throws(() => bountyBuild({ ...run, repository: { full_name: 'someone/lean-directory' } }, jobs('success'), b), /verify-listing/);
+  assert.throws(() => bountyBuild(run, jobs('success'), { ...b, repo: 'https://github.com/x/y' }), /only targets/);
+});
+
+test('verify-listing fetches the Mathlib cache before lake build, and times the build step without the copy', () => {
+  const w = readFileSync(join(import.meta.dirname, '..', '..', '.github', 'workflows', 'verify-listing.yml'), 'utf8').replace(/\r\n/g, '\n');
+  const build = w.slice(w.indexOf('- name: Build the listed repository'), w.indexOf('- name: Collect the built files'));
+  assert.ok(build.indexOf('lake exe cache get') > 0 && build.indexOf('lake exe cache get') < build.indexOf('timeout 45m lake build'));
+  assert.match(build, /p\.name === 'mathlib'/);
+  assert.doesNotMatch(build, /cp -r/);
 });

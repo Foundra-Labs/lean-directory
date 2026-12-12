@@ -100,6 +100,8 @@ export function rpcChain(url) {
       const t = await rpc.getTransaction(sig, { commitment: 'confirmed', maxSupportedTransactionVersion: 1, encoding: 'json' }).send();
       if (!t) return { found: false };
       const m = t.meta;
+      // Never guess from a degraded answer: a payout or burn check must not pass or clear on missing data.
+      if (!m) throw new Error(`getTransaction ${sig} came back with no meta; retry or use another RPC`);
       const keys = [...t.transaction.message.accountKeys, ...(m.loadedAddresses?.writable ?? []), ...(m.loadedAddresses?.readonly ?? [])];
       const at = (list, i) => (list ?? []).find((x) => x.accountIndex === i);
       const idx = [...new Set([...(m.preTokenBalances ?? []), ...(m.postTokenBalances ?? [])].map((x) => x.accountIndex))];

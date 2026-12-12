@@ -4,7 +4,8 @@
   "lock": {
     "tx": "29f31CSZPm27f4TEgpQMAMJ6pC4dPNESWQ1dnSUsuiQ5LyjRp2BWZHfD9gDn9GyaX9Y2SuGLE172XXBYi7pjxvm6",
     "contract": "FHGbwNN8nyTgRTZ4KPUsCjYQnmfd1rSB57YsxGM923kb",
-    "escrowTokens": "9n1MrZn6gFBaocA4xc9faEGDXuP2QxySWfWTUVtEfX1u"
+    "escrowTokens": "9n1MrZn6gFBaocA4xc9faEGDXuP2QxySWfWTUVtEfX1u",
+    "fundTokens": "5Zx5vbZnURVErDQWfnbsbhfWaviUy9irAHLWLZPbGMnE"
   },
   "escrowProgram": { "mainnet": null, "devnet": "CqsqZ8nzTPdYNM3JEdmkFX52HUkco7mqnSxmx5qxzmg6" }
 }

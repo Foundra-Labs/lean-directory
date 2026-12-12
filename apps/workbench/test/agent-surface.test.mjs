@@ -30,7 +30,8 @@ test('/llms.txt is a static asset under 60 lines that points agents at the bount
   const txt = read('../public/llms.txt');
   assert.ok(txt.split('\n').length < 60);
   assert.match(txt, /^# Lean Directory\n\n> /);
-  for (const s of ['/bounties.md', '/v1/bounties', '/fund-policy.md', '/mcp', 'list_bounties', 'get_bounty', 'POST https://lean.directory/v1/beta/apply', 'never invent one']) assert.ok(txt.includes(s), s);
+  for (const s of ['/bounties.md', '/v1/bounties', '/fund-policy.md', '/mcp', 'list_bounties', 'get_bounty', 'beta applications have closed', 'never invent one']) assert.ok(txt.includes(s), s);
+  assert.ok(!txt.includes('/v1/beta/apply'), 'applications closed (public audit P2-4): llms.txt does not send agents to apply');
   // theorem search does not exist yet, so llms.txt must not send agents to it
   assert.ok(!txt.includes('/v1/search'));
   assert.ok(!/—/.test(txt));
@@ -95,6 +96,7 @@ test('every open brief has front matter an agent can parse, a status line, hints
     assert.ok(body.includes('https://lean.directory/fund-policy.md'), b.id);
     for (const h of b.hints) assert.ok(body.includes(`${b.repo}/blob/${b.commit}/${h.file}#L${h.line}`), `${b.id} ${h.name}`);
     assert.ok(body.includes(`took ${b.ci_build_seconds} seconds`), b.id);
+    if (b.heavy_dependencies.includes('mathlib')) assert.ok(body.includes('Run `lake exe cache get` before `lake build`'), b.id);
     assert.ok(!body.includes('undefined') && !/\bnull\b/.test(body), b.id);
   }
 });
@@ -154,8 +156,10 @@ test('open bounties carry tier, hints, heavy dependencies and the measured CI bu
     assert.ok(b.hints.length > 0, b.id);
     for (const h of b.hints) assert.ok(h.file && Number.isInteger(h.line) && h.line > 0 && h.name && h.note, `${b.id} ${h.name}`);
     const t = HYGIENE[b.listing];
-    // null where our CI has not measured this commit; never a number from elsewhere
-    assert.equal(b.ci_build_seconds, t?.commit === b.commit ? t.build?.ciBuildStepSeconds ?? null : null, b.id);
+    // null where our CI has not measured this commit; never a number from elsewhere: the listing's kernel-check run,
+    // or for a target that is not its listing's repository (a case study) the run scripts/hygiene.mjs bounty-build read
+    if (b.ci_build_run) assert.match(b.ci_build_run, /^https:\/\/github\.com\/kaylum54\/lean-directory\/actions\/runs\/\d+$/, b.id);
+    else assert.equal(b.ci_build_seconds, t?.commit === b.commit ? t.build?.ciBuildStepSeconds ?? null : null, b.id);
   }
 });
 
@@ -170,10 +174,12 @@ test('each open bounty page shows its tier, CI build time, heavy dependencies an
 });
 
 test('/fund labels $LDR buys not tied to a bounty apart from bounty buys', async () => {
-  const buy = FUND.rows.find((r) => r.kind === 'buy');
-  const allBuys = FUND.rows.filter((r) => r.kind === 'buy').reduce((s, r) => s + r.lamports, 0);
   const f = fundPayload();
+  const selfTestBuys = f.rows.filter((r) => r.kind === 'buy' && r.selfTest).reduce((s, r) => s + r.lamports, 0);
+  const buy = FUND.rows.find((r) => r.kind === 'buy' && !f.rows.find((x) => x.sig === r.sig).selfTest);
+  const allBuys = FUND.rows.filter((r) => r.kind === 'buy').reduce((s, r) => s + r.lamports, 0) - selfTestBuys;
   assert.equal(f.buys.other.lamports, allBuys);
+  assert.equal(f.buys.selfTest.lamports, selfTestBuys);
   assert.equal(f.buys.bountyReward.lamports, 0);
   assert.equal(f.buys.matched.lamports, 0);
   const html = await renderFundPage().text();
@@ -194,7 +200,7 @@ test('/fund labels the split as shares of today\'s balance until a Squads vault 
   assert.match(fundPayload().splitBasis, /Squads vault/);
 });
 
-// Astra review (ops/buildout/2026-12-10/REVIEW-agent-surface-astra.md), findings 1 to 4.
+// Astra review of the agent surface, 10 Dec 2026 (report private), findings 1 to 4.
 import { spawnSync } from 'node:child_process';
 import { BETA, CLI_PROBE } from '../../../registry/bounties.mjs';
 
@@ -212,7 +218,9 @@ test('F1: a claimed bounty or a passing proof reserves nothing; the fair-share q
 });
 
 test('F2: the beta decision is in the policy and every surface quotes it word for word', async () => {
-  assert.ok(FUND_POLICY.includes(BETA));
+  // The 10 Dec decision stays as dated; the surfaces add that applications have closed (public audit P2-4).
+  assert.ok(FUND_POLICY.includes(`- **10 Dec 2026.** ${BETA.split(";")[0]}`));
+  assert.match(BETA, /beta applications have closed/);
   const html = await renderBountiesPage().text();
   const surfaces = { ...DOCS, index: await (await renderBountyMd(undefined)).text(), html: html.replaceAll('&#39;', "'"), ...Object.fromEntries((await briefs()).map((t, i) => [`brief ${i}`, t])) };
   for (const [name, text] of Object.entries(surfaces)) {

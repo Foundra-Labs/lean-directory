@@ -5,7 +5,7 @@
 import { spawnSync } from 'node:child_process';
 import { existsSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import { join, relative, resolve } from 'node:path';
-import { pathToFileURL } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 
 export const NOT_MEASURED = 'not measured';
 
@@ -181,6 +181,21 @@ export function ciBuildSeconds(jobs) {
   return s?.started_at && s?.completed_at ? (Date.parse(s.completed_at) - Date.parse(s.started_at)) / 1000 : null;
 }
 
+/** A bounty's ci_build_seconds and ci_build_run from a verify-listing run Kay dispatched on its target: repo
+ *  kaylum54/lean-directory, ref the bounty's commit, subdir its package_dir, slug the package's case-study folder (so
+ *  the run is titled "Re-check <folder> at <commit>"). `run` is gh api .../actions/runs/<id>, `jobs` its /jobs. Only a
+ *  successful build step counts; the audit job may fail (it replays every dependency, Mathlib included). Throws why not. */
+export function bountyBuild(run, jobs, bounty) {
+  const folder = bounty.package_dir?.split('/').at(-2);
+  const want = `Re-check ${folder} at ${bounty.commit}`;
+  if (bounty.repo !== 'https://github.com/kaylum54/lean-directory') throw new Error(`${bounty.id}: only targets in kaylum54/lean-directory are measured this way`);
+  if (run?.repository?.full_name !== 'kaylum54/lean-directory' || run?.path !== '.github/workflows/verify-listing.yml' || run?.event !== 'workflow_dispatch') throw new Error('not a dispatched verify-listing run of kaylum54/lean-directory');
+  if (run.display_title !== want) throw new Error(`the run is titled "${run.display_title}", expected "${want}" (dispatch it with slug=${folder}, ref=${bounty.commit}, subdir=${bounty.package_dir})`);
+  const step = (jobs?.jobs ?? []).flatMap((j) => j.steps ?? []).find((x) => x.name === 'Build the listed repository');
+  if (step?.conclusion !== 'success') throw new Error(`the build step did not succeed (${step?.conclusion ?? 'missing'})`);
+  return { ci_build_seconds: ciBuildSeconds(jobs), ci_build_run: run.html_url };
+}
+
 /** The hygiene section a tool shows: the scan, the axiom census when an audit printed one, and what was not measured. */
 export function hygieneOf(scan, census) {
   return {
@@ -213,7 +228,22 @@ export function scanCommit(repo, commit, subdir, repoUrl) {
   return { ...scanLean(read('.lean')), ...scanDocs(read('.md'), repoUrl, commit) };
 }
 
-if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href && process.argv[2] === 'bounty-build') {
+  // node scripts/hygiene.mjs bounty-build <run id> <bounty id>... [--into <bounties json>]: writes ci_build_seconds and
+  // ci_build_run into registry/bounties.json, or into the given file (a batch whose statements are not public yet).
+  const args = process.argv.slice(3);
+  const at = args.indexOf('--into');
+  const into = at < 0 ? null : args.splice(at, 2)[1];
+  const [run, ...ids] = args;
+  if (!/^\d+$/.test(run ?? '') || !ids.length || into === undefined) throw new Error('usage: node scripts/hygiene.mjs bounty-build <run id> <bounty id>... [--into <bounties json>]');
+  const gh = (p) => { const r = spawnSync('gh', ['api', `repos/kaylum54/lean-directory/actions/runs/${run}${p}`], { encoding: 'utf8' }); if (r.status !== 0) throw new Error(r.stderr); return JSON.parse(r.stdout); };
+  const [info, jobs] = [gh(''), gh('/jobs')];
+  const file = into ? resolve(into) : fileURLToPath(new URL('../registry/bounties.json', import.meta.url));
+  const data = JSON.parse(readFileSync(file, 'utf8'));
+  const hit = data.bounties.filter((x) => ids.includes(x.id) && x.statement);
+  for (const x of hit) { Object.assign(x, bountyBuild(info, jobs, x)); console.log(`${x.id}: ${x.ci_build_seconds} s (${x.ci_build_run}) in ${file}`); }
+  if (hit.length) writeFileSync(file, JSON.stringify(data, null, 2) + '\n');
+} else if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   const [slug, dirArg] = process.argv.slice(2);
   if (!slug || !dirArg) throw new Error('usage: node scripts/hygiene.mjs <slug> <git clone holding the kernel-check commit>');
   const dir = resolve(dirArg);

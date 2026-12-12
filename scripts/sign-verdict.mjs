@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Signs a passing bounty pull request with the checker key, on Kay's machine, after he has reviewed it. CI never
-// holds this key (docs/bounties/PAYOUTS.md, mainnet runbook). Nothing is taken from CI artifacts: every signed field
+// holds this key (docs/bounties/PAYOUTS.md). Nothing is taken from CI artifacts: every signed field
 // is read here from GitHub's API and the chain, and the data-only checks are run again here. The key file is read
 // into memory only; it is never printed, logged or written anywhere else.
 //
@@ -147,7 +147,7 @@ export function earlierOpen({ record, repo = REPO, api = ghApi, existing = [], o
   return out;
 }
 
-/** Beta cohort: the GitHub user ids of the cohort repository's collaborators (ops/beta/beta.mjs adds them). */
+/** Beta cohort: the GitHub user ids of the cohort repository's collaborators (the private beta tooling adds them). */
 export const cohortIds = (api = ghApi) => new Set(api(`repos/${COHORT_REPO}/collaborators?per_page=100`).map((u) => u.id));
 
 /**

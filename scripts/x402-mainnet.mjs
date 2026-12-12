@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Lean Directory bounty payouts on Solana mainnet, Kay's side (docs/bounties/PAYOUTS.md, "Mainnet runbook").
+// Lean Directory bounty payouts on Solana mainnet, Kay's side (docs/bounties/PAYOUTS.md, "Mainnet"; the runbook is private).
 // Never reads or signs with the fund wallet: vault steps are printed as unsigned transactions for Kay's wallet.
 //   node scripts/x402-mainnet.mjs plan | tx open|fund-burn|burn <bounty> | preflight <bounty>
 //   node scripts/x402-mainnet.mjs rehearsal --pay-to <wallet> --amount <raw units>

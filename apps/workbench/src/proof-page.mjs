@@ -145,7 +145,7 @@ export async function walletClaim(accts, cfg = CFG, wallet = FUND.wallet) {
 /** First moment any locked token can be withdrawn: the cliff when it releases tokens, else one period after the start. */
 const firstUnlock = (c) => (c.cliffAmount > 0n ? c.cliff : (c.cliff > c.startTime ? c.cliff : c.startTime) + c.period);
 
-export function lockClaim({ escrow, contract, decimals, streamflow, nowMs, cfg = CFG, fund = FUND }) {
+export function lockClaim({ escrow, contract, held, decimals, streamflow, nowMs, cfg = CFG, fund = FUND }) {
   if (!contract || contract.owner !== STREAMFLOW) return ['fails', [`${cfg.lock.contract} is not a Streamflow contract account.`]];
   if (!escrow || !TOKEN_PROGRAMS.includes(escrow.owner) || escrow.data.length < 72) return ['fails', [`${cfg.lock.escrowTokens} is not a token account.`]];
   if (!Number.isInteger(decimals)) return ['unreadable', ['The mint did not decode, so amounts cannot be shown.']];
@@ -165,6 +165,7 @@ export function lockClaim({ escrow, contract, decimals, streamflow, nowMs, cfg =
       ? `The lock runs on Streamflow's program ${STREAMFLOW}, which its upgrade authority ${streamflow.authority} can change.`
       : `The lock runs on Streamflow's program ${STREAMFLOW}, which has no upgrade authority.`,
     'Decoded from the contract account: sender, recipient, mint, escrow, start, cliff, end, amounts and the two cancel flags. Its later fields are not decoded here.',
+    heldLine(held, cfg.lock.fundTokens, u, fund),
   ];
   const fails = [
     c.mint !== fund.mint && `The contract's mint is ${c.mint}, not $LDR.`,
@@ -179,29 +180,38 @@ export function lockClaim({ escrow, contract, decimals, streamflow, nowMs, cfg =
   return [fails.length ? 'fails' : 'holds', [...fails, ...lines]];
 }
 
-export function ledgerClaim(sigs, fund = FUND, spends = SPENDS.entries) {
+/** The $LDR the fund wallet holds outside the lock, from its own $LDR account (bought for bounty rewards and burns). */
+function heldLine(acct, addr, u, fund) {
+  if (!acct) return `Not locked: the fund wallet's $LDR account ${addr} does not exist, so the wallet holds no $LDR outside the lock.`;
+  if (!TOKEN_PROGRAMS.includes(acct.owner) || acct.data.length < 72 || keyAt(acct.data, 0) !== fund.mint || keyAt(acct.data, 32) !== fund.wallet) return `Not locked: ${addr} is not the fund wallet's $LDR account, so what the wallet holds outside the lock was not read.`;
+  return `Not locked: the fund wallet's own $LDR account ${addr} holds ${u(new DataView(acct.data.buffer, acct.data.byteOffset).getBigUint64(64, true))}, bought after the lock for bounty rewards and the matching burns (policy rules 4 and 5). It can be spent by the fund wallet's key.`;
+}
+
+export function ledgerClaim(sigs, fund = FUND, spends = SPENDS.entries, where = 'the fund wallet') {
   if (!Array.isArray(sigs) || sigs.some((s) => typeof s?.signature !== 'string')) throw new UpstreamError('rpc malformed signatures');
   const known = new Set(fund.rows.map((r) => r.sig));
   const outgoing = fund.rows.filter(needsEntry);
   const missing = unexplained(fund.rows, spends);
-  const newer = sigs.filter((s) => !known.has(s.signature));
+  const newer = [...new Set(sigs.filter((s) => !known.has(s.signature)).map((s) => s.signature))];
   const lines = [
     `${outgoing.length} outgoing transactions in the ledger; ${outgoing.length - missing.length} of them have a written entry.`,
     ...missing.map((r) => `No written entry for ${r.kind} ${r.sig}.`),
     `The ledger was last rebuilt from mainnet at ${utc(fund.readAt)}.`,
     newer.length
-      ? `${newer.length}${newer.length === SIG_LIMIT ? ' or more' : ''} transactions on the fund wallet are newer than the ledger, so they are not classified yet.`
-      : `The ${sigs.length} newest transactions on the fund wallet are all in the ledger.`,
+      ? `${newer.length}${newer.length >= SIG_LIMIT ? ' or more' : ''} transactions on ${where} are newer than the ledger, so they are not classified yet.`
+      : `The ${new Set(sigs.map((s) => s.signature)).size} newest transactions on ${where} are all in the ledger.`,
   ];
   return [missing.length ? 'fails' : newer.length ? 'not-yet' : 'holds', lines];
 }
 
 const PLAN = 'Plan: a Lean proof of the escrow program is in progress; its upgrade authority is removed after review.';
+// What this row cannot read today (public audit P2-6, 12 Dec 2026).
+const NO_ESCROW = 'Mainnet payouts do not use this program: since 12 Dec 2026 each bounty\'s reward sits in its own Token-2022 account, with the payout key approved for exactly that reward. This row does not read those accounts. The public devnet RPC often refuses reads from this server, and then this row shows Not readable right now.';
 export function escrowClaim(facts, cfg = CFG) {
   const { mainnet, devnet } = cfg.escrowProgram;
   if (!mainnet) {
     const where = !facts.exists ? 'no program at that address on devnet now' : facts.authority ? `upgradeable by ${facts.authority}` : 'not upgradeable';
-    return ['not-yet', [`Not on mainnet yet: devnet program ${devnet}, ${where}.`, PLAN]];
+    return ['not-yet', [`Not on mainnet yet: devnet program ${devnet}, ${where}.`, NO_ESCROW, PLAN]];
   }
   if (!facts.exists) return ['fails', [`No program exists at ${mainnet} on mainnet.`]];
   if (!facts.checked) return ['fails', [`${mainnet} is not a program this page reads.`]];
@@ -210,7 +220,7 @@ export function escrowClaim(facts, cfg = CFG) {
 }
 
 // The caps, found by a phrase each and quoted whole from the policy file.
-export const POLICY_CAPS = ['No month spends', 'per listing per month', 'rolling 7 days', 'at least 7 days before'];
+export const POLICY_CAPS = ['No month spends', 'per listing per month', 'rolling 7 days', 'at least 7 days before', 'During the beta period'];
 export function policyClaim(text = FUND_POLICY) {
   const sentences = text.split('\n').map((l) => l.replace(/\*\*|`/g, '').replace(/^(\d+\.|-)\s+/, '')).flatMap((l) => l.split(/(?<=\.)\s+(?=[A-Z])/));
   const found = POLICY_CAPS.map((k) => sentences.find((s) => s.includes(k)));
@@ -242,7 +252,7 @@ async function readAccounts(ctx, addrs) {
 const ROWS = {
   mint: "Nobody can mint more $LDR, freeze anyone's $LDR, change its metadata, or move or tax holders' tokens through a Token-2022 extension.",
   wallet: "Spending from the fund needs several people's approval through a Squads multisig vault.",
-  lock: "The fund's $LDR is locked in a Streamflow contract that nobody can cancel before it unlocks.",
+  lock: "The $LDR the fund bought on 9 and 10 Dec is locked in a Streamflow contract that nobody can cancel before it unlocks. $LDR the fund wallet holds outside the lock is listed below.",
   ledger: 'Every transaction that moves money out of the fund wallet has a written entry in the public ledger.',
   escrow: 'The bounty escrow program runs on mainnet and nobody can change its code.',
   policy: "The fund's caps on spending and payouts are written in its public policy; this row quotes them from that file.",
@@ -259,12 +269,13 @@ export async function readProof(env = {}, { fetchImpl = fetch, now = () => new D
   const dev = contextFor({ fetchImpl, rpcUrl: PUBLIC_RPC.devnet });
   const settle = (p) => p.then((value) => ({ ok: true, value, at: now().toISOString() }), (e) => ({ ok: false, reason: e instanceof UpstreamError ? e.message : 'request failed', at: now().toISOString() }));
   const { vault, multisig } = cfg.fundVault;
-  const addrs = [fund.mint, fund.wallet, cfg.lock.contract, cfg.lock.escrowTokens, ...(vault && multisig ? [vault, multisig] : [])];
+  const addrs = [fund.mint, fund.wallet, cfg.lock.contract, cfg.lock.escrowTokens, ...(vault && multisig ? [vault, multisig] : []), cfg.lock.fundTokens];
   const escrowId = cfg.escrowProgram.mainnet || cfg.escrowProgram.devnet;
   const [a, sf, sigs, esc] = await Promise.all([
     settle(readAccounts(main, addrs)),
     settle(fetchChainFacts(main, STREAMFLOW, { wantHash: false })),
-    settle(rpc(main, 'getSignaturesForAddress', [fund.wallet, { limit: SIG_LIMIT, commitment: 'confirmed' }])),
+    // Payouts and the sponsor's account rent never touch the fund wallet, so the payout sponsor is read too once it is set.
+    settle(Promise.all([fund.wallet, ...(env.X402_FEE_PAYER ? [env.X402_FEE_PAYER] : [])].map((w) => rpc(main, 'getSignaturesForAddress', [w, { limit: SIG_LIMIT, commitment: 'confirmed' }]))).then((l) => (l.every(Array.isArray) ? l.flat() : l))),
     settle(fetchChainFacts(cfg.escrowProgram.mainnet ? main : dev, escrowId, { wantHash: false })),
   ]);
   const slot = a.ok ? a.value.slot : null;
@@ -302,8 +313,8 @@ export async function readProof(env = {}, { fetchImpl = fetch, now = () => new D
   const rows = await Promise.all([
     build('mint', [a], () => mint, { slot, check: check.mint }),
     build('wallet', [a], () => walletClaim(accts, cfg, fund.wallet), { slot, check: check.wallet }),
-    build('lock', [a, sf], () => lockClaim({ escrow: accts[cfg.lock.escrowTokens], contract: accts[cfg.lock.contract], decimals: mint?.[2]?.decimals, streamflow: sf.value, nowMs: now().getTime(), cfg, fund }), { slot, check: check.lock }),
-    build('ledger', [sigs], () => ledgerClaim(sigs.value, fund, spends), { check: check.ledger }),
+    build('lock', [a, sf], () => lockClaim({ escrow: accts[cfg.lock.escrowTokens], contract: accts[cfg.lock.contract], held: accts[cfg.lock.fundTokens], decimals: mint?.[2]?.decimals, streamflow: sf.value, nowMs: now().getTime(), cfg, fund }), { slot, check: check.lock }),
+    build('ledger', [sigs], () => ledgerClaim(sigs.value, fund, spends, env.X402_FEE_PAYER ? 'the fund wallet and the payout sponsor' : 'the fund wallet'), { check: check.ledger }),
     build('escrow', [esc], () => escrowClaim(esc.value, cfg), { cluster: cfg.escrowProgram.mainnet ? 'mainnet-beta' : 'devnet', check: check.escrow }),
     build('policy', [], () => policyClaim(policy), { readAt: null, check: check.policy }),
   ]);
@@ -317,6 +328,7 @@ export async function readProof(env = {}, { fetchImpl = fetch, now = () => new D
       'That the RPC node answered honestly: every chain fact here is what it returned.',
       "What Streamflow's and Squads' programs do: this page reads their accounts, not their code.",
       `Transactions newer than the ledger (${utc(fund.readAt)}) until scripts/fund-ledger.mjs classifies them.`,
+      "Each bounty's reward account and the payout key's allowance on it: payouts use these, and this page does not read them yet.",
     ],
   };
 }
