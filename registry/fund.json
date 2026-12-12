@@ -2,16 +2,16 @@
   "mint": "63SErNtBMa4oM2P2QFFu62YTzuNQCtxwBufH5rLHpump",
   "feePda": "F7rSFefv75yrJhjH5bU27DTqVaKMNzCRwrgsw68cLnN9",
   "wallet": "9tcoiUim24CRXkuNNziNU8S9pF9oANA2uV5Xs1Lu1vQu",
-  "readAt": "2026-12-10T15:02:16.136Z",
-  "walletBalance": 132197561240,
+  "readAt": "2026-12-12T05:07:21.311Z",
+  "walletBalance": 159057183658,
   "totals": {
-    "feesIn": 150508360111,
-    "claimed": 150557499586,
-    "spentOut": 0,
-    "boughtLdr": 18004566480,
+    "feesIn": 185611644459,
+    "claimed": 177570195337,
+    "spentOut": 50159934,
+    "boughtLdr": 18107443716,
     "soldLdr": 0,
     "otherIn": 0,
-    "dustTxs": 3
+    "dustTxs": 4
   },
   "rows": [
     {
@@ -243,6 +243,110 @@
       "failed": false,
       "kind": "claim",
       "lamports": 7517144465
+    },
+    {
+      "sig": "4JTyAs4ZnECtkaGA6NxyaQotTS48D93jSB6ihdm6TkkJn8cpCjpjY7qKSVuneFU9BiyDHUCbVeJTkWUgP7cuhAXP",
+      "time": "2026-12-11T07:40:22.000Z",
+      "failed": false,
+      "kind": "fees-in",
+      "lamports": 27012705751
+    },
+    {
+      "sig": "4v4tRCMZv1Q6z9Sw3hkqiLQd2pyM5r4gnE392QtB7jisCghFdfDY36rxuwZZa1yktazm5kTPgkuRNaDgTCkpCjuM",
+      "time": "2026-12-11T07:50:41.000Z",
+      "failed": false,
+      "kind": "claim",
+      "lamports": 27012695751
+    },
+    {
+      "sig": "5SncZHuFjH2yZ4UXqTJKAgWPYbiwjLV7xbzdLSiNTk5nYAASoE3McN6zgHq3LW6gzyHQLkUsF9HMTZynq2D4zULR",
+      "time": "2026-12-11T07:50:51.000Z",
+      "failed": false,
+      "kind": "dust",
+      "lamports": 1,
+      "from": "9kN8hcTqVbGvyS2fXqbo1E3KNFxLhg3QiPLoKCSkfGjQ"
+    },
+    {
+      "sig": "2bdxVhQEZWxcEtU8ErVucsxJuVHuXZnSCHdtK6cMHkrpUhaH5Q2Vz6Z5Gnk5kG6izKyFEuCcxaFzwBwVExh372of",
+      "time": "2026-12-11T14:17:58.000Z",
+      "failed": false,
+      "kind": "fees-in",
+      "lamports": 8090578597
+    },
+    {
+      "sig": "noxP6aDDiGy5SMJaEsw8KDWzoZN88YwvtyHcRC2CLV4Lrq8qRyu5ZGXMmkrQWvEtwbQWFSuyESbbc4mQoGoCRHF",
+      "time": "2026-12-12T03:54:40.000Z",
+      "failed": false,
+      "kind": "out",
+      "lamports": 50079934,
+      "to": "FLBqDDGmgv3dsbGxepa7jp24jA1s7veURE69XAsVc7op"
+    },
+    {
+      "sig": "3LbEfSykPCKR2SAubkgGmpzu4c4bgrEPvfQ9xTeqRw9Ysn5761FAtLQbBHKTyBNd9qVVthgNHy64YLZQsNPBENBp",
+      "time": "2026-12-12T04:43:00.000Z",
+      "failed": false,
+      "kind": "buy",
+      "lamports": 100113231,
+      "tokens": "34511957939"
+    },
+    {
+      "sig": "c5PyXNTi1h4GNa4Y3HZF59usvsPYvMY8sqtyd7xm6ef8gQbQ7Lhjkvma3BjD7sVKPs6toWv68KkUP5FBvpDTK9z",
+      "time": "2026-12-12T04:43:55.000Z",
+      "failed": false,
+      "kind": "other",
+      "lamports": 0
+    },
+    {
+      "sig": "2SdnQopZF5DeTHbHMS91hjFwx9YNK6TzChDDAgDrj8YdBVvtsM5vb4MznFuiZMuitLW9AETX5TU3aryYnvPpnwzH",
+      "time": "2026-12-12T04:52:10.000Z",
+      "failed": false,
+      "kind": "reward_buy",
+      "lamports": 834475,
+      "tokens": "1000000",
+      "bounty": "b-rehearsal"
+    },
+    {
+      "sig": "55XCRcqsTDDWuWZJA17dnutz4TvhSEZ2YP7EjbaZCSW3AtopoFguPubJZdktcdnGTcd5HV1qVroAGPY6H3JNjqnK",
+      "time": "2026-12-12T04:55:02.000Z",
+      "failed": false,
+      "kind": "sponsor",
+      "lamports": 772350
+    },
+    {
+      "sig": "4pC6AtNdQ47kQpPCu3SMLU2MTwxk168XTFNVC8jdbierV1VDA4VegqqiNxpWRGio1nrVkdD76AvRRmzF1rGYqNXt",
+      "time": "2026-12-12T04:55:04.000Z",
+      "failed": false,
+      "kind": "payout",
+      "lamports": 10001,
+      "tokens": "1000000",
+      "bounty": "b-rehearsal",
+      "payer": "FLBqDDGmgv3dsbGxepa7jp24jA1s7veURE69XAsVc7op"
+    },
+    {
+      "sig": "4taTYair4kvs1wgbxVzpVpc3iwRAaXRrackbtah1WKjquWP7NA4X4s4z6a2tRYPpXXQv68daU7zDDzib7tnNsojG",
+      "time": "2026-12-12T04:57:46.000Z",
+      "failed": false,
+      "kind": "buy",
+      "lamports": 1095055,
+      "tokens": "353859336"
+    },
+    {
+      "sig": "uA7HEm2qznCGuck3xMS8mTQqmkRAdXTYCcmboPPDZG1aHwo6wZbRqZthjACgZVRGYmuxdKmtwU3ngopRKPyW7uR",
+      "time": "2026-12-12T05:01:56.000Z",
+      "failed": false,
+      "kind": "buy",
+      "lamports": 834475,
+      "tokens": "1000000",
+      "bounty": "b-rehearsal"
+    },
+    {
+      "sig": "49DoKxXwLqCcdZ9hEnnp2VeTRpicbnJGkcLAqMAgZq5a7StxdsKRuNUDzJHF6nzyg9Ft3BS7WVeLhH12yxmuvqaA",
+      "time": "2026-12-12T05:02:45.000Z",
+      "failed": false,
+      "kind": "burn",
+      "lamports": 80000,
+      "tokens": "1000000",
+      "bounty": "b-rehearsal"
     }
   ]
 }

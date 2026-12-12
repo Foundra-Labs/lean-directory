@@ -21,6 +21,71 @@
       "kind": "lock",
       "what": "Kay locked 16,879,272.100463 $LDR, all the fund held but 1 raw unit, in a Streamflow contract that neither side can cancel, unlocking 2027-03-30 23:00 UTC. Streamflow then took its fee of 83,976.478111 $LDR from the contract, leaving 16,795,295.622352 locked. Nothing was sold; the SOL paid the contract's rent and fees.",
       "receipt": null
+    },
+    {
+      "sig": "4taTYair4kvs1wgbxVzpVpc3iwRAaXRrackbtah1WKjquWP7NA4X4s4z6a2tRYPpXXQv68daU7zDDzib7tnNsojG",
+      "date": "2026-12-12",
+      "kind": "buy",
+      "bounty": "b-rehearsal",
+      "tokens": "353859336",
+      "what": "Matched buy for b-rehearsal's burn: 353859336 raw $LDR into the fund wallet (tx fund-burn). rehearsal (operational self-test).",
+      "receipt": "077d2116cc8bf4f717e2bcf0ab2c075bd4abfa27bfbbb34d2c66312e65f1b98e"
+    },
+    {
+      "sig": "noxP6aDDiGy5SMJaEsw8KDWzoZN88YwvtyHcRC2CLV4Lrq8qRyu5ZGXMmkrQWvEtwbQWFSuyESbbc4mQoGoCRHF",
+      "date": "2026-12-12",
+      "kind": "out",
+      "bounty": "b-rehearsal",
+      "what": "Sponsor float for the x402 payout rail: 0.05 SOL to the sponsor (fee payer) FLBqDDGmgv3dsbGxepa7jp24jA1s7veURE69XAsVc7op, which pays payout fees and solver account rent. rehearsal (operational self-test).",
+      "receipt": null
+    },
+    {
+      "sig": "3LbEfSykPCKR2SAubkgGmpzu4c4bgrEPvfQ9xTeqRw9Ysn5761FAtLQbBHKTyBNd9qVVthgNHy64YLZQsNPBENBp",
+      "date": "2026-12-12",
+      "kind": "buy",
+      "bounty": "b-rehearsal",
+      "what": "Reward buy for b-rehearsal: about 0.1 SOL of $LDR into the fund wallet. 1 $LDR of it funded the reward; the rest stays in the fund for later bounties. rehearsal (operational self-test).",
+      "receipt": null
+    },
+    {
+      "sig": "2SdnQopZF5DeTHbHMS91hjFwx9YNK6TzChDDAgDrj8YdBVvtsM5vb4MznFuiZMuitLW9AETX5TU3aryYnvPpnwzH",
+      "date": "2026-12-12",
+      "kind": "reward_buy",
+      "bounty": "b-rehearsal",
+      "what": "Opened b-rehearsal: reward account 84Nk9eAMTHNW32qQeURVm5ctB2ZEGEmwXxfgYyKMXCvV created and funded with 1 $LDR, payout key approved for exactly 1 $LDR. rehearsal (operational self-test).",
+      "receipt": null
+    },
+    {
+      "sig": "55XCRcqsTDDWuWZJA17dnutz4TvhSEZ2YP7EjbaZCSW3AtopoFguPubJZdktcdnGTcd5HV1qVroAGPY6H3JNjqnK",
+      "date": "2026-12-12",
+      "kind": "sponsor",
+      "bounty": "b-rehearsal",
+      "what": "The sponsor created the recipient's $LDR account for the b-rehearsal payout (rent). rehearsal (operational self-test).",
+      "receipt": "077d2116cc8bf4f717e2bcf0ab2c075bd4abfa27bfbbb34d2c66312e65f1b98e"
+    },
+    {
+      "sig": "4pC6AtNdQ47kQpPCu3SMLU2MTwxk168XTFNVC8jdbierV1VDA4VegqqiNxpWRGio1nrVkdD76AvRRmzF1rGYqNXt",
+      "date": "2026-12-12",
+      "kind": "payout",
+      "bounty": "b-rehearsal",
+      "what": "x402 payout for b-rehearsal: 1 $LDR to 7MkmneqwSrgyX1a4gVPHpg17hMZMmRniuj8sC2CbzUcy, a wallet the fund controls, with the sponsor as fee payer and memo ldr:b-rehearsal:<proof hash>. rehearsal (operational self-test).",
+      "receipt": "077d2116cc8bf4f717e2bcf0ab2c075bd4abfa27bfbbb34d2c66312e65f1b98e"
+    },
+    {
+      "sig": "uA7HEm2qznCGuck3xMS8mTQqmkRAdXTYCcmboPPDZG1aHwo6wZbRqZthjACgZVRGYmuxdKmtwU3ngopRKPyW7uR",
+      "date": "2026-12-12",
+      "kind": "burn_account",
+      "bounty": "b-rehearsal",
+      "what": "Moved the matched 1 $LDR into the b-rehearsal burn account Az1RoZnJ75TrrpgX2cPHxwPX1uaxeVMeBHnjuErJXmwY (fund-burn). rehearsal (operational self-test).",
+      "receipt": "077d2116cc8bf4f717e2bcf0ab2c075bd4abfa27bfbbb34d2c66312e65f1b98e"
+    },
+    {
+      "sig": "49DoKxXwLqCcdZ9hEnnp2VeTRpicbnJGkcLAqMAgZq5a7StxdsKRuNUDzJHF6nzyg9Ft3BS7WVeLhH12yxmuvqaA",
+      "date": "2026-12-12",
+      "kind": "burn",
+      "bounty": "b-rehearsal",
+      "what": "Burned 1 $LDR matching the b-rehearsal payout and set the burn account's close authority to the incinerator. rehearsal (operational self-test).",
+      "receipt": "077d2116cc8bf4f717e2bcf0ab2c075bd4abfa27bfbbb34d2c66312e65f1b98e"
     }
   ]
 }

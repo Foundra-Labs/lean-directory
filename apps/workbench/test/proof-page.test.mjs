@@ -10,6 +10,7 @@ import {
 } from '../src/proof-page.mjs';
 import { FUND, SPENDS } from '../src/fund-page.mjs';
 import { FUND_POLICY } from '../../../registry/fund-policy.mjs';
+import { needsEntry } from '../../../registry/fund-rules.mjs';
 import { handleApiRequest } from '../src/worker.mjs';
 
 const FIX = JSON.parse(readFileSync(new URL('./fixtures/proof-rpc.json', import.meta.url), 'utf8'));
@@ -261,7 +262,7 @@ test('ledger: new chain transactions are not yet classified; an outgoing row wit
   assert.ok(r.lines.includes('1 transactions on the fund wallet are newer than the ledger, so they are not classified yet.'));
   r = await rowOf('ledger', { edit: withNew(SIG_LIMIT) });
   assert.ok(r.lines.some((l) => l.startsWith(`${SIG_LIMIT} or more transactions`)));
-  const outgoing = FUND.rows.filter((x) => ['buy', 'sell', 'lock', 'out'].includes(x.kind));
+  const outgoing = FUND.rows.filter(needsEntry);
   assert.ok(outgoing.length > 0);
   r = await rowOf('ledger', { extra: { spends: SPENDS.entries.slice(1) } });
   assert.equal(r.status, 'fails');

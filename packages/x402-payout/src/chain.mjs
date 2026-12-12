@@ -97,7 +97,7 @@ export function rpcChain(url) {
     /** The address's recent signatures (newest first, up to 100; failed ones dropped). */
     async signaturesFor(address) { return (await rpc.getSignaturesForAddress(address, { limit: 100, commitment: 'confirmed' }).send()).filter((x) => !x.err).map((x) => x.signature); },
     async txStatus(sig) {
-      const t = await rpc.getTransaction(sig, { commitment: 'confirmed', maxSupportedTransactionVersion: 0, encoding: 'json' }).send();
+      const t = await rpc.getTransaction(sig, { commitment: 'confirmed', maxSupportedTransactionVersion: 1, encoding: 'json' }).send();
       if (!t) return { found: false };
       const m = t.meta;
       const keys = [...t.transaction.message.accountKeys, ...(m.loadedAddresses?.writable ?? []), ...(m.loadedAddresses?.readonly ?? [])];
