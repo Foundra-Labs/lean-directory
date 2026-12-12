@@ -95,5 +95,35 @@
         "proven": 3
       }
     ]
+  },
+  {
+    "slug": "spl-stake-pool",
+    "program": "SPL Stake Pool",
+    "title": "The pool-token maths of SPL Stake Pool, checked against a Lean spec",
+    "spec": "stake-pool",
+    "upstream": {
+      "repository": "https://github.com/solana-program/stake-pool",
+      "commit": "26ca9dd11d4d562703b52383cd18881b37454e69",
+      "commitDate": "2026-12-04",
+      "path": "program/src/state.rs",
+      "license": "Apache-2.0"
+    },
+    "page": "https://lean.directory/studies/spl-stake-pool/",
+    "latest": {
+      "run": "2026-12-04-355322b",
+      "proven": 11,
+      "panics": 0,
+      "beyond": 0,
+      "not-run": 0,
+      "total": 11
+    },
+    "history": [
+      {
+        "run": "2026-12-04-355322b",
+        "date": "2026-12-04",
+        "proverCommit": "355322b",
+        "proven": 11
+      }
+    ]
   }
 ]

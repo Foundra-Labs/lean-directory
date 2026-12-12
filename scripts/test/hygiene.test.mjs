@@ -101,10 +101,11 @@ test('hygieneOf fills what was not measured', () => {
 });
 
 test('the audit program prints an axiom census line per named theorem, read only with the nonce', () => {
+  const hx = (x) => Buffer.from(x).toString('hex');
   assert.match(auditSource(N, ['M']), new RegExp(`LDAX ${N}`));
   const out = [
-    `LDAX ${N} propext,Quot.sound`, `LDAX ${N} -`, `LDAX ${N} Quot.sound,propext`, `LDAX ${'b'.repeat(32)} sorryAx`,
-    `LDAUDIT ${N} theorems=4 named=3`,
+    `LDAX ${N} ${hx('propext')},${hx('Quot.sound')}`, `LDAX ${N} -`, `LDAX ${N} ${hx('Quot.sound')},${hx('propext')}`, `LDAX ${'b'.repeat(32)} sorryAx`,
+    `LDAUDIT ${N} theorems=4 named=3 bad=0 init=0 mods=0 dup=0`,
   ].join('\n');
   assert.deepEqual(parseAudit(out, N).census, [{ axioms: [], theorems: 1 }, { axioms: ['Quot.sound', 'propext'], theorems: 2 }]);
 });

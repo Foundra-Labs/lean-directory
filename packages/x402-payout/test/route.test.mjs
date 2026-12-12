@@ -12,7 +12,7 @@ async function setup({ proofText = 'theorem t : True := trivial\n', served = pro
   const k = await crypto.subtle.generateKey('Ed25519', true, ['sign', 'verify']);
   const pub = Buffer.from(await crypto.subtle.exportKey('raw', k.publicKey)).toString('base64');
   const sha = await sha256Hex(new TextEncoder().encode(proofText));
-  const v = await signVerdict({ bounty: 'b-001', proofSha256: sha, proofUrl: 'https://p.test/Proof.lean', payTo: ADDR, mint: MINT, network: DEVNET, amount: '5000000', decimals: 6, commit: 'b'.repeat(40), checkedAt: '2026-12-10T00:00:00Z', pushedAt: '2026-12-09T23:00:00Z' }, k.privateKey);
+  const v = await signVerdict({ bounty: 'b-001', proofSha256: sha, proofUrl: 'https://p.test/Proof.lean', payTo: ADDR, mint: MINT, network: DEVNET, amount: '5000000', decimals: 6, commit: 'b'.repeat(40), checkedAt: '2026-12-10T00:00:00Z', pushedAt: '2026-12-09T23:00:00Z', accountCreatedAt: '2025-01-01T00:00:00Z', login: 'solver', pr: 7, userId: 4242 }, k.privateKey);
   const calls = [];
   const env = { X402_VERDICTS_URL: 'https://v.test/v.json', X402_CHECKER_PUBKEY: pub, X402_FACILITATOR_URL: 'https://f.test/', X402_FEE_PAYER: FEE, X402_NETWORK: DEVNET };
   const fetchImpl = async (u, init) => {
@@ -29,7 +29,7 @@ async function setup({ proofText = 'theorem t : True := trivial\n', served = pro
 test('verdict: signature binds every field; another key or an edited field fails', async () => {
   const s = await setup();
   assert.equal(await verifyVerdict(s.v, s.pub), true);
-  for (const [f, val] of [['amount', '5000001'], ['payTo', FEE], ['mint', ADDR], ['network', MAINNET], ['bounty', 'b-002'], ['proofUrl', 'https://evil.test/x']]) {
+  for (const [f, val] of [['userId', 4243], ['login', 'other'], ['pr', 8], ['accountCreatedAt', '2026-12-01T00:00:00Z'], ['amount', '5000001'], ['payTo', FEE], ['mint', ADDR], ['network', MAINNET], ['bounty', 'b-002'], ['proofUrl', 'https://evil.test/x']]) {
     assert.equal(await verifyVerdict({ ...s.v, [f]: val }, s.pub), false, f);
   }
   const other = await crypto.subtle.generateKey('Ed25519', true, ['sign', 'verify']);

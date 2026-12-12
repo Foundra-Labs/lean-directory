@@ -5,7 +5,8 @@ run-name: Bounty gate for ${{ github.event.pull_request.title }}
 # and scripts/ from the base branch and reads the pull request only as git objects of its merge ref: changed files,
 # Proof.lean, PAYOUT.txt. Nothing from the pull request is executed and no Lean runs. It requires that the pull request
 # changes exactly bounties/<id>/Proof.lean and bounties/<id>/PAYOUT.txt, and uploads the gate verdict, whose `record`
-# holds the fields the payout rail signs, with pushedAt, pr, userId and login taken from the event payload.
+# holds the fields the payout rail signs: pr, userId and login from the event payload, pushedAt from GitHub's API (the
+# first check suite GitHub created for the head commit in this repository, never the commit's own date), and proofUrl.
 
 on:
   pull_request_target:
@@ -20,6 +21,7 @@ jobs:
     timeout-minutes: 10
     permissions:
       contents: read
+      checks: read
     steps:
       - uses: actions/checkout@v5
         with:
@@ -32,8 +34,6 @@ jobs:
         env:
           PR: ${{ github.event.pull_request.number }}
           HEAD_SHA: ${{ github.event.pull_request.head.sha }}
-          # Set when GitHub delivered this opened/synchronize/reopened event, the same on a re-run: the push time.
-          PUSHED_AT: ${{ github.event.pull_request.updated_at }}
           # The numeric account id is the solver's identity (fair share); a login can be renamed and reused.
           AUTHOR_ID: ${{ github.event.pull_request.user.id }}
           AUTHOR: ${{ github.event.pull_request.user.login }}
@@ -43,9 +43,12 @@ jobs:
           set -euo pipefail
           git fetch --quiet --no-tags --depth 2 origin "+refs/pull/$PR/merge:refs/ldb/merge"
           created="$(gh api "user/$AUTHOR_ID" --jq .created_at)"
+          # When the head commit reached this repository's pull request: GitHub's own check suite time, not the commit date.
+          gh api "repos/$GITHUB_REPOSITORY/commits/$HEAD_SHA/check-suites?per_page=100" > "$RUNNER_TEMP/suites.json"
+          pushed="$(node scripts/check-bounty.mjs pushed-at "$RUNNER_TEMP/suites.json" "$HEAD_SHA")"
           set +e
           node scripts/check-bounty.mjs gate --merge refs/ldb/merge --head-sha "$HEAD_SHA" --pr "$PR" --author-id "$AUTHOR_ID" --author "$AUTHOR" \
-            --author-created "$created" --pushed-at "$PUSHED_AT" --run "$RUN" --out "$RUNNER_TEMP/gate.json" | tee "$RUNNER_TEMP/gate.txt"
+            --author-created "$created" --pushed-at "$pushed" --repo "$GITHUB_REPOSITORY" --run "$RUN" --out "$RUNNER_TEMP/gate.json" | tee "$RUNNER_TEMP/gate.txt"
           status=${PIPESTATUS[0]}
           set -e
           { echo "## Bounty gate"; echo '```'; cat "$RUNNER_TEMP/gate.txt"; echo '```'; } >> "$GITHUB_STEP_SUMMARY"

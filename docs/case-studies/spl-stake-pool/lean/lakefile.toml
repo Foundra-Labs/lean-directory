@@ -1,0 +1,11 @@
+name = "spl_stake_pool_core_lean"
+defaultTargets = ["SplStakePoolCore"]
+
+[[require]]
+name = "aeneas"
+git = "https://github.com/AeneasVerif/aeneas"
+rev = "bdd300bddcc9704c6c46273d38478ed30af1c5f3"
+subDir = "backends/lean"
+
+[[lean_lib]]
+name = "SplStakePoolCore"

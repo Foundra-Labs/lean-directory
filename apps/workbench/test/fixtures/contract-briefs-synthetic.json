@@ -1,0 +1,188 @@
+[
+ {
+  "id": "b-901",
+  "listing": "token-swap-lean",
+  "repo": "https://github.com/augustesirois/token-swap-lean",
+  "commit": "7249bfd344e532e4c4bca34b172120218733837c",
+  "title": "Golden open",
+  "tier": "M",
+  "statement": "import TokenSwap\n\ntheorem TokenSwap.step_lp_share_value_nondecreasing (config : Config) (pool pool' : Pool)\n    (hp : pool.Inv) (hs : Step config pool pool') :\n    pool.effectiveA * pool.effectiveB * (pool'.lpSupply + MINIMUM_LIQUIDITY) ^ 2 ≤\n      pool'.effectiveA * pool'.effectiveB * (pool.lpSupply + MINIMUM_LIQUIDITY) ^ 2 := by\n  sorry",
+  "why": "The existing round-trip theorem bounds one wallet's immediate deposit and withdrawal. This asks whether every successful deposit, withdrawal, swap or fee claim in the Lean model keeps effectiveA × effectiveB / (lpSupply + MINIMUM_LIQUIDITY)² from decreasing.",
+  "reward_sol": 1.5,
+  "status": "open",
+  "opened": "2026-01-02",
+  "claimed_by": null,
+  "pr": null,
+  "receipt": null,
+  "paid_tx": null,
+  "buy_txs": [],
+  "package_dir": ".",
+  "toolchain": "leanprover/lean4:v4.36.0",
+  "reward_ldr": "1500.5",
+  "reward_buy_tx": "5goldenBuyTx",
+  "burn_tx": null,
+  "ci_build_seconds": 41,
+  "heavy_dependencies": [
+   "mathlib"
+  ],
+  "hints": [
+   {
+    "file": "TokenSwap/Program.lean",
+    "line": 65,
+    "name": "depositLiquidity",
+    "note": "first of the four handlers; withdrawLiquidity, swapTokens and claimAdminFees follow in this file"
+   },
+   {
+    "file": "TokenSwap/Proofs/Invariant.lean",
+    "line": 106,
+    "name": "Step",
+    "note": "the step relation the statement quantifies over"
+   },
+   {
+    "file": "TokenSwap/Proofs/Swap.lean",
+    "line": 69,
+    "name": "Pool.Inv",
+    "note": "the pool invariant the statement assumes"
+   },
+   {
+    "file": "TokenSwap/Proofs/Basic.lean",
+    "line": 62,
+    "name": "ok_facts",
+    "note": "the tactic macro the repo uses to unfold a successful handler"
+   },
+   {
+    "file": "A/B.lean",
+    "line": 7,
+    "name": "thing",
+    "note": "n"
+   }
+  ]
+ },
+ {
+  "id": "b-902",
+  "listing": "token-swap-lean",
+  "repo": "https://github.com/augustesirois/token-swap-lean",
+  "commit": "7249bfd344e532e4c4bca34b172120218733837c",
+  "title": "Golden claimed",
+  "tier": "S",
+  "statement": "import TokenSwap\n\ntheorem TokenSwap.step_lp_share_value_nondecreasing (config : Config) (pool pool' : Pool)\n    (hp : pool.Inv) (hs : Step config pool pool') :\n    pool.effectiveA * pool.effectiveB * (pool'.lpSupply + MINIMUM_LIQUIDITY) ^ 2 ≤\n      pool'.effectiveA * pool'.effectiveB * (pool.lpSupply + MINIMUM_LIQUIDITY) ^ 2 := by\n  sorry",
+  "why": "The existing round-trip theorem bounds one wallet's immediate deposit and withdrawal. This asks whether every successful deposit, withdrawal, swap or fee claim in the Lean model keeps effectiveA × effectiveB / (lpSupply + MINIMUM_LIQUIDITY)² from decreasing.",
+  "reward_sol": 1.5,
+  "status": "claimed",
+  "opened": "2026-12-10",
+  "claimed_by": null,
+  "pr": "https://github.com/kaylum54/lean-directory/pull/99",
+  "receipt": null,
+  "paid_tx": null,
+  "buy_txs": [],
+  "package_dir": "sub/dir",
+  "toolchain": "leanprover/lean4:v4.36.0",
+  "reward_ldr": "20",
+  "reward_buy_tx": null,
+  "burn_tx": null,
+  "ci_build_seconds": 29,
+  "heavy_dependencies": [],
+  "hints": [
+   {
+    "file": "TokenSwap/Program.lean",
+    "line": 65,
+    "name": "depositLiquidity",
+    "note": "first of the four handlers; withdrawLiquidity, swapTokens and claimAdminFees follow in this file"
+   },
+   {
+    "file": "TokenSwap/Proofs/Invariant.lean",
+    "line": 106,
+    "name": "Step",
+    "note": "the step relation the statement quantifies over"
+   },
+   {
+    "file": "TokenSwap/Proofs/Swap.lean",
+    "line": 69,
+    "name": "Pool.Inv",
+    "note": "the pool invariant the statement assumes"
+   },
+   {
+    "file": "TokenSwap/Proofs/Basic.lean",
+    "line": 62,
+    "name": "ok_facts",
+    "note": "the tactic macro the repo uses to unfold a successful handler"
+   }
+  ]
+ },
+ {
+  "id": "b-903",
+  "listing": "token-swap-lean",
+  "repo": "https://github.com/augustesirois/token-swap-lean",
+  "commit": "7249bfd344e532e4c4bca34b172120218733837c",
+  "title": "Golden paid",
+  "tier": "M",
+  "statement": "import TokenSwap\n\ntheorem TokenSwap.step_lp_share_value_nondecreasing (config : Config) (pool pool' : Pool)\n    (hp : pool.Inv) (hs : Step config pool pool') :\n    pool.effectiveA * pool.effectiveB * (pool'.lpSupply + MINIMUM_LIQUIDITY) ^ 2 ≤\n      pool'.effectiveA * pool'.effectiveB * (pool.lpSupply + MINIMUM_LIQUIDITY) ^ 2 := by\n  sorry",
+  "why": "The existing round-trip theorem bounds one wallet's immediate deposit and withdrawal. This asks whether every successful deposit, withdrawal, swap or fee claim in the Lean model keeps effectiveA × effectiveB / (lpSupply + MINIMUM_LIQUIDITY)² from decreasing.",
+  "reward_sol": 1.5,
+  "status": "paid",
+  "opened": "2026-12-10",
+  "claimed_by": "someone",
+  "pr": null,
+  "receipt": null,
+  "paid_tx": null,
+  "buy_txs": [],
+  "package_dir": ".",
+  "toolchain": "leanprover/lean4:v4.36.0",
+  "reward_ldr": "5",
+  "reward_buy_tx": "5paid",
+  "burn_tx": null,
+  "ci_build_seconds": null,
+  "heavy_dependencies": null,
+  "hints": [
+   {
+    "file": "TokenSwap/Program.lean",
+    "line": 65,
+    "name": "depositLiquidity",
+    "note": "first of the four handlers; withdrawLiquidity, swapTokens and claimAdminFees follow in this file"
+   },
+   {
+    "file": "TokenSwap/Proofs/Invariant.lean",
+    "line": 106,
+    "name": "Step",
+    "note": "the step relation the statement quantifies over"
+   },
+   {
+    "file": "TokenSwap/Proofs/Swap.lean",
+    "line": 69,
+    "name": "Pool.Inv",
+    "note": "the pool invariant the statement assumes"
+   },
+   {
+    "file": "TokenSwap/Proofs/Basic.lean",
+    "line": 62,
+    "name": "ok_facts",
+    "note": "the tactic macro the repo uses to unfold a successful handler"
+   }
+  ]
+ },
+ {
+  "id": "b-904",
+  "listing": "token-swap-lean",
+  "repo": "https://github.com/augustesirois/token-swap-lean",
+  "commit": "7249bfd344e532e4c4bca34b172120218733837c",
+  "title": "Golden upcoming",
+  "tier": "M",
+  "statement": null,
+  "why": null,
+  "reward_sol": null,
+  "status": "upcoming",
+  "opened": null,
+  "claimed_by": null,
+  "pr": null,
+  "receipt": null,
+  "paid_tx": null,
+  "buy_txs": [],
+  "package_dir": ".",
+  "toolchain": "leanprover/lean4:v4.36.0",
+  "reward_ldr": null,
+  "reward_buy_tx": null,
+  "burn_tx": null,
+  "ci_build_seconds": 29,
+  "heavy_dependencies": []
+ }
+]

@@ -5,7 +5,7 @@ import { spawnSync } from 'node:child_process';
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { homedir, tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
-import { ALLOWED_STANDARD_AXIOMS, assertStandardAxioms, buildProgramsIndex, FORBIDDEN_TOKEN, kernelCheckError, kernelCheckFlags, parseAxiomOutput, staleOutputs, THEOREM_DECL } from '../build-registry.mjs';
+import { ALLOWED_STANDARD_AXIOMS, assertStandardAxioms, buildProgramsIndex, FORBIDDEN_TOKEN, hashable, kernelCheckError, kernelCheckFlags, parseAxiomOutput, staleOutputs, THEOREM_DECL } from '../build-registry.mjs';
 import { AUDIT_POLICY } from '../audit-listing.mjs';
 import { encodeBase58 } from '../../packages/mint-proof/src/index.mjs';
 import { REGISTRY } from '../../registry/index.mjs';
@@ -114,13 +114,15 @@ describe('kernel-check receipts', () => {
 
   // Open item 2: a record names what it checked, under which policy, and is bound to the listing it sits on.
   const listing = { slug: 'x', repository: { owner: 'o', repo: 'r' }, version: 'main', install: { lakeRequire: 'name = "x"\nsubDir = "formal"' } };
-  const cur = (over) => kc({ repo: 'o/r', ref: 'main', subdir: 'formal', toolchain: 'leanprover/lean4:v4.36.0', policy: AUDIT_POLICY, digest: 'd'.repeat(64), exempt: [{ name: 'mathlib', rev: 'e'.repeat(40) }], ...over });
+  const cur = (over) => kc({ repo: 'o/r', ref: 'main', subdir: 'formal', toolchain: 'leanprover/lean4:v4.36.0', policy: AUDIT_POLICY, digest: 'd'.repeat(64), exempt: [], ...over });
   it('a record under the current policy carries its subject, toolchain, digest and trusted packages, and must match its listing', () => {
     assert.equal(kernelCheckError(cur(), listing), null);
     assert.match(kernelCheckError(cur({ digest: undefined }), listing), /digest/);
     for (const toolchain of [undefined, null, '', 'v4.36.0']) assert.match(kernelCheckError(cur({ toolchain }), listing), /toolchain/);
     assert.match(kernelCheckError(cur({ toolchain: undefined, run: null }), listing), /toolchain/);
     assert.match(kernelCheckError(cur({ exempt: [{ name: 'mathlib', rev: 'master' }] }), listing), /exempt/);
+    // policy 3: a trusted package must be on TRUSTED_DEPS at a pinned rev (none are pinned yet)
+    assert.match(kernelCheckError(cur({ exempt: [{ name: 'mathlib', rev: 'e'.repeat(40) }] }), listing), /exempt/);
     assert.match(kernelCheckError(cur({ policy: AUDIT_POLICY + 1 }), listing), /policy/);
     assert.match(kernelCheckError(cur({ repo: 'o/other' }), listing), /o\/other.*o\/r/);
     assert.match(kernelCheckError(cur({ subdir: '' }), listing), /subdir/);
@@ -208,4 +210,10 @@ describe('build-registry --check compares the .mjs outputs too', () => {
       rmSync(dir, { recursive: true, force: true });
     }
   });
+});
+
+it('hashable ignores refresh timestamps and keeps every other field', () => {
+  const t = (at, stars) => ({ slug: 'x', github: { stars, pushedAt: at, indexedAt: at }, kernelCheck: { checkedAt: at, commit: 'abc' } });
+  assert.equal(hashable(t('2026-12-01T00:00:00Z', 3)), hashable(t('2026-12-09T00:00:00Z', 3)));
+  assert.notEqual(hashable(t('2026-12-01T00:00:00Z', 3)), hashable(t('2026-12-01T00:00:00Z', 4)));
 });

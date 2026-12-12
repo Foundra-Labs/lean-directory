@@ -32,7 +32,7 @@ npm test                  # core library: builds and tests everything (needs Lea
 Use this for a Lean 4 project about Solana that lives in its own repository: a model of the SVM, a Rust-to-Lean pipeline, a verified library, a client.
 
 **What gets accepted**
-- The repository is public on GitHub and holds a Lean 4 package with a `lean-toolchain` file of the form `leanprover/lean4:v...`. The package can sit in a subfolder: say which with `subDir` in `install.lakeRequire`.
+- The repository is public on GitHub and holds a Lean 4 package with a `lean-toolchain` file naming a release no older than `leanprover/lean4:v4.29.1` (`MIN_TOOLCHAIN` in `scripts/audit-listing.mjs`), and no `prelude` files. The package can sit in a subfolder: say which with `subDir` in `install.lakeRequire`.
 - The package builds with `lake build` at the version you list.
 - Its licence is MIT, Apache-2.0 or BSD-3-Clause.
 - It relates to Solana: programs, the runtime, serialization, tokens, cryptography Solana uses, or tooling for any of those.

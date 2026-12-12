@@ -30,18 +30,18 @@ export async function makeWorld({ caps = { perBounty: REWARD, perMonth: 10n * RE
   const files = new Map();
   const verdicts = [];
   let passes = 0;
-  async function pass(bounty, text, payTo = solver.address) {
+  async function pass(bounty, text, payTo = solver.address, { userId = 4242, login = 'solver', accountCreatedAt = '2025-01-01T00:00:00Z' } = {}) {
     const pushedAt = new Date(Date.parse('2026-12-10T12:00:00Z') + 60_000 * passes++).toISOString(); // later passes push later
     const proof = new TextEncoder().encode(text);
     const proofSha256 = await sha256Hex(proof);
     const proofUrl = `https://proofs.test/${bounty}/${proofSha256}/Proof.lean`;
     files.set(proofUrl, proof);
-    const v = await signVerdict({ bounty, proofSha256, proofUrl, payTo, mint, network: DEVNET, amount: String(bounties[bounty]?.amount ?? REWARD), decimals: 6, commit: 'a'.repeat(40), checkedAt: '2026-12-10T12:00:00Z', pushedAt }, checker.privateKey);
+    const v = await signVerdict({ bounty, proofSha256, proofUrl, payTo, mint, network: DEVNET, amount: String(bounties[bounty]?.amount ?? REWARD), decimals: 6, commit: 'a'.repeat(40), checkedAt: '2026-12-10T12:00:00Z', pushedAt, accountCreatedAt, login, pr: passes, userId }, checker.privateKey);
     verdicts.push(v);
     return { verdict: v, url: `${ORIGIN}${proofPath(bounty, proofSha256)}`, proofSha256 };
   }
 
-  const facilitator = createFacilitator(litesvmFacilitatorSigner(svm, sponsor), [DEVNET], { asset: mint, payer: payout.address });
+  const facilitator = createFacilitator(litesvmFacilitatorSigner(svm, sponsor), [DEVNET], { asset: mint, payer: payout.address, vault: vault.address });
   const facHttp = facilitatorHandler(facilitator);
   const env = { X402_VERDICTS_URL: 'https://verdicts.test/v.json', X402_CHECKER_PUBKEY: checkerPubkey, X402_FACILITATOR_URL: 'https://facilitator.test', X402_FEE_PAYER: sponsor.address, X402_NETWORK: DEVNET };
   const upstream = async (u, init) => {

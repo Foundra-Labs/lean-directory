@@ -25,7 +25,7 @@
   },
   "install": {
     "cli": "npx lean-solana init share-math",
-    "lakeRequire": "[[require]]\nname = \"share-math\"\ngit = \"https://github.com/kaylum54/lean-directory\"\nsubDir = \"packages/share-math\"\nrev = \"v0.6.0\""
+    "lakeRequire": "[[require]]\nname = \"share-math\"\ngit = \"https://github.com/kaylum54/lean-directory\"\nsubDir = \"packages/share-math\"\nrev = \"c9c1ec5cfde2fbe2616e056b944106e34d95c5a7\""
   },
   "changelog": [
     {

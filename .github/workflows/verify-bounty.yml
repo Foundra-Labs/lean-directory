@@ -11,10 +11,11 @@ run-name: Bounty proof for ${{ github.event.pull_request.title }}
 # - These jobs build under pull_request, so they never hold a base-repository token or secrets; fork runs get a
 #   read-only token. A pull request that edits this workflow or the checker fails the gate, so for one that passes it,
 #   the workflow and scripts in the merge commit are the base branch's.
-# - Nothing here signs. The payout record is signed by a separate trusted step that never runs pull request code: Kay
-#   by hand, or a later workflow_run job on the base branch with the checker key as its only secret. It downloads the
-#   bounty-gate and bounty-verdict artifacts for the same head commit, runs
-#   `node scripts/check-bounty.mjs record gate.json verdict.json` (refuses unless both passed and agree), and signs.
+# - Nothing here signs, and CI never holds the checker key. For the beta, Kay signs on his own machine after reviewing
+#   the pull request: `node scripts/sign-verdict.mjs pr <number> --key <checker key> --reviewed <number>`. It takes
+#   nothing from this run's artifacts: it reads the head commit, solver, push time and the exact files from GitHub's
+#   API, runs the data-only checks again, requires this workflow's audit job to have passed on that commit, and writes
+#   the signed entry to registry/bounty-verdicts.json (docs/bounties/PAYOUTS.md, mainnet runbook).
 #   - target: clones the bounty's repository at its pinned commit, lake builds it (the target's own code runs here, as
 #     in verify-listing), and elaborates the published statement with `sorry` as a reference module. No submission
 #     code runs in this job.

@@ -5,7 +5,7 @@ import FUND from '../../../registry/fund.json' with { type: 'json' };
 import SPENDS from '../../../registry/fund-spends.json' with { type: 'json' };
 import { FUND_POLICY } from '../../../registry/fund-policy.mjs';
 import { BOUNTIES, BETA, TIER, RULES, CLI_PROBE, sol, reward, findBounty, published, bountyFacts, bountyBrief, bountiesIndexMd, bountyNotFoundMd } from '../../../registry/bounties.mjs';
-import { MIN_ACCOUNT_DAYS, LEAN_LEVELS } from './beta-apply.mjs';
+import { MIN_ACCOUNT_DAYS, LEAN_LEVELS, BETA_CLOSED, BETA_CLOSED_MSG } from './beta-apply.mjs';
 import { esc, HTML_HEADERS, ARROW, MARK, CA_BAR, NAV_EXT } from './tool-page.mjs';
 
 export { FUND, SPENDS, BOUNTIES, sol };
@@ -30,7 +30,9 @@ const TOTALS = [
   ['soldLdr', 'SOL received from selling $LDR'],
   ['otherIn', 'Other SOL received'],
 ];
-const KINDS = { 'fees-in': 'Fees accrued', claim: 'Claimed', buy: '$LDR buy', sell: '$LDR sell', lock: '$LDR locked', out: 'Spend', dust: 'Dust', 'in-other': 'Other in', other: 'Other', failed: 'Failed' };
+const KINDS = { 'fees-in': 'Fees accrued', claim: 'Claimed', buy: '$LDR buy', sell: '$LDR sell', lock: '$LDR locked', out: 'Spend', dust: 'Dust', 'in-other': 'Other in', other: 'Other', failed: 'Failed',
+  bounty_account: 'Bounty account opened', reward_buy: 'Bounty reward bought', payout: 'Bounty paid (x402)', burn_account: 'Burn account opened', burn: '$LDR burned',
+  claim_and_out: 'Claimed, with money out', 'in-ldr': '$LDR received' };
 const newestFirst = (rows) => [...rows].sort((a, b) => b.time.localeCompare(a.time));
 
 // Which $LDR buys were for bounties: reward buys and matched buy-and-burn buys are named in registry/bounties.json.
@@ -93,7 +95,7 @@ function markdown(md) {
   return out.join('\n    ');
 }
 
-function page({ path, title, desc, h1, lede, json, nav, body, md, small, status = 200 }) {
+export function page({ path, title, desc, h1, lede, json, nav, body, md, small, status = 200 }) {
   const url = `https://lean.directory${path}`;
   const html = `<!doctype html>
 <html lang="en" data-theme="dark">
@@ -152,19 +154,22 @@ ${CA_BAR}
   return new Response(html, { status, headers: HTML_HEADERS });
 }
 
+/** A ledger row's kind as /fund shows it. */
+export const ledgerKind = (r) => `${KINDS[r.kind] ?? r.kind}${r.purpose ? `, ${BUYS.find(([k]) => k === r.purpose)[1]}` : ''}${r.failed ? ' (failed)' : ''}${r.legs ? `: ${r.legs.map((l) => `${KINDS[l.kind] ?? l.kind} ${l.bounty}`).join('; ')}` : ''}`;
+
 export function renderFundPage(bounties) {
   const f = fundPayload(bounties);
   const split = f.split.map((s) => `<tr><td>${esc(s.bucket)}</td><td>${s.percent}%</td><td class="num">${s.sol} SOL</td><td class="wrap">${esc(s.pays)}</td></tr>`);
-  const ledger = f.rows.map((r) => `<tr><td>${esc(when(r.time).slice(0, -4))}</td><td>${esc(KINDS[r.kind] ?? r.kind)}${r.purpose ? `, ${esc(BUYS.find(([k]) => k === r.purpose)[1])}` : ''}${r.failed ? ' (failed)' : ''}</td><td class="num">${sol(r.lamports)} SOL</td><td>${tx(r.sig)}</td></tr>`);
+  const ledger = f.rows.map((r) => `<tr><td>${esc(when(r.time).slice(0, -4))}</td><td>${esc(ledgerKind(r))}</td><td class="num">${sol(r.lamports)} SOL</td><td>${tx(r.sig)}</td></tr>`);
   const spends = f.spends.map((e) => `<tr><td>${esc(e.date)}</td><td>${esc(e.kind)}</td><td class="wrap">${esc(e.what)}</td><td>${tx(e.sig)}</td><td>${e.receipt ? link(e.receipt, 'Receipt') : 'None'}</td></tr>`);
   return page({
     path: '/fund',
     title: 'Fund · Lean Directory',
     desc: 'The Lean Directory fund: creator fees from $LDR, read from Solana mainnet, with its split, ledger, spends and policy.',
     h1: 'Fund',
-    lede: 'Creator fees from $LDR are claimed into one wallet. This page shows its balance, every transaction, every spend and the policy that governs them, all read from Solana mainnet. It makes no forecast of fees.',
+    lede: 'Creator fees from $LDR are claimed into one wallet. This page shows its balance, every transaction, every spend and the policy that governs them, all read from Solana mainnet. It makes no forecast of fees. Each claim about the fund is checked against the chain on <a href="/proof">/proof</a>.',
     json: '/v1/fund',
-    nav: '<a class="nav-link" href="/bounties">Bounties</a>',
+    nav: '<a class="nav-link" href="/bounties">Bounties</a>\n    <a class="nav-link" href="/proof">Proof</a>',
     body: `<section class="sec" aria-labelledby="bal-h">
     <h2 class="sec-h" id="bal-h">Balance</h2>
     <ul class="tp-facts">
@@ -235,7 +240,7 @@ const histRow = (b) => `<tr><td class="wrap" id="${esc(b.id)}">${esc(b.title)}</
 ].filter(Boolean).join('<br>') || 'None'}</td></tr>`;
 
 // Posts JSON to /v1/beta/apply via /beta.js (script-src 'self'); the hidden `website` field is the honeypot.
-const BETA_FORM = `<section class="sec" id="beta" aria-labelledby="beta-h">
+export const BETA_FORM = `<section class="sec" id="beta" aria-labelledby="beta-h">
     <h2 class="sec-h" id="beta-h">Join the beta</h2>
     <p class="tp-note">The first batch of bounties goes to a small group who can run their agent and compute on them for 2 to 5 days. Answers go to a private list that only the Lean Directory team reads. Your GitHub account must be at least ${MIN_ACCOUNT_DAYS} days old.</p>
     <form class="bf" id="beta-form" novalidate>
@@ -269,8 +274,11 @@ export function renderBountiesPage(data = BOUNTIES) {
     lede: `Each bounty is one property of one listed program at one commit, written as a Lean statement. Each reward is an amount of $LDR that the ${link('/fund', 'fund')} buys when the bounty opens, which fixes it. The first passing proof is paid that amount, and each payout is matched by the fund buying and burning the same amount of $LDR.`,
     json: '/v1/bounties',
     md: '/bounties.md',
-    nav: '<a class="nav-link" href="/fund">Fund</a>',
-    body: `${BETA_FORM}
+    nav: '<a class="nav-link" href="/fund">Fund</a>\n    <a class="nav-link" href="/proof">Proof</a>',
+    body: `${BETA_CLOSED ? `<section class="sec" id="beta" aria-labelledby="beta-h">
+    <h2 class="sec-h" id="beta-h">Beta</h2>
+    <p class="tp-note">${esc(BETA_CLOSED_MSG)}</p>
+  </section>` : BETA_FORM}
   <section class="sec" aria-labelledby="list-h">
     <h2 class="sec-h" id="list-h">Listing bounties</h2>
     <dl class="bt-figs">
@@ -307,7 +315,7 @@ export function renderBountiesPage(data = BOUNTIES) {
   </section>
   <section class="sec" aria-labelledby="agent-h">
     <h2 class="sec-h" id="agent-h">Using an agent</h2>
-    <p class="tp-note">Point it at <a class="mono" href="/bounties.md">/bounties.md</a> or <a class="mono" href="/llms.txt">/llms.txt</a>, or the MCP tools <code>list_bounties</code> and <code>get_bounty</code> at <code>lean.directory/mcp</code>. Each bounty page links its own brief. <code>npx lean-solana bounty check &lt;id&gt;</code> checks a proof on your machine before you submit.</p>
+    <p class="tp-note">Point it at <a class="mono" href="/bounties.md">/bounties.md</a> or <a class="mono" href="/llms.txt">/llms.txt</a>, or the MCP tools <code>list_bounties</code> and <code>get_bounty</code> at <code>lean.directory/mcp</code>. Each bounty page links its own brief. <code>npx lean-solana bounty check &lt;id&gt;</code> checks a proof on your machine before you submit. <a class="mono" href="/v1/proof">/v1/proof</a> reads the fund's claims from the chain, as ${link('/proof', '/proof')} does.</p>
   </section>
   <script src="/beta.js" defer></script>
   <script src="/bounties.js" defer></script>`,
@@ -406,7 +414,7 @@ export async function renderBountyPage(id, data = BOUNTIES) {
   ${isOpen(b) ? `<section class="sec" aria-labelledby="claim-h">
     <h2 class="sec-h" id="claim-h">How to claim</h2>
     ${claimSteps(b.id, b.title)}
-    <p class="tp-note">Check it first: <code>npx lean-solana bounty check ${esc(b.id)}</code>, or by hand with <code>lake env lean Proof.lean</code> and <code>#print axioms ${esc(f.theorem ?? '')}</code>. ${inline(CLI_PROBE)}</p>${BETA ? `
+    <p class="tp-note">Check it first: <code>npx lean-solana bounty check ${esc(b.id)}</code>, or by hand with <code>lake env lean Proof.lean</code> and <code>#print axioms ${esc(f.theorem ?? '')}</code> in a scratch copy of the file (never in Proof.lean: the check rejects <code>#print</code>). ${inline(CLI_PROBE)}</p>${BETA ? `
     <p class="tp-note">${esc(BETA)}</p>` : ''}
     <p class="tp-note">The full rules are in the ${link('/fund#policy-h', 'fund policy')}.</p>
   </section>` : `<section class="sec" aria-labelledby="paid-h">

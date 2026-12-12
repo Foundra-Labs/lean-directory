@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The pool-token maths of SPL Stake Pool, checked against a Lean spec · Lean Directory</title>
+<meta name="description" content="Eleven functions that turn deposits, withdrawals, fees and epoch rewards into pool tokens and lamports, each checked to return without panicking and to compute exactly what a Lean spec says.">
+<meta property="og:title" content="The pool-token maths of SPL Stake Pool, checked against a Lean spec">
+<meta property="og:url" content="https://lean.directory/studies/spl-stake-pool/">
+<meta property="og:image" content="https://lean.directory/og.png">
+<meta property="og:type" content="article">
+<script src="/theme.js"></script>
+<link rel="icon" type="image/svg+xml" href="/mark.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&family=Newsreader:opsz,wght@6..72,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/tokens.css">
+<link rel="stylesheet" href="/styles.css">
+<link rel="stylesheet" href="/studies/studies.css">
+</head>
+<body class="cs">
+<div class="ca-bar" role="note"><b>$LDR</b> CA <code>63SErNtBMa4oM2P2QFFu62YTzuNQCtxwBufH5rLHpump</code> <span>Launched by the community, not by Lean Directory.</span></div>
+<a class="skip" href="#main">Skip to the content</a>
+<header class="band">
+  <nav class="nav" aria-label="Main">
+    <a class="brand" href="/" aria-label="Lean Directory home">
+      <svg class="mark" viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="qed-g" x1="32" y1="41" x2="43" y2="30" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#9945FF"/><stop offset="0.2" stop-color="#8752F3"/><stop offset="0.4" stop-color="#5497D5"/><stop offset="0.6" stop-color="#43B4CA"/><stop offset="0.8" stop-color="#28E0B9"/><stop offset="1" stop-color="#19FB9B"/></linearGradient></defs><path class="b1" pathLength="1" fill="none" stroke="currentColor" stroke-width="4.5" d="M9.25 41V5"/><path class="b2" pathLength="1" fill="none" stroke="currentColor" stroke-width="4.5" d="M7 38.75H25"/><rect class="b3" x="32" y="30" width="11" height="11" fill="url(#qed-g)"/></svg>
+    </a>
+    <span class="nav-gap"></span>
+    <a class="nav-link" href="/studies/">Studies</a>
+    <a class="nav-link" href="/">Lean Directory</a>
+    <a class="nav-link" href="https://x.com/leandirectory" rel="noopener" aria-label="Lean Directory on X">X<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></svg></a>
+    <a class="nav-link" href="https://github.com/kaylum54/lean-directory" rel="noopener" aria-label="Lean Directory on GitHub">GitHub<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></svg></a>
+  </nav>
+  <div class="hero">
+    <h1 class="headline">The pool-token maths of SPL Stake Pool, checked against a Lean spec</h1>
+    <p class="lede">Independent work by Lean Directory. It was not requested or reviewed by SPL Stake Pool, and it is not an audit.</p>
+  </div>
+  <div class="band-rule" aria-hidden="true"></div>
+</header>
+<main class="main" id="main">
+  <section class="sec" aria-labelledby="res-h">
+    <div class="sec-head cs-text">
+      <h2 class="sec-h" id="res-h">Result</h2>
+      <p class="sec-p"><code>lean-solana prove</code> checked 11 functions from <a href="https://github.com/solana-program/stake-pool/tree/26ca9dd11d4d562703b52383cd18881b37454e69/program/src/state.rs">SPL Stake Pool at commit <code>26ca9dd</code></a> (Apache-2.0). On the latest run, <strong>11 are proven</strong>, 0 panic on some input and 0 are beyond what the prover can do today.</p>
+      <p class="sec-p">Each function is proven to return without panicking and to give exactly the Option result of the spec in ShareMath/StakePool.lean (floor or ceiling division and the u64 range check).</p>
+      <p class="sec-p"><svg class="st-bar" viewBox="0 0 100 4" preserveAspectRatio="none" role="img" aria-label="11 proven, 0 panic on some input, 0 beyond the prover"><rect class="st-proven" x="0.00" width="100.00" height="4"/></svg></p>
+    </div>
+    <h3 class="st-h3">By prover version</h3>
+    <ul class="table eps st-hist">
+      <li><div class="row"><span class="c-name mono">355322b</span><span class="c-what">4 Dec 2026, CI Docker runner, commit 355322b. Per-function receipts were not kept for this run</span><span class="c-num"><strong>11</strong> / 11</span></div></li>
+    </ul>
+  </section>
+  <section class="sec" aria-labelledby="proven-h">
+    <div class="sec-head cs-text">
+      <h2 class="sec-h" id="proven-h">Proven</h2>
+      <p class="sec-p">The Lean kernel checked a theorem for each of these, with no <code>sorry</code>.</p>
+    </div>
+    <ul class="table eps">
+      <li><div class="row"><span class="c-name mono">state::<wbr>Fee::<wbr>apply</span><span class="c-what">Returns on every input. Axioms: <code>Classical.choice</code>, <code>Quot.sound</code>, <code>propext</code>.</span></div></li>
+      <li><div class="row"><span class="c-name mono">state::<wbr>StakePool::<wbr>calc_pool_tokens_for_deposit</span><span class="c-what">Returns on every input. Axioms: <code>Classical.choice</code>, <code>Quot.sound</code>, <code>propext</code>.</span></div></li>
+      <li><div class="row"><span class="c-name mono">state::<wbr>StakePool::<wbr>calc_lamports_withdraw_amount</span><span class="c-what">Returns on every input. Axioms: <code>Classical.choice</code>, <code>Quot.sound</code>, <code>propext</code>.</span></div></li>
+      <li><div class="row"><span class="c-name mono">state::<wbr>StakePool::<wbr>calc_pool_tokens_stake_referral_fee</span><span class="c-what">Returns on every input. Axioms: <code>Classical.choice</code>, <code>Quot.sound</code>, <code>propext</code>.</span></div></li>
+      <li><div class="row"><span class="c-name mono">state::<wbr>StakePool::<wbr>calc_pool_tokens_sol_referral_fee</span><span class="c-what">Returns on every input. Axioms: <code>Classical.choice</code>, <code>Quot.sound</code>, <code>propext</code>.</span></div></li>
+      <li><div class="row"><span class="c-name mono">state::<wbr>StakePool::<wbr>calc_pool_tokens_stake_deposit_fee</span><span class="c-what">Returns on every input. Axioms: <code>Classical.choice</code>, <code>Quot.sound</code>, <code>propext</code>.</span></div></li>
+      <li><div class="row"><span class="c-name mono">state::<wbr>StakePool::<wbr>calc_pool_tokens_sol_deposit_fee</span><span class="c-what">Returns on every input. Axioms: <code>Classical.choice</code>, <code>Quot.sound</code>, <code>propext</code>.</span></div></li>
+      <li><div class="row"><span class="c-name mono">state::<wbr>StakePool::<wbr>calc_pool_tokens_stake_withdrawal_fee</span><span class="c-what">Returns on every input. Axioms: <code>Classical.choice</code>, <code>Quot.sound</code>, <code>propext</code>.</span></div></li>
+      <li><div class="row"><span class="c-name mono">state::<wbr>StakePool::<wbr>calc_pool_tokens_sol_withdrawal_fee</span><span class="c-what">Returns on every input. Axioms: <code>Classical.choice</code>, <code>Quot.sound</code>, <code>propext</code>.</span></div></li>
+      <li><div class="row"><span class="c-name mono">state::<wbr>StakePool::<wbr>calc_epoch_fee_amount</span><span class="c-what">Returns on every input. Axioms: <code>Classical.choice</code>, <code>Quot.sound</code>, <code>propext</code>.</span></div></li>
+      <li><div class="row"><span class="c-name mono">state::<wbr>StakePool::<wbr>get_lamports_per_pool_token</span><span class="c-what">Returns on every input. Axioms: <code>Classical.choice</code>, <code>Quot.sound</code>, <code>propext</code>.</span></div></li>
+    </ul>
+  </section>
+
+
+  <section class="sec" aria-labelledby="how-h">
+    <div class="cs-text">
+      <h2 class="sec-h" id="how-h">How the code was prepared</h2>
+      <p class="sec-p">See docs/case-studies/spl-stake-pool/EXTRACTION.md. Method bodies are byte-identical to upstream; the StakePool struct is reduced to the nine fields the methods read.</p>
+      <h2 class="sec-h st-gap" id="trust-h">What is trusted</h2>
+      <ul><li>Charon&#39;s and Aeneas&#39;s translation of the Rust into Lean, Aeneas&#39;s models of u64 and u128 arithmetic, and the four models prove supplies for u64::try_from(u128), the ? operator on Option and Result::ok.</li><li>The spec definitions in ShareMath/StakePool.lean.</li><li>That the extracted crate holds the upstream bytes, as listed in UPSTREAM.json and EXTRACTION.md.</li><li>That the program&#39;s callers pass the fields these functions read.</li></ul>
+      <h2 class="sec-h st-gap" id="not-h">Not covered</h2>
+      <ul><li>Everything in state.rs outside the eleven functions, and all of processor.rs, including fee validation.</li><li>The deployed program. It has no verified build, so nothing links its bytecode to this commit.</li><li>Properties that need caller invariants, such as a fee never exceeding the amount.</li></ul>
+      <h2 class="sec-h st-gap" id="repro-h">How to reproduce</h2>
+      <p class="sec-p">From a checkout of the Lean Directory repository, with the prove toolchain ready (<code>lean-solana prove doctor</code>):</p>
+    </div>
+    <div class="code"><pre class="code-body" tabindex="0" aria-label="Command">node packages/prove/bin/prove.mjs docs/case-studies/spl-stake-pool/crate --spec stake-pool --json</pre></div>
+  </section>
+</main>
+<footer class="foot">
+  <p>Lean Directory is independent and not affiliated with the projects studied here, the Lean FRO or the Solana Foundation. The code studied is SPL Stake Pool's, under the Apache-2.0 licence.</p>
+</footer>
+</body>
+</html>

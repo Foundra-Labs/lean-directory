@@ -138,7 +138,7 @@ function fill() {
 // Our own kernel check of an ecosystem listing, from registry/kernel-checks.json via the index.
 function kernelLine(t) {
   const k = t.kernelCheck;
-  if (!k?.ok) return '';
+  if (!k?.ok || k.reaudit) return ''; // no badge for a record pending re-audit
   const day = new Date(k.checkedAt).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
   const what = `Builds; Lean Directory ran the kernel check at ${k.commit.slice(0, 7)} on ${day}: ${fmt(k.theorems)} theorems, axioms ${k.axioms.join(', ')} only. Third-party, not reviewed.`;
   return `<span class="c-kc" title="${esc(what)}">Builds; kernel check by us</span>`;

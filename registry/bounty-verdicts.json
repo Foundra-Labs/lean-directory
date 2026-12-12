@@ -1,0 +1,24 @@
+{
+  "version": 2,
+  "about": "Checker verdicts signed by Kay after review (scripts/sign-verdict.mjs). The payout agent pays only the policy winner per bounty (rules 3, 8, 10). docs/bounties/PAYOUTS.md",
+  "verdicts": [
+    {
+      "accountCreatedAt": "2000-01-01T00:00:00Z",
+      "amount": "1000000",
+      "bounty": "b-rehearsal",
+      "checkedAt": "2026-12-12T03:56:36Z",
+      "commit": "c9c1ec5cfde2fbe2616e056b944106e34d95c5a7",
+      "decimals": 6,
+      "login": "rehearsal",
+      "mint": "63SErNtBMa4oM2P2QFFu62YTzuNQCtxwBufH5rLHpump",
+      "network": "solana:5eykt4UsFv8P8NJdTREpY1vzqKqZKvdp",
+      "payTo": "7MkmneqwSrgyX1a4gVPHpg17hMZMmRniuj8sC2CbzUcy",
+      "pr": 0,
+      "proofSha256": "077d2116cc8bf4f717e2bcf0ab2c075bd4abfa27bfbbb34d2c66312e65f1b98e",
+      "proofUrl": "https://raw.githubusercontent.com/kaylum54/lean-directory/c9c1ec5cfde2fbe2616e056b944106e34d95c5a7/LICENSE",
+      "pushedAt": "2026-12-12T03:56:36Z",
+      "userId": 0,
+      "sig": "kyOjraZxLH2YikzL3eZS6lu/dD5vEbsdSdw9jVVBAVnlsAF2DnpCmqMlua1J2THfpiSOul86IK0lF9id8UbkBQ=="
+    }
+  ]
+}

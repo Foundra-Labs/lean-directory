@@ -190,7 +190,7 @@ test('tamper: a replayed payment payload is refused and moves nothing', opts, as
   assert.equal(r.status, 402);
   assert.match(decodeHeader(r.headers.get('payment-required')).error, /duplicate_settlement|simulation_failed/);
   // After the facilitator's 120 s cache, the chain itself refuses the same transaction.
-  const fresh = (await import('../src/facilitator.mjs')).createFacilitator((await import('../src/chain.mjs')).litesvmFacilitatorSigner(w.svm, w.sponsor), [verdict.network], { asset: w.mint, payer: w.payout.address });
+  const fresh = (await import('../src/facilitator.mjs')).createFacilitator((await import('../src/chain.mjs')).litesvmFacilitatorSigner(w.svm, w.sponsor), [verdict.network], { asset: w.mint, payer: w.payout.address, vault: w.vault.address });
   const again = await fresh.settle(decodeHeader(header), requirementsFor(verdict, w.sponsor.address));
   assert.equal(again.success, false);
   assert.equal(await balance(w, w.solver.address), REWARD);
@@ -206,7 +206,8 @@ test('tamper: the sponsor pays fees only for the fund payout key, in $LDR, witho
   w.svm.expireBlockhash();
   const req = { ...requirementsFor(verdict, w.sponsor.address), payTo: w.vault.address, amount: '1' };
   const p = await buildPayment({ chain: w.chain, payout: w.solver, rewardAccount: await ataFor(w.solver.address, w.mint), requirements: req, decimals: 6, resource: { url } });
-  assert.equal((await w.facilitator.settle(p, req)).errorReason, 'payer_not_fund_payout_key');
+  // its own account is not b-001's reward account: refused before the payer check (fix check FC03)
+  assert.equal((await w.facilitator.settle(p, req)).errorReason, 'source_not_bounty_reward_account');
   assert.equal((await w.facilitator.settle(p, { ...req, asset: w.sponsor.address })).errorReason, 'outside_fund_policy');
   assert.equal((await w.facilitator.settle(p, { ...req, extra: { ...req.extra, splits: [] } })).errorReason, 'outside_fund_policy');
   assert.equal(await balance(w, w.solver.address), REWARD);
@@ -220,7 +221,7 @@ test('reconcile: a broadcast-but-unconfirmed payout stays pending, then is recor
   const { getSignatureFromTransaction } = await import('@solana/kit');
   const broadcast = [];
   const slow = { ...litesvmFacilitatorSigner(w.svm, w.sponsor), async sendTransaction(b64) { broadcast.push(b64); return getSignatureFromTransaction(decodeWire(b64)); }, async confirmTransaction() { throw new Error('confirmation timed out'); } };
-  const facHttp = facilitatorHandler(createFacilitator(slow, [verdictNet(w)], { asset: w.mint, payer: w.payout.address }));
+  const facHttp = facilitatorHandler(createFacilitator(slow, [verdictNet(w)], { asset: w.mint, payer: w.payout.address, vault: w.vault.address }));
   const upstream = (u, init) => (u.startsWith(w.env.X402_FACILITATOR_URL) ? facHttp(new Request(u, init)) : w.upstream(u, init));
   const agent = createPayoutAgent({ ...w.agentCfg, fetchImpl: (u, init) => handleX402Proof(new Request(u, init), w.env, { fetchImpl: upstream }) });
   const a = await w.pass('b-001', PROOF);

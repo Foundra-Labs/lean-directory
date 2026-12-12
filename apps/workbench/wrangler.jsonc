@@ -12,7 +12,7 @@
     "binding": "ASSETS",
     "not_found_handling": "404-page",
     // Browser navigations (Sec-Fetch-Mode: navigate) are otherwise answered by the asset layer's 404 page.
-    "run_worker_first": ["/v1", "/v1/*", "/mcp", "/api/*", "/tools/*", "/statements", "/statements/", "/programs", "/programs/", "/fund", "/fund/", "/bounties", "/bounties.md", "/bounties/*", "/fund-policy.md"]
+    "run_worker_first": ["/v1", "/v1/*", "/mcp", "/api/*", "/tools/*", "/statements", "/statements/", "/programs", "/programs/", "/fund", "/fund/", "/bounties", "/bounties.md", "/bounties/*", "/fund-policy.md", "/proof", "/proof/", "/x402/*"]
   },
   // SOLANA_RPC_URL is a secret (wrangler secret put SOLANA_RPC_URL), never a var; without it the
   // Worker falls back to the public mainnet endpoint.
@@ -25,6 +25,17 @@
     "PUBLIC_ORIGIN": "https://lean.directory",
     "SOLANA_CLUSTER": "mainnet-beta",
     "OTTERSEC_VERIFY_API_URL": "https://verify.osec.io",
-    "BETA_REPO": "kaylum54/lean-beta-applications"
+    "BETA_REPO": "kaylum54/lean-beta-applications",
+    // x402 bounty payouts (docs/bounties/PAYOUTS.md, mainnet runbook). Both /x402 routes stay off (404) until Kay adds
+    // X402_FEE_PAYER (the sponsor's address), X402_PAYOUT_PUBKEY (the payout key's address) and X402_CHECKER_PUBKEY
+    // (the checker's Ed25519 public key, base64) here and sets the secret: wrangler secret put X402_SPONSOR_KEY
+    // On mainnet they also need "X402_MAINNET": "enabled", which Kay adds at go-live (runbook step 8).
+    "X402_NETWORK": "solana:5eykt4UsFv8P8NJdTREpY1vzqKqZKvdp",
+    "X402_MAINNET": "enabled",
+    "X402_FEE_PAYER": "FLBqDDGmgv3dsbGxepa7jp24jA1s7veURE69XAsVc7op",
+    "X402_PAYOUT_PUBKEY": "CwLyPUQ9A99dg6daK9QK55U55JYdRFc1JFA6uDWsU9Fa",
+    "X402_CHECKER_PUBKEY": "gHHNoOGvMpP0kmJyMFlhaeuvrbcF4rJyLOFk6fdQSZ8=",
+    "X402_FACILITATOR_URL": "https://lean.directory/x402/facilitator",
+    "X402_VERDICTS_URL": "https://raw.githubusercontent.com/kaylum54/lean-directory/main/registry/bounty-verdicts.json"
   }
 }

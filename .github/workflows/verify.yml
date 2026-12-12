@@ -42,12 +42,31 @@ jobs:
 
       # A stale index fails the check on pull requests and on main. check:registry ignores the volatile fields
       # (timestamps and timings), so it only fails when a listing or library changed without a rebuilt index.
+      # Exception: a pull request that changes only registry/ecosystem.json and/or registry/deployed-programs.json is a
+      # listing PR, which registry/CONTRIBUTING-TOOL.md tells not to commit registry/index.*; a maintainer rebuilds after merge.
+      # A failed diff fails the step (bash -e), and an empty diff still runs the check.
       - name: Check the committed registry index matches a fresh kernel-audited build
+        env:
+          EVENT: ${{ github.event_name }}
+          BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
         run: |
+          if [ "$EVENT" = pull_request ]; then
+            files=$(git diff --name-only "$BASE" HEAD)
+            if [ -n "$files" ] && ! grep -qvxE 'registry/(ecosystem|deployed-programs)\.json' <<<"$files"; then
+              echo "Listing-only pull request: registry/index.* is rebuilt by a maintainer after merge (registry/CONTRIBUTING-TOOL.md). Skipping check:registry."
+              exit 0
+            fi
+          fi
           if ! npm run check:registry; then
             echo "::error::STALE: registry/index.json or registry/index.mjs differ from a fresh build. Run 'npm run build:registry' and push the result to this branch."
             exit 1
           fi
 
+      # Each core library's install pin must serve exactly the files its receipt hashes (issue #46).
+      - name: Check core library pins serve the receipted files
+        run: npm run check:pins
+
       - name: Verify Lean 4 builds (0 sorrys) and Node test suites
+        env:
+          LD_AUDIT_LIVE: "1"
         run: npm test

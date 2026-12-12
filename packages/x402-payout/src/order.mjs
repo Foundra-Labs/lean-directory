@@ -4,16 +4,19 @@
 
 export const DEVNET = 'solana:EtWTRABZaYq6iMfeYKouRu166VU2xqa1';
 export const MAINNET = 'solana:5eykt4UsFv8P8NJdTREpY1vzqKqZKvdp';
-export const VERDICT_DOMAIN = 'lean-directory-verdict-v1\n';
+// v2: the solver (GitHub user id, login, account creation time, pull request) is signed too, so the payer can apply
+// the policy's eligibility rules (account age, fair share, the beta cohort) from signed data alone.
+export const VERDICT_DOMAIN = 'lean-directory-verdict-v2\n';
 export const MAX_TIMEOUT_SECONDS = 60;
 
-const BOUNTY_RE = /^b-\d{3}$/;
+// b-rehearsal: Kay's one small mainnet rehearsal through the same path (docs/bounties/PAYOUTS.md).
+const BOUNTY_RE = /^b-(\d{3}|rehearsal)$/;
 const SHA_RE = /^[0-9a-f]{64}$/;
 const ADDR_RE = /^[1-9A-HJ-NP-Za-km-z]{32,44}$/;
 const AMOUNT_RE = /^[1-9]\d{0,19}$/;
 // pushedAt: when the push containing the passing commit reached GitHub (from the push event, not the commit date, which
 // the author sets). Rule 3 orders winners by it.
-const FIELDS = ['amount', 'bounty', 'checkedAt', 'commit', 'decimals', 'mint', 'network', 'payTo', 'proofSha256', 'proofUrl', 'pushedAt'];
+export const FIELDS = ['accountCreatedAt', 'amount', 'bounty', 'checkedAt', 'commit', 'decimals', 'login', 'mint', 'network', 'payTo', 'pr', 'proofSha256', 'proofUrl', 'pushedAt', 'userId'];
 
 /** Throws unless every signed field of a verdict has the right shape. */
 export function checkVerdictShape(v) {
@@ -28,7 +31,11 @@ export function checkVerdictShape(v) {
   if (!Number.isInteger(v.decimals) || v.decimals < 0 || v.decimals > 18) bad('decimals');
   if (typeof v.proofUrl !== 'string' || !/^https:\/\//.test(v.proofUrl)) bad('proofUrl');
   if (!/^[0-9a-f]{40}$/.test(v.commit)) bad('commit');
-  for (const k of ['checkedAt', 'pushedAt']) if (typeof v[k] !== 'string' || Number.isNaN(Date.parse(v[k]))) bad(k);
+  for (const k of ['accountCreatedAt', 'checkedAt', 'pushedAt']) if (typeof v[k] !== 'string' || Number.isNaN(Date.parse(v[k]))) bad(k);
+  // The rehearsal has no pull request or solver account: pr and userId are 0 there and only there.
+  const min = v.bounty === 'b-rehearsal' ? 0 : 1;
+  for (const k of ['pr', 'userId']) if (!Number.isSafeInteger(v[k]) || v[k] < min) bad(k);
+  if (typeof v.login !== 'string' || !/^[A-Za-z0-9-]{1,39}$/.test(v.login)) bad('login');
   return v;
 }
 
@@ -56,8 +63,12 @@ export async function verifyVerdict(v, checkerPubkeyB64) {
   }
 }
 
+/** Mainnet stays off unless the Worker also has X402_MAINNET = "enabled" (Kay sets it at go-live, after preflight). */
+export const mainnetOff = (env) => env.X402_NETWORK === MAINNET && env.X402_MAINNET !== 'enabled';
+
 export const memoFor = (bounty, proofSha256) => `ldr:${bounty}:${proofSha256}`;
-export const proofPath = (bounty, proofSha256) => `/x402/proofs/${bounty}/${proofSha256}`;
+/** The order's URL path. With `pr`, the Worker offers exactly that pull request's signed verdict (a copied hash can have several). */
+export const proofPath = (bounty, proofSha256, pr) => `/x402/proofs/${bounty}/${proofSha256}${pr == null ? '' : `/${pr}`}`;
 
 export function requirementsFor(v, feePayer) {
   return {

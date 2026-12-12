@@ -1,0 +1,42 @@
+{
+  "slug": "spl-stake-pool",
+  "title": "The pool-token maths of SPL Stake Pool, checked against a Lean spec",
+  "program": "SPL Stake Pool",
+  "summary": "Eleven functions that turn deposits, withdrawals, fees and epoch rewards into pool tokens and lamports, each checked to return without panicking and to compute exactly what a Lean spec says.",
+  "upstream": {
+    "repository": "https://github.com/solana-program/stake-pool",
+    "commit": "26ca9dd11d4d562703b52383cd18881b37454e69",
+    "commitDate": "2026-12-04",
+    "path": "program/src/state.rs",
+    "license": "Apache-2.0"
+  },
+  "spec": "stake-pool",
+  "specExplained": "Each function is proven to return without panicking and to give exactly the Option result of the spec in ShareMath/StakePool.lean (floor or ceiling division and the u64 range check).",
+  "extraction": "See docs/case-studies/spl-stake-pool/EXTRACTION.md. Method bodies are byte-identical to upstream; the StakePool struct is reduced to the nine fields the methods read.",
+  "functions": [
+    "state::Fee::apply",
+    "state::StakePool::calc_pool_tokens_for_deposit",
+    "state::StakePool::calc_lamports_withdraw_amount",
+    "state::StakePool::calc_pool_tokens_stake_referral_fee",
+    "state::StakePool::calc_pool_tokens_sol_referral_fee",
+    "state::StakePool::calc_pool_tokens_stake_deposit_fee",
+    "state::StakePool::calc_pool_tokens_sol_deposit_fee",
+    "state::StakePool::calc_pool_tokens_stake_withdrawal_fee",
+    "state::StakePool::calc_pool_tokens_sol_withdrawal_fee",
+    "state::StakePool::calc_epoch_fee_amount",
+    "state::StakePool::get_lamports_per_pool_token"
+  ],
+  "panics": {},
+  "trusted": [
+    "Charon's and Aeneas's translation of the Rust into Lean, Aeneas's models of u64 and u128 arithmetic, and the four models prove supplies for u64::try_from(u128), the ? operator on Option and Result::ok.",
+    "The spec definitions in ShareMath/StakePool.lean.",
+    "That the extracted crate holds the upstream bytes, as listed in UPSTREAM.json and EXTRACTION.md.",
+    "That the program's callers pass the fields these functions read."
+  ],
+  "notCovered": [
+    "Everything in state.rs outside the eleven functions, and all of processor.rs, including fee validation.",
+    "The deployed program. It has no verified build, so nothing links its bytecode to this commit.",
+    "Properties that need caller invariants, such as a fee never exceeding the amount."
+  ],
+  "reproduce": "node packages/prove/bin/prove.mjs docs/case-studies/spl-stake-pool/crate --spec stake-pool --json"
+}

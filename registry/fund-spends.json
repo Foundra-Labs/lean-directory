@@ -19,7 +19,7 @@
       "sig": "29f31CSZPm27f4TEgpQMAMJ6pC4dPNESWQ1dnSUsuiQ5LyjRp2BWZHfD9gDn9GyaX9Y2SuGLE172XXBYi7pjxvm6",
       "date": "2026-12-10",
       "kind": "lock",
-      "what": "Kay locked all 16,879,272 $LDR the fund held in a Streamflow contract for 3 months. Nothing was sold; the SOL paid the contract's rent and fees.",
+      "what": "Kay locked 16,879,272.100463 $LDR, all the fund held but 1 raw unit, in a Streamflow contract that neither side can cancel, unlocking 2027-03-30 23:00 UTC. Streamflow then took its fee of 83,976.478111 $LDR from the contract, leaving 16,795,295.622352 locked. Nothing was sold; the SOL paid the contract's rent and fees.",
       "receipt": null
     }
   ]

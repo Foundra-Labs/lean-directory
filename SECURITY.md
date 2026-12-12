@@ -32,7 +32,15 @@ What is not proven:
 Report a soundness issue in a Lean specification, a mismatch between a Lean model and an on-chain layout, a firewall decoding error, a way to raise a program badge without a CI-reproduced attestation, or a security issue in the CLI, the MCP server or the Worker.
 
 - Do not open a public issue with a working exploit against a live deployment.
-- Report privately with a minimal reproduction (a `.lean` counterexample or a failing test). Use [GitHub private vulnerability reporting](https://github.com/kaylum54/lean-directory/security/advisories/new).
+- Report privately with a minimal reproduction (a `.lean` counterexample or a failing test). Use [GitHub private vulnerability reporting](https://github.com/kaylum54/lean-directory/security/advisories/new). If that is unavailable, open a public issue that asks for a private contact and contains no details, and the maintainer will reply with one.
 - Verified fixes land with a regression test and, where it applies, a mutation file that the Lean kernel rejects.
 
-The site, the API, the MCP server and the CLI never hold private keys, sign transactions or take custody of funds.
+## Funds and keys
+
+The site, the API, the MCP server and the CLI never hold private keys, sign transactions or take custody of funds. The project does hold funds in one place, the fund wallet.
+
+- Fund wallet: `9tcoiUim24CRXkuNNziNU8S9pF9oANA2uV5Xs1Lu1vQu` on Solana mainnet. It receives the $LDR creator fees and pays for proof bounties. It is controlled by one key today, held by the maintainer. A single key is a single point of failure: if it is lost or stolen, the funds are lost. The plan is to move the fund to a Squads multisig vault; until that happens, treat the fund as single-signer. Every balance, claim, buy, payout and burn is read from the chain and listed on `/fund`, and the rules are in `registry/fund-policy.md`.
+- Payout rail: bounty rewards are meant to be paid over x402 by `packages/x402-payout`, from a capped key, once per bounty, only to the address in the winning pull request. It has run on devnet only. Nothing in it signs on mainnet yet, and mainnet use waits on the checklist in `docs/bounties/PAYOUTS.md`.
+- Keys, RPC URLs and API tokens are Worker secrets or local files outside the repository. A leaked secret found in the repository is a vulnerability: report it as below.
+
+Reports about the fund wallet, the payout rail or the bounty checker are in scope, including a way to get paid without a passing proof, to redirect a payout, or to pay one bounty twice.
