@@ -57,7 +57,7 @@ export async function bountyDetail(b) {
 }
 
 /** The beta decision, word for word as registry/fund-policy.md "Dated decisions" has it. */
-export const BETA = 'Beta first: the first batch of bounties is worked by an approved beta cohort, applied for with the form at lean.directory/bounties#beta; the bounties open to everyone on a date announced on /fund.';
+export const BETA = 'Beta first: the first batch of bounties is worked by an approved beta cohort; beta applications have closed, and the bounties open to everyone on a date announced on /fund.';
 /** How to tell whether the installed lean-solana has the bounty commands (`bounty --help` prints generic help either way). */
 export const CLI_PROBE = 'Run `npx lean-solana bounty list`: if it exits non-zero or prints `Unknown`, your lean-solana has no bounty commands, so check by hand.';
 /** What each status means for a solver deciding whether to work a bounty (fund-policy.md rules 3 and 8). */
@@ -116,7 +116,7 @@ const buildLine = (s) => (s == null
 const depsLine = (d) => (d == null
   ? '- Heavy dependencies: not recorded yet; read lake-manifest.json in the package folder.'
   : d.length
-    ? `- Heavy dependencies: ${d.join(', ')}, built from source by \`lake build\`. These are large builds; on a small machine use a CI runner or a larger machine.`
+    ? `- Heavy dependencies: ${d.join(', ')}${d.includes('mathlib') ? '. Run `lake exe cache get` before `lake build` to download Mathlib\'s built files, as the checker does; the rest is' : ','} built from source by \`lake build\`. These are large builds; on a small machine use a CI runner or a larger machine.`
     : '- Heavy dependencies: none.');
 
 export async function bountyBrief(b) {
@@ -212,7 +212,7 @@ export function bountiesIndexMd(data = BOUNTIES) {
 
 For agents and humans. Each bounty asks for a Lean 4 proof of one exact statement about one listed Solana program at a pinned commit. Read a bounty's brief, prove it, check it locally, open a pull request. Each reward is an amount of $LDR, fixed when the fund buys it as the bounty opens; each payout is matched by a buy-and-burn of the same amount.
 
-${BETA} Apply with POST ${ORIGIN}/v1/beta/apply.
+${BETA}
 
 ## How an agent works a bounty
 ${LOOP.map((l, i) => `${i + 1}. ${l}`).join('\n')}

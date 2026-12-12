@@ -392,3 +392,22 @@ test('a closure module with a space in its name fails, and every .olean of an un
 test('auditSource refuses a module name that is not plain, so no file name reaches the Lean source', () => {
   for (const m of ['Dep Evil', '«x»', 'A.`b', 'a\nb', 'A..B', 'x» }]\n#eval 1']) assert.throws(() => auditSource(NONCE, [m]), /not plain/, m);
 });
+
+// A dependency required with subDir (Aeneas: backends/lean) builds under <package>/<subDir>/.lake; Lean must find it.
+test('packageDirs finds a dependency built under its manifest subDir, and ignores a subDir that leaves the package', () => {
+  const repo = mkdtempSync(join(tmpdir(), 'ld-subdir-'));
+  try {
+    mkdirSync(join(repo, '.lake', 'build', 'lib', 'lean'), { recursive: true });
+    const lib = join(repo, '.lake', 'packages', 'aeneas', 'backends', 'lean', '.lake', 'build', 'lib', 'lean');
+    mkdirSync(lib, { recursive: true });
+    mkdirSync(join(repo, '.lake', 'packages', 'evil'), { recursive: true });
+    writeFileSync(join(repo, 'lake-manifest.json'), JSON.stringify({ version: '1.1.0', packages: [
+      { ...git('aeneas', 'https://github.com/AeneasVerif/aeneas'), subDir: 'backends/lean' },
+      { ...git('evil', 'https://github.com/x/evil'), subDir: '../../../..' },
+    ] }));
+    const dirs = packageDirs(repo).map((d) => [d.name, d.dir]);
+    assert.deepEqual(dirs, [[null, join(repo, '.lake', 'build', 'lib', 'lean')], ['aeneas', lib]]);
+  } finally {
+    rmSync(repo, { recursive: true, force: true });
+  }
+});

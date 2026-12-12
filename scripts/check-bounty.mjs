@@ -383,60 +383,91 @@ function moduleDir(dir, module, source, toolchain) {
 }
 
 /** Lean's own version line must name the bounty's toolchain. */
-function leanVersionError(cwd, toolchain) {
-  const r = run(exe('lean'), ['--version'], { cwd, timeoutMin: 5 });
+function leanVersionError(cwd, toolchain, runFn = run) {
+  const r = runFn(exe('lean'), ['--version'], { cwd, timeoutMin: 5 });
   const want = toolchain.replace(/^leanprover\/lean4:v/, '');
   if (r.status !== 0) return { code: 2, reason: `no Lean toolchain: install elan (https://github.com/leanprover/elan), then run this again (${firstError(r.out)})` };
   return r.out.includes(`version ${want}`) ? null : { code: 1, reason: `lean reports "${r.out.trim().split('\n')[0]}", the bounty needs ${toolchain}` };
 }
 
+/** True when the package's lake-manifest.json pins mathlib (directly or through a dependency such as Aeneas). */
+export function usesMathlib(pkg) {
+  const f = join(pkg, 'lake-manifest.json');
+  if (!existsSync(f)) return false;
+  try { return (JSON.parse(readFileSync(f, 'utf8')).packages ?? []).some((p) => p?.name === 'mathlib'); } catch { return false; }
+}
+
 /** (c) Clean clone at the pinned commit, `lake build` of the package and of every module the submission imports,
  *  then the published statement elaborated with `sorry` as its own module. Runs the target repository's code, never
- *  the submission's. Returns { ok, pkg, seconds, reason }. */
-export function stageTarget(b, work, { imports = [], allowFile = false, src = join(work, 'src'), keep = false } = {}) {
+ *  the submission's. Returns { ok, pkg, extra (the submission imports it built), seconds, reason }. */
+export function stageTarget(b, work, { imports = [], allowFile = false, src = join(work, 'src'), keep = false, runFn = run } = {}) {
   const t0 = Date.now();
   const fail = (reason, code = 1) => ({ name: 'build', ok: false, stage: 'target', reason, code });
   const bad = targetError(b, { allowFile });
   if (bad) return fail(bad);
-  const head = () => run('git', ['-C', src, 'rev-parse', 'HEAD'], { timeoutMin: 1 }).out.trim();
-  const dirty = () => run('git', ['-C', src, 'status', '--porcelain', '--untracked-files=all'], { timeoutMin: 2 }).out.trim();
+  const head = () => runFn('git', ['-C', src, 'rev-parse', 'HEAD'], { timeoutMin: 1 }).out.trim();
+  const dirty = () => runFn('git', ['-C', src, 'status', '--porcelain', '--untracked-files=all'], { timeoutMin: 2 }).out.trim();
   // keep: a folder the user owns (`bounty get`) is never deleted; it must already be the clone at the commit.
   if (keep && existsSync(src) && head() !== b.commit) return fail(`${src} exists and is not a clone of ${b.repo} at ${b.commit}; pass another --dir`);
   if (!existsSync(src) || (!keep && (head() !== b.commit || dirty()))) {
     rmSync(src, { recursive: true, force: true });
     const hooks = mkdtempSync(join(tmpdir(), 'ldb-nohooks-'));
-    const c = run('git', ['-c', `core.hooksPath=${hooks}`, 'clone', '--quiet', b.repo, src], { timeoutMin: 15 });
+    const c = runFn('git', ['-c', `core.hooksPath=${hooks}`, 'clone', '--quiet', b.repo, src], { timeoutMin: 15 });
     if (c.status !== 0) return fail(`git clone ${b.repo} failed: ${firstError(c.out)}`);
-    const k = run('git', ['-C', src, '-c', 'advice.detachedHead=false', 'checkout', '--quiet', b.commit, '--'], { timeoutMin: 5 });
+    const k = runFn('git', ['-C', src, '-c', 'advice.detachedHead=false', 'checkout', '--quiet', b.commit, '--'], { timeoutMin: 5 });
     if (k.status !== 0 || head() !== b.commit) return fail(`could not check out ${b.commit}: ${firstError(k.out)}`);
   }
   const pkg = resolve(src, b.package_dir ?? '.');
   if (relative(src, pkg).startsWith('..')) return fail('package_dir leaves the repository');
   const tc = existsSync(join(pkg, 'lean-toolchain')) ? readFileSync(join(pkg, 'lean-toolchain'), 'utf8').trim() : '';
   if (tc !== b.toolchain) return fail(`the package's lean-toolchain is "${tc}", the bounty pins ${b.toolchain}`);
-  const v = leanVersionError(pkg, b.toolchain);
+  const v = leanVersionError(pkg, b.toolchain, runFn);
   if (v) return fail(v.reason, v.code);
-  const lake = run(exe('lake'), ['build'], { cwd: pkg, timeoutMin: 60 });
+  // Mathlib from source takes hours; its oleans come from Mathlib's own cache, as every Mathlib project gets them.
+  if (usesMathlib(pkg)) {
+    const c = runFn(exe('lake'), ['exe', 'cache', 'get'], { cwd: pkg, timeoutMin: 30 });
+    if (c.status !== 0) return fail(`lake exe cache get (the Mathlib cache) failed at ${b.commit}: ${firstError(c.out)}`);
+  }
+  const lake = runFn(exe('lake'), ['build'], { cwd: pkg, timeoutMin: 60 });
   if (lake.status !== 0) return fail(`lake build of the target failed at ${b.commit}: ${firstError(lake.out)}`);
   const core = /^(Init|Lean|Std|Lake)(\.|$)/;
   const extra = [...new Set(imports)].filter((m) => MODULE.test(m) && !core.test(m) && !m.startsWith('LeanDirectoryBounty'));
   for (const m of extra) {
-    const r = run(exe('lake'), ['build', `+${m}`], { cwd: pkg, timeoutMin: 60 });
+    const r = runFn(exe('lake'), ['build', `+${m}`], { cwd: pkg, timeoutMin: 60 });
     if (r.status !== 0) return fail(`import ${m}: lake could not build it in the target package (${firstError(r.out)})`);
   }
   const roots = packageDirs(pkg).map((d) => d.dir);
   const exp = join(work, 'expected');
   moduleDir(exp, EXPECTED_MODULE, `${b.statement}\n`, b.toolchain);
-  const e = run(exe('lean'), ['-o', `${EXPECTED_MODULE}.olean`, `${EXPECTED_MODULE}.lean`], { cwd: exp, leanPath: roots, timeoutMin: 30 });
+  const e = runFn(exe('lean'), ['-o', `${EXPECTED_MODULE}.olean`, `${EXPECTED_MODULE}.lean`], { cwd: exp, leanPath: roots, timeoutMin: 30 });
   if (e.status !== 0 || !existsSync(join(exp, `${EXPECTED_MODULE}.olean`))) return fail(`the published statement does not elaborate at the pinned commit (a broken bounty, tell the fund): ${firstError(e.out)}`);
-  return { name: 'build', ok: true, stage: 'target', pkg, seconds: Math.round((Date.now() - t0) / 1000) };
+  return { name: 'build', ok: true, stage: 'target', pkg, extra, seconds: Math.round((Date.now() - t0) / 1000) };
 }
 
-/** Copy of a built target holding only what Lean reads (every package's lib/lean, the manifest and the toolchain pin)
- *  in the layout packageDirs reads, for the CI artifact. */
-export function exportTarget(pkg, out) {
+export const CLOSURE_LEAN = join(ROOT, 'scripts', 'bounty-closure.lean');
+// What Lean reads to import a module: the module system splits an .olean in three and keeps compiled IR in .ir with
+// its .ir.sig. Without the .ir.sig an imported initializer (Aeneas.Std.Global's) is an unknown declaration.
+const LEAN_READS = ['.olean', '.olean.server', '.olean.private', '.ir', '.ir.sig'];
+
+/** Copy of a built target for the CI artifact, in the layout packageDirs reads: the manifest, the toolchain pin and,
+ *  for each module in the import closure of `modules` (the statement's and the submission's imports, found by
+ *  scripts/bounty-closure.lean), the files Lean reads. A whole Mathlib build is about 6.5 GB; the closure of an
+ *  Aeneas target is about 1.3 GB, so the artifact fits the runner's disk and the proof and audit jobs download less. */
+export function exportTarget(pkg, out, modules, { runFn = run } = {}) {
   rmSync(out, { recursive: true, force: true });
-  for (const d of packageDirs(pkg)) cpSync(d.dir, join(out, relative(pkg, d.dir)), { recursive: true });
+  const dirs = packageDirs(pkg).map((d) => d.dir);
+  const r = runFn(exe('lean'), ['--run', CLOSURE_LEAN, [...new Set(modules)].join(','), ...dirs], { cwd: pkg, timeoutMin: 30 });
+  const lines = r.out.split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
+  if (r.status !== 0 || lines.at(-1) !== 'DONE') throw new Error(`could not list the target's import closure: ${firstError(r.out)}`);
+  for (const f of lines.slice(0, -1)) {
+    const olean = resolve(f);
+    const d = dirs.find((x) => !relative(x, olean).startsWith('..') && !isAbsolute(relative(x, olean)));
+    if (!d || !olean.endsWith('.olean')) throw new Error(`the import closure lists ${f}, outside the target's packages`);
+    for (const ext of LEAN_READS) {
+      const src = olean.slice(0, -'.olean'.length) + ext;
+      if (existsSync(src)) { mkdirSync(dirname(join(out, relative(pkg, src))), { recursive: true }); cpSync(src, join(out, relative(pkg, src))); }
+    }
+  }
   for (const f of ['lean-toolchain', 'lake-manifest.json']) if (existsSync(join(pkg, f))) cpSync(join(pkg, f), join(out, f));
 }
 
@@ -771,7 +802,8 @@ export async function main(argv) {
     const work = resolve(f.work);
     if (pos[1] === 'target') {
       const t = stageTarget(b, work, { imports: leanImports(stripLean(sub.proofText)).modules });
-      if (t.ok) exportTarget(t.pkg, join(work, 'out', 'target'));
+      if (t.ok) exportTarget(t.pkg, join(work, 'out', 'target'), [...parseStatement(b.statement).imports, ...t.extra]);
+      delete t.extra;
       if (t.ok) cpSync(join(work, 'expected'), join(work, 'out', 'expected'), { recursive: true });
       return emit(verdict(b, [t], { stage: 'target' }), f);
     }

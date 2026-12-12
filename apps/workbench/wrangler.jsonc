@@ -26,10 +26,10 @@
     "SOLANA_CLUSTER": "mainnet-beta",
     "OTTERSEC_VERIFY_API_URL": "https://verify.osec.io",
     "BETA_REPO": "kaylum54/lean-beta-applications",
-    // x402 bounty payouts (docs/bounties/PAYOUTS.md, mainnet runbook). Both /x402 routes stay off (404) until Kay adds
+    // x402 bounty payouts (docs/bounties/PAYOUTS.md). Both /x402 routes stay off (404) until Kay adds
     // X402_FEE_PAYER (the sponsor's address), X402_PAYOUT_PUBKEY (the payout key's address) and X402_CHECKER_PUBKEY
     // (the checker's Ed25519 public key, base64) here and sets the secret: wrangler secret put X402_SPONSOR_KEY
-    // On mainnet they also need "X402_MAINNET": "enabled", which Kay adds at go-live (runbook step 8).
+    // On mainnet they also need "X402_MAINNET": "enabled", set at go-live on 12 Dec 2026.
     "X402_NETWORK": "solana:5eykt4UsFv8P8NJdTREpY1vzqKqZKvdp",
     "X402_MAINNET": "enabled",
     "X402_FEE_PAYER": "FLBqDDGmgv3dsbGxepa7jp24jA1s7veURE69XAsVc7op",

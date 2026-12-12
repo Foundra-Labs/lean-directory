@@ -12,7 +12,7 @@ import { spawnSync } from 'node:child_process';
 import { createHash, randomBytes } from 'node:crypto';
 import { existsSync, mkdtempSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import { homedir, tmpdir } from 'node:os';
-import { delimiter, join, relative, resolve } from 'node:path';
+import { delimiter, isAbsolute, join, relative, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { kernelReplay } from '../packages/prove/src/check-stage.mjs';
 
@@ -222,7 +222,10 @@ export function packageDirs(repo, trustedDeps = TRUSTED_DEPS) {
   const pk = join(repo, '.lake', 'packages');
   if (existsSync(pk)) for (const name of readdirSync(pk).sort()) {
     const p = manifest.find((x) => x.name === name);
-    const dir = join(pk, name, '.lake', 'build', 'lib', 'lean');
+    // A package required with subDir (Aeneas: backends/lean) builds under <package>/<subDir>/.lake.
+    const sub = p?.subDir ?? '';
+    if (typeof sub !== 'string' || isAbsolute(sub) || /\\|(^|\/)\.\.(\/|$)|^[A-Za-z]:/.test(sub)) continue;
+    const dir = join(pk, name, sub, '.lake', 'build', 'lib', 'lean');
     const t = Object.hasOwn(trustedDeps, name) ? trustedDeps[name] : null;
     const pin = t && p?.type === 'git' && /^[0-9a-f]{40}$/.test(p.rev ?? '') && repoUrl(p.url) === t.url.toLowerCase() && Object.hasOwn(t.pins, p.rev) ? t.pins[p.rev] : null;
     out.push({ name, dir, trusted: pin && existsSync(dir) && oleanDigest(dir) === pin ? { name, rev: p.rev } : null });

@@ -58,7 +58,7 @@ test('SECURITY.md names the fund wallet the registry records, and the files it p
   const wallet = JSON.parse(read('registry/fund.json')).wallet;
   assert.ok(SECURITY.includes(`\`${wallet}\``), 'wallet address in SECURITY.md');
   for (const rel of ['docs/bounties/PAYOUTS.md', 'registry/fund-policy.md', 'packages/x402-payout']) assert.ok(existsSync(join(ROOT, rel)), rel);
-  assert.match(SECURITY, /devnet only/);
+  assert.match(SECURITY, /one mainnet payment: the 12 Dec 2026 self-test `b-rehearsal`/);
 });
 
 test('every case study under studies/ is listed in studies.json, linked from /studies/ and has its page', () => {

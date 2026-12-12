@@ -152,6 +152,23 @@ test("each payout step is its own kind, from the bounty accounts' own balance ch
   const t = totals(rows);
   assert.equal(t.spentOut, 1_985_880 * 2 + 5000);
   assert.equal(t.boughtLdr, 10_000);
+  // fund-burn on mainnet creates the burn account and moves the vault's own $LDR into it in one transaction: that buys
+  // nothing (the swap is its own row), so it is burn_account, not a buy (public audit P2-1, uA7HEm2q, 12 Dec 2026)
+  const fundBurn = classify(T([FUND.wallet, VAULT_ATA, B], [1e9, 2e6, 0], [1e9 - 1_985_880, 2e6, 1_980_880], [bal(1, "700")], [bal(1, "200"), bal(2, "500")]), f);
+  assert.deepEqual([fundBurn.kind, fundBurn.tokens, fundBurn.lamports, fundBurn.bounty], ["burn_account", "500", 1_985_880, "b-001"]);
+  // mainnet tx open likewise creates the reward account and moves the vault's own $LDR into it: no buy (Neon F4), so
+  // its SOL is rent and fee spent, never counted as SOL used to buy $LDR
+  const open = classify(T([FUND.wallet, VAULT_ATA, R], [1e9, 2e6, 0], [1e9 - 1_985_880, 2e6, 1_980_880], [bal(1, "700")], [bal(1, "200"), bal(2, "500")]), f);
+  assert.deepEqual([open.kind, open.tokens, open.lamports, open.bounty], ["bounty_account", "500", 1_985_880, "b-001"]);
+  assert.equal(totals([open]).boughtLdr, 0);
+  // anyone may send $LDR to a public bounty account; with the fund wallet not in the transaction that is money in,
+  // not a buy that needs a spends entry (Neon F8)
+  const dust = classify(T([Y, "YAta11111", R], [1e9, 2e6, 2e6], [1e9 - 5000, 2e6, 2e6], [bal(1, "9", Y), bal(2, "0")], [bal(1, "8", Y), bal(2, "1")]), f);
+  assert.equal(dust.kind, "in-ldr");
+  assert.equal(unexplained([dust], []).length, 0);
+  // a degraded RPC answer is refused, never written as a 1970 row (Neon F14)
+  assert.throws(() => classify({ ...tx([FUND.wallet], [1], [1]), meta: null }, f), /no meta or block time/);
+  assert.throws(() => classify({ ...tx([FUND.wallet], [1], [1]), blockTime: null }, f), /no meta or block time/);
   // without the bounty accounts (the old wallet-only scan) the reward buy is just a fee paid out
   assert.equal(classify(T([FUND.wallet, VAULT_ATA, R], [1e9, 2e6, 2e6], [1e9 - 5000, 2e6, 2e6], [bal(1, "700"), bal(2, "0")], [bal(1, "200"), bal(2, "500")])).kind, "out");
 });

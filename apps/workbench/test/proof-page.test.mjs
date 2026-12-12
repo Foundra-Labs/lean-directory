@@ -88,6 +88,28 @@ test('the lock row\'s figures come from the account bytes, not from text', async
   assert.ok(lock.lines.some((l) => l.includes(STREAMFLOW) && /upgrade authority \w+ can change/.test(l)));
 });
 
+test('the lock row says what is locked and shows the $LDR the fund wallet holds outside the lock, from its own account', async () => {
+  // Catches: public audit P1-4 (12 Dec 2026): "The fund's $LDR is locked" held while the wallet had unlocked $LDR.
+  const lock = await rowOf('lock');
+  assert.match(lock.claim, /^The \$LDR the fund bought on 9 and 10 Dec is locked/);
+  const decimals = recordedBytes(FUND.mint)[44];
+  const held = recordedBytes(CFG.lock.fundTokens).readBigUInt64LE(64);
+  assert.ok(held > 0n);
+  assert.ok(lock.lines.includes(`Not locked: the fund wallet's own $LDR account ${CFG.lock.fundTokens} holds ${units(held, decimals)} $LDR, bought after the lock for bounty rewards and the matching burns (policy rules 4 and 5). It can be spent by the fund wallet's key.`));
+  assert.equal(lock.status, 'holds', 'the narrowed claim still holds');
+  const gone = await rowOf('lock', { edit: editAccount(CFG.lock.fundTokens, null) });
+  assert.ok(gone.lines.some((l) => l.startsWith(`Not locked: the fund wallet's $LDR account ${CFG.lock.fundTokens} does not exist`)));
+  const other = await rowOf('lock', { edit: editAccount(CFG.lock.fundTokens, (b) => b.fill(3, 32, 64)) });
+  assert.ok(other.lines.some((l) => l.includes('is not the fund wallet\'s $LDR account')));
+});
+
+test('the escrow row says payouts do not use the escrow program and that it does not read the reward accounts', async () => {
+  // Catches: public audit P2-6: the row read a devnet program that payouts no longer use and said nothing about it.
+  const escrow = await rowOf('escrow');
+  assert.ok(escrow.lines.some((l) => l.startsWith('Mainnet payouts do not use this program') && l.includes('This row does not read those accounts.')));
+  assert.ok((await read()).notChecked.some((l) => l.startsWith("Each bounty's reward account")));
+});
+
 test('decodeStreamflow\'s offsets are anchored by the real lock: sender, mint, escrow, creation time and deposit all match the chain', () => {
   const b = recordedBytes(CFG.lock.contract);
   const c = decodeStreamflow(new Uint8Array(b));
@@ -254,6 +276,22 @@ test('lock: a short contract account does not decode, so it is unreadable and ne
 // ---------------------------------------------------------------------------------------------
 // Row 4: the ledger
 
+test('ledger: with a payout sponsor set, its transactions are checked too (payouts never touch the fund wallet)', async () => {
+  // Catches: Neon F3 (12 Dec 2026): a payout or sponsor spend newer than the ledger left the row at Holds.
+  const SPONSOR = 'FLBqDDGmgv3dsbGxepa7jp24jA1s7veURE69XAsVc7op';
+  const base = chain();
+  const fetchImpl = async (url, init) => {
+    const req = JSON.parse(init.body);
+    if (req.method === 'getSignaturesForAddress' && req.params[0] === SPONSOR) return Response.json({ jsonrpc: '2.0', id: 1, result: [{ signature: 'sponsorNew', slot: 1, err: null, blockTime: 1 }] });
+    return base(url, init);
+  };
+  const p = await readProof({ X402_FEE_PAYER: SPONSOR }, { now: NOW, fetchImpl });
+  const r = p.rows.find((x) => x.id === 'ledger');
+  assert.equal(r.status, 'not-yet');
+  assert.ok(r.lines.some((l) => l === '1 transactions on the fund wallet and the payout sponsor are newer than the ledger, so they are not classified yet.'), r.lines.join(' | '));
+  assert.equal((await read()).rows.find((x) => x.id === 'ledger').status, 'holds', 'without a sponsor the wallet alone is read');
+});
+
 test('ledger: new chain transactions are not yet classified; an outgoing row without an entry does not hold', async () => {
   const sig = (s) => ({ signature: s, slot: 1, err: null, blockTime: 1, confirmationStatus: 'finalized', memo: null });
   const withNew = (n) => (body, req) => { if (req.method === 'getSignaturesForAddress') body.result = [...Array.from({ length: n }, (_, i) => sig(`new${i}`)), ...body.result].slice(0, SIG_LIMIT); };
@@ -298,9 +336,10 @@ test('policy: every cap is quoted whole from registry/fund-policy.md', () => {
   assert.equal(quotes.length, POLICY_CAPS.length);
   const plain = FUND_POLICY.replace(/\*\*|`/g, '');
   for (const q of quotes) assert.ok(plain.includes(q), q);
-  for (const s of ['25% of the balance outside the reserve', 'At most 2 bounties per listing per month', 'at most 3 bounties in any rolling 7 days', 'at least 7 days before it applies']) {
+  for (const s of ['25% of the balance outside the reserve', 'At most 2 bounties per listing per month', 'at most 3 bounties in any rolling 7 days', 'at least 7 days before it applies', 'a change applies when it is published here and on /fund']) {
     assert.ok(quotes.some((q) => q.includes(s)), s);
   }
+  assert.ok(quotes.some((q) => q.includes('at most 4 per program per month on the core track')));
   const [gone] = policyClaim(FUND_POLICY.replace('No month spends', 'Each month spends'));
   assert.equal(gone, 'fails');
 });

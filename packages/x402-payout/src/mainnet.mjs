@@ -1,4 +1,4 @@
-// Lean Directory bounty payouts on Solana mainnet: Kay's side of docs/bounties/PAYOUTS.md ("Mainnet runbook").
+// Lean Directory bounty payouts on Solana mainnet: Kay's side of docs/bounties/PAYOUTS.md ("Mainnet"); the step-by-step runbook is private.
 // Nothing here holds or reads the fund wallet's key. Every step the vault (fund wallet) must sign is printed as an
 // unsigned transaction for Kay's wallet; every other subcommand only reads the chain, except `pay` and `reconcile`,
 // which Kay runs with the payout key (a delegate on the reward account, no SOL) and the sponsor key (pays the solver's
@@ -14,7 +14,7 @@
 //   node scripts/x402-mainnet.mjs reconcile <bounty> --payout-key <file> --sponsor-key <file>
 //
 // Needs packages/x402-payout's own install (cd packages/x402-payout && npm install --workspaces=false).
-// Settings: the X402_* vars in apps/workbench/wrangler.jsonc (public keys) and ops/x402/mainnet.json (caps, state file).
+// Settings: the X402_* vars in apps/workbench/wrangler.jsonc (public keys) and the agent settings file (mainnet.json) (caps, state file).
 // RPC: SOLANA_RPC_URL, or the public endpoint fund-ledger.mjs uses.
 import { existsSync, mkdirSync, readFileSync, writeFileSync, renameSync } from 'node:fs';
 import { homedir } from 'node:os';
@@ -105,7 +105,7 @@ export function rewardOf(s, id) {
 export async function paidAmount(chain, s, bounty) {
   const st = s.state && existsSync(s.state) ? JSON.parse(readFileSync(s.state, 'utf8')) : null;
   const p = st?.paid?.[bounty];
-  if (!p?.sig) throw new Error(`${bounty} has no confirmed payout in ${s.state ?? 'the agent state (state in ops/x402/mainnet.json)'}: the matching burn follows the payout (fund policy rule 5); run pay, or reconcile if it is pending`);
+  if (!p?.sig) throw new Error(`${bounty} has no confirmed payout in ${s.state ?? 'the agent state (state in the agent settings file (mainnet.json))'}: the matching burn follows the payout (fund policy rule 5); run pay, or reconcile if it is pending`);
   const tx = await chain.txStatus(p.sig);
   const ra = await rewardAccountFor(s.vault, bounty);
   const moved = tx.tokenBalances?.find((x) => x.address === ra && x.mint === s.mint);
@@ -120,8 +120,8 @@ export const stepAmount = (chain, s, step, bounty) => (step === 'fund-burn' || s
 
 export const missingSettings = (s) => [
   ['X402_FEE_PAYER (wrangler.jsonc)', s.sponsor], ['X402_PAYOUT_PUBKEY (wrangler.jsonc)', s.payout], ['X402_CHECKER_PUBKEY (wrangler.jsonc)', s.checkerPubkey],
-  ['X402_VERDICTS_URL (wrangler.jsonc)', s.verdictsUrl], ['caps.perBounty (ops/x402/mainnet.json)', s.caps.perBounty], ['caps.perMonth (ops/x402/mainnet.json)', s.caps.perMonth],
-  ['state (ops/x402/mainnet.json)', s.state],
+  ['X402_VERDICTS_URL (wrangler.jsonc)', s.verdictsUrl], ['caps.perBounty (the agent settings file (mainnet.json))', s.caps.perBounty], ['caps.perMonth (the agent settings file (mainnet.json))', s.caps.perMonth],
+  ['state (the agent settings file (mainnet.json))', s.state],
 ].filter(([, v]) => v == null || v === '').map(([k]) => k);
 
 // ---------------------------------------------------------------- unsigned vault transactions
@@ -180,11 +180,13 @@ export async function matchedBuy(chain, { spends, ...o }) {
 }
 async function reserveFills(chain, { bounty, vault = VAULT, mint = LDR_MINT, amount, bought = [], spends, swapPrograms = SWAP_PROGRAMS }) {
   const ledger = JSON.parse(readFileSync(spends, 'utf8'));
-  const mine = ledger.entries.filter((e) => e.kind === 'buy' && e.bounty === bounty).map((e) => e.sig);
+  // Only fills reserved for this burn (purpose "burn"); a reward buy recorded for the same bounty is not one (Neon F1).
+  const isFill = (e) => e.kind === 'buy' && e.bounty === bounty && e.purpose === 'burn';
+  const mine = ledger.entries.filter(isFill).map((e) => e.sig);
   const fills = [];
   for (const sig of new Set([...mine, ...bought])) {
     const e = ledger.entries.find((x) => x.sig === sig);
-    if (e && !(e.kind === 'buy' && e.bounty === bounty)) throw new Error(`--bought ${sig} is already used: registry/fund-spends.json records it as ${e.kind}${e.bounty ? ` for ${e.bounty}` : ''}, and one buy backs one bounty's burn (fund policy rule 5)${e.bounty ? '' : `; if it was bought for this burn, add "bounty": "${bounty}" to that entry`}`);
+    if (e && !isFill(e)) throw new Error(`--bought ${sig} is already used: registry/fund-spends.json records it as ${e.kind}${e.bounty ? ` for ${e.bounty}` : ''}, and one buy backs one bounty's burn (fund policy rule 5)${e.kind === 'buy' && !e.bounty ? `; if it was bought for this burn, add "bounty": "${bounty}" and "purpose": "burn" to that entry` : ''}`);
     fills.push({ sig, got: await boughtBy(chain, sig, { vault, mint, swapPrograms }), recorded: !!e });
   }
   const got = fills.reduce((n, x) => n + x.got, 0n);
@@ -194,7 +196,7 @@ async function reserveFills(chain, { bounty, vault = VAULT, mint = LDR_MINT, amo
   const fresh = fills.filter((x) => !x.recorded);
   if (fresh.length) {
     const date = new Date().toISOString().slice(0, 10);
-    ledger.entries.push(...fresh.map((x) => ({ sig: x.sig, date, kind: 'buy', bounty, tokens: String(x.got), what: `Matched buy for ${bounty}'s burn: ${x.got} raw $LDR into the fund wallet (tx fund-burn).`, receipt: null })));
+    ledger.entries.push(...fresh.map((x) => ({ sig: x.sig, date, kind: 'buy', bounty, purpose: 'burn', tokens: String(x.got), what: `Matched buy for ${bounty}'s burn: a swap that bought ${x.got} raw $LDR into the fund wallet.`, receipt: null })));
     writeFileSync(`${spends}.tmp`, `${JSON.stringify(ledger, null, 2)}\n`);
     renameSync(`${spends}.tmp`, spends);
   }
@@ -424,7 +426,7 @@ export async function main(argv) {
       'Unsigned. Sign it in the fund wallet within about a minute (the blockhash expires), or re-run for a fresh one.',
       `base64 (wire transaction):\n${tx.base64}`,
       `base58 (message, for an import such as Squads "import transaction"):\n${tx.base58}`,
-      `After it lands: node scripts/x402-mainnet.mjs ${step === 'open' ? `plan` : step === 'fund-burn' ? `tx burn ${bounty}` : 'plan'}. Keep the signature; the ledger steps are in docs/bounties/PAYOUTS.md (Mainnet runbook, step 10).`,
+      `After it lands: node scripts/x402-mainnet.mjs ${step === 'open' ? `plan` : step === 'fund-burn' ? `tx burn ${bounty}` : 'plan'}. Keep the signature; the ledger steps are in the operator runbook.`,
     ].join('\n\n'));
     return 0;
   }
@@ -447,7 +449,7 @@ export async function main(argv) {
 export async function runAgent(cmd, s, chain, bounty, f, pf) {
   if (!f['payout-key'] || !f['sponsor-key']) throw new Error('--payout-key and --sponsor-key are required');
   // reconcile signs nothing, so it also runs with payouts switched off (recovery during a shutdown).
-  if (cmd !== 'reconcile' && s.mainnetEnabled !== true) throw new Error('mainnet payouts are off: set "mainnetEnabled": true in ops/x402/mainnet.json once the runbook steps before it are done');
+  if (cmd !== 'reconcile' && s.mainnetEnabled !== true) throw new Error('mainnet payouts are off: set "mainnetEnabled": true in the agent settings file (mainnet.json) once the runbook steps before it are done');
   const [payout, sponsor] = [await keyFile(f['payout-key']), await keyFile(f['sponsor-key'])];
   if (payout.address !== s.payout) throw new Error(`--payout-key is ${payout.address}, not X402_PAYOUT_PUBKEY ${s.payout}`);
   if (sponsor.address !== s.sponsor) throw new Error(`--sponsor-key is ${sponsor.address}, not X402_FEE_PAYER ${s.sponsor}`);
@@ -458,7 +460,7 @@ export async function runAgent(cmd, s, chain, bounty, f, pf) {
     loadVerdicts: async () => (f.verdicts ? JSON.parse(readFileSync(f.verdicts, 'utf8')) : await (await fetch(s.verdictsUrl)).json()).verdicts,
     bounties: { [bounty]: { amount, rewardAccount: await rewardAccountFor(s.vault, bounty), author: repoOwner(s.bounties.find((b) => b.id === bounty)) } },
     caps: { perBounty: BigInt(s.caps.perBounty), perMonth: BigInt(s.caps.perMonth) }, state: fileState(s.state), fetchImpl: fetch,
-    // Mainnet needs Kay's switch in ops/x402/mainnet.json and the preflight that just passed (reconcile only reads).
+    // Mainnet needs Kay's switch in the agent settings file (mainnet.json) and the preflight that just passed (reconcile only reads).
     mainnet: { enabled: s.mainnetEnabled === true || cmd === 'reconcile', preflight: pf ? pf.checks : [{ name: 'reconcile', ok: true }] },
     ensureRecipientAta: (owner) => ensureRecipientAta(chain, sponsor, owner, s.mint),
   });
@@ -466,7 +468,7 @@ export async function runAgent(cmd, s, chain, bounty, f, pf) {
   const v = pf.verdict;
   const out = await agent.pay({ url: `${s.origin}${proofPath(bounty, v.proofSha256, v.pr)}`, verdict: v, payoutTxt: v.payTo });
   console.log(JSON.stringify({ bounty, paid: String(out.amount), to: v.payTo, sig: out.sig, solverAccountSig: out.ataSig, sponsorLamports: out.lamports, memo: out.memo, proofOk: out.proofOk }, null, 2));
-  console.log(`Next: set "mainnetEnabled": false, then the matching buy-and-burn of exactly ${out.amount}: node scripts/x402-mainnet.mjs tx fund-burn ${bounty} --bought <fill sig>... (ledger: docs/bounties/PAYOUTS.md, Mainnet runbook step 10)`);
+  console.log(`Next: set "mainnetEnabled": false, then the matching buy-and-burn of exactly ${out.amount}: node scripts/x402-mainnet.mjs tx fund-burn ${bounty} --bought <fill sig>... (ledger: see the operator runbook)`);
   return 0;
 }
 
@@ -500,7 +502,7 @@ export async function rehearsal(s, f, { chain, fetchImpl = fetch, file = REHEARS
   writeFileSync(file, `${JSON.stringify({ rehearsal: true, about: 'Kay\'s mainnet rehearsal (docs/bounties/PAYOUTS.md). Unsigned until sign-verdict.mjs.', verdict }, null, 2)}\n`);
   console.log([
     `Wrote ${file}: b-rehearsal pays ${amount} raw units of $LDR to ${payTo}.`,
-    `Reward account: ${await rewardAccountFor(s.vault, 'b-rehearsal')}. Steps, in order (docs/bounties/PAYOUTS.md, Mainnet runbook):`,
+    `Reward account: ${await rewardAccountFor(s.vault, 'b-rehearsal')}. Steps, in order (the operator runbook):`,
     `1. node scripts/sign-verdict.mjs rehearsal ${file} --key <absolute checker key path> --reviewed rehearsal`,
     `2. release registry/bounty-verdicts.json to the public repo; check X402_VERDICTS_URL serves the signed entry`,
     `3. buy the reward into the vault, then node scripts/x402-mainnet.mjs tx open b-rehearsal (sign in the fund wallet)`,

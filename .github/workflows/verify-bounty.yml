@@ -17,8 +17,9 @@ run-name: Bounty proof for ${{ github.event.pull_request.title }}
 #   API, runs the data-only checks again, requires this workflow's audit job to have passed on that commit, and writes
 #   the signed entry to registry/bounty-verdicts.json (docs/bounties/PAYOUTS.md, mainnet runbook).
 #   - target: clones the bounty's repository at its pinned commit, lake builds it (the target's own code runs here, as
-#     in verify-listing), and elaborates the published statement with `sorry` as a reference module. No submission
-#     code runs in this job.
+#     in verify-listing; a Mathlib dependency comes from `lake exe cache get`), and elaborates the published statement
+#     with `sorry` as a reference module. It uploads only the import closure of the statement's and the submission's
+#     imports (scripts/bounty-closure.lean), so a Mathlib target ships about 1.3 GB, not 6.5. No submission code runs.
 #   - proof: elaborates Proof.lean against the built target. The submission's code runs here and only here; the job
 #     hands on nothing but the submission module's .olean.
 #   - audit: on a fresh machine, downloads the target artifact by the id the target job published and refuses it

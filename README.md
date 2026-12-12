@@ -59,7 +59,7 @@ Base URL `https://lean.directory`. Routes are in `apps/workbench/src/worker.mjs`
 | `GET /v1/status` | Whether each live dependency passed the external monitor's last check, and when. A check that has not run recently is `stale`, never up |
 | `GET /v1/fund` | The fund wallet's figures as of the last build: balance, claimed creator fees, buys, the bucket split, every ledger row and every recorded spend. The rules are in `registry/fund-policy.md` |
 | `GET /v1/bounties` | Every proof bounty with its status, reward in $LDR and links. `GET /v1/bounties/:id` returns one bounty with its brief; `404` for an unknown id |
-| `POST /v1/beta/apply` | Applies for the bounty beta. A JSON body with `github`, `agent`, `compute`, `lean` (`none`, `some` or `shipped proofs`) and `commit: true`, plus optional `x` and `notes`, becomes an issue in a private repo. The GitHub account must be 30 days old. `503` until the operator has set it up |
+| `POST /v1/beta/apply` | Applies for the bounty beta. A JSON body with `github`, `agent`, `compute`, `lean` (`none`, `some` or `shipped proofs`) and `commit: true`, plus optional `x` and `notes`, becomes an issue in a private repo. The GitHub account must be 30 days old. Beta applications have closed: it answers `410` |
 | `GET /v1/proof` | Six claims about $LDR and the fund (mint, wallet, lock, ledger, escrow, policy), each re-read from the chain now, with a status and how to check it yourself, cached for 60 seconds. Same data as the `/proof` page |
 | `POST /v1/firewall/check` | Firewall verdict `no_top_level_violation` or `block`, per-instruction flags and violations. No RPC |
 | `POST /mcp` | MCP Streamable HTTP (stateless). `OPTIONS /mcp` answers the browser preflight |

@@ -2,7 +2,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { handleX402Proof } from '../../../apps/workbench/src/x402-proofs.mjs';
-import { DEVNET, MAINNET, signVerdict, verifyVerdict, sha256Hex, decodeHeader, encodeHeader, requirementsFor } from '../src/order.mjs';
+import { DEVNET, MAINNET, signVerdict, verifyVerdict, sha256Hex, decodeHeader, encodeHeader, requirementsFor, paymentRequiredFor } from '../src/order.mjs';
 
 const ADDR = '11111111111111111111111111111112';
 const MINT = 'TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb';
@@ -55,6 +55,16 @@ test('route: 402 carries the x402 v2 exact requirements from the verdict', async
   assert.equal(pr.x402Version, 2);
   assert.equal(pr.resource.url, `https://lean.directory${s.path}`);
   assert.deepEqual(pr.accepts, [{ scheme: 'exact', network: DEVNET, amount: '5000000', asset: MINT, payTo: ADDR, maxTimeoutSeconds: 60, extra: { feePayer: FEE, memo: `ldr:b-001:${s.sha}` } }]);
+});
+
+test('402 description: a bounty offers its Lean proof; b-rehearsal says it is a self-test with a stand-in hash, not a proof', () => {
+  // Catches: public audit P1-3 (12 Dec 2026): the rehearsal's 402 called the LICENSE file "Lean proof for bounty b-rehearsal".
+  const h = '077d2116cc8bf4f717e2bcf0ab2c075bd4abfa27bfbbb34d2c66312e65f1b98e';
+  assert.equal(paymentRequiredFor({ bounty: 'b-001', proofSha256: h, payTo: ADDR, mint: MINT, network: MAINNET, amount: '1' }, FEE, 'u').resource.description, `Lean proof for bounty b-001 (sha256 ${h})`);
+  const d = paymentRequiredFor({ bounty: 'b-rehearsal', proofSha256: h, payTo: ADDR, mint: MINT, network: MAINNET, amount: '1' }, FEE, 'u').resource.description;
+  assert.match(d, /operational self-test of the payout rail, not a bounty/);
+  assert.match(d, /stand-in, not a Lean proof/);
+  assert.ok(d.includes(h));
 });
 
 test('route: proof bytes must hash to the passed sha256', async () => {

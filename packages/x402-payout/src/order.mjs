@@ -86,7 +86,7 @@ export function paymentRequiredFor(v, feePayer, url, error) {
   return {
     x402Version: 2,
     ...(error ? { error } : {}),
-    resource: { url, description: `Lean proof for bounty ${v.bounty} (sha256 ${v.proofSha256})`, mimeType: 'text/plain' },
+    resource: { url, description: v.bounty === 'b-rehearsal' ? `b-rehearsal, an operational self-test of the payout rail, not a bounty. Its "proof" (sha256 ${v.proofSha256}) is a stand-in, not a Lean proof: for the 12 Dec 2026 self-test, the repository's LICENSE file at commit c9c1ec5.` : `Lean proof for bounty ${v.bounty} (sha256 ${v.proofSha256})`, mimeType: 'text/plain' },
     accepts: [requirementsFor(v, feePayer)],
   };
 }

@@ -116,7 +116,19 @@ jobs:
           # The build sees PATH, ELAN_HOME and an empty HOME only. Elaboration can still read the machine (hostname,
           # file layout), so the receipt certifies the .olean files built here, not every build of the commit.
           bhome="$(mktemp -d)"
+          # A Mathlib dependency's .olean files come from Mathlib's cache, as for every Mathlib project; from source they take hours.
+          if [ -f "$w/lake-manifest.json" ] && node -e "process.exit(require(process.argv[1]).packages.some((p) => p.name === 'mathlib') ? 0 : 1)" "$w/lake-manifest.json"; then
+            (cd "$w" && env -i PATH="$PATH" ELAN_HOME="$HOME/.elan" HOME="$bhome" timeout 30m lake exe cache get)
+          fi
           (cd "$w" && env -i PATH="$PATH" ELAN_HOME="$HOME/.elan" HOME="$bhome" timeout 45m lake build)
+          echo "w=$w" >> "$GITHUB_OUTPUT"
+
+      # Its own step, so the build step's time (ci_build_seconds, scripts/hygiene.mjs) is the build alone.
+      - name: Collect the built files
+        env:
+          w: ${{ steps.build.outputs.w }}
+        run: |
+          set -euo pipefail
           mkdir -p "$RUNNER_TEMP/out/.lake"
           cp "$w/lean-toolchain" "$RUNNER_TEMP/out/"
           # The audit trusts only allowlisted packages this manifest pins to an exact rev.
