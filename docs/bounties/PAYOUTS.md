@@ -1,6 +1,6 @@
 # Bounty payouts over x402
 
-Phase 2 of the core track (`ops/strategy/2026-12-10-core-track/CORE-TRACK.md`, "Payouts"): each open bounty is a standing purchase order, and the fund buys the first passing proof over x402. Proved on devnet (10 and 11 Dec 2026); the mainnet code is built and off until Kay runs the runbook below. Code: `packages/x402-payout`, Worker routes `apps/workbench/src/x402-proofs.mjs` and `/x402/facilitator` (`packages/x402-payout/src/facilitator.mjs`), mainnet steps `scripts/x402-mainnet.mjs`, signing `scripts/sign-verdict.mjs`. Policy: `registry/fund-policy.md` rules 2 to 6.
+Phase 2 of the core track: each open bounty is a standing purchase order, and the fund buys the first passing proof over x402. Proved on devnet (10 and 11 Dec 2026) and run once on mainnet as a self-test (12 Dec 2026). Code: `packages/x402-payout`, Worker routes `apps/workbench/src/x402-proofs.mjs` and `/x402/facilitator` (`packages/x402-payout/src/facilitator.mjs`), mainnet steps `scripts/x402-mainnet.mjs`, signing `scripts/sign-verdict.mjs`. Policy: `registry/fund-policy.md` rules 2 to 6.
 
 ## Flow
 
@@ -36,7 +36,7 @@ Phase 2 of the core track (`ops/strategy/2026-12-10-core-track/CORE-TRACK.md`, "
 
 The signature is Ed25519 over `lean-directory-verdict-v2\n` followed by `JSON.stringify` of the fifteen fields in the order above (`FIELDS` in `src/order.mjs`). The solver fields are signed so the payer can apply rules 8 and 10 and the beta cohort from signed data alone. `b-rehearsal` alone may carry `pr` and `userId` 0. Because every entry is signed, the file is served from the public repo (`X402_VERDICTS_URL`). The Worker also refuses to serve a proof whose bytes do not hash to `proofSha256`.
 
-`sign-verdict.mjs pr <n>` refuses unless: the pull request is open against main and changes exactly `bounties/<id>/Proof.lean` and `PAYOUT.txt`; the data-only checks pass again on the bytes at the head commit; the `audit` job passed on that commit; `--reviewed` names the same pull request; the bounty is open with a `reward_ldr`; the account was 30 days old at push time; the solver is a collaborator of `kaylum54/lean-beta-cohort` (skip with `--open` after the beta); payTo is a wallet on chain; and the proof is not already signed.
+`sign-verdict.mjs pr <n>` refuses unless: the pull request is open against main and changes exactly `bounties/<id>/Proof.lean` and `PAYOUT.txt`; the data-only checks pass again on the bytes at the head commit; the `audit` job passed on that commit; `--reviewed` names the same pull request; the bounty is open with a `reward_ldr`; the account was 30 days old at push time; the solver is in the beta cohort (skip with `--open` after the beta); payTo is a wallet on chain; and the proof is not already signed.
 
 ## Caps and once per bounty
 
@@ -82,88 +82,12 @@ Found on devnet: the official client's 20,000 compute-unit limit is too low for 
 
 Found in self-review: the facilitator signs as fee payer for any valid `exact` payment, so without a policy anyone could make the fund's sponsor pay their fees (and, with split legs, token-account rent). The fund's facilitator now sponsors only payments in the $LDR mint, without split legs, whose transfer authority is the payout key.
 
-Money review (`ops/buildout/2026-12-10/MONEY-REVIEW-x402.md`, tests in `test/review-x402.test.mjs`): F1 to F9 are fixed as described in the sections above.
+Money review (tests in `test/review-x402.test.mjs`): F1 to F9 are fixed as described in the sections above.
 
 ## Devnet run b-904, 11 Dec 2026
 
 The full path again after the mainnet work and the external audit fixes, with the same devnet keys: the facilitator is the Worker route code (`handleWorkerFacilitator`), the verdict is v2 with solver fields, and the mint passed `checkMintForRail`. Report: `packages/x402-payout/devnet/run-b-904.json`. Payout `5QseWN51efLTchoJbJtVfYhts5bkR2TijsV9LPG6KcU1FAVFyJdgpufot7dpo8PepNKxWeZkDbyZAE38Xm8vKEHQ` (memo `ldr:b-904:e4dfb416...`, 30,047 CU, sponsor spend 782,351 lamports with the solver token account), burn `4AiM44ffjjvbWTJQ3Eb9nY32rGNyJ8ovCgDgG1xwdbZzaFXdBxWzBjmtSQigWspgS2e3cjKpaCuwxSbteXgpLHLj`. After: solver 1000000000, reward account 0, allowance 0, supply 1000000000. The public devnet RPC rate-limited the confirmation (HTTP 429), so the facilitator answered `settlement_pending`: the agent kept the payout pending with its signature, `devnet-run.mjs reconcile` found it on chain and recorded it as paid, and the re-run finished the buy and burn. New refusal: a payment asking the sponsor for 200,000 compute units (`compute_limit_outside_fund_policy`). The replayed-payload check did not run in this pass (the payload was not kept across the reconcile); b-903 and the LiteSVM tests cover it.
 
-## Mainnet runbook
+## Mainnet
 
-Mainnet is off three times over until Kay turns it on: the Worker routes need `X402_MAINNET = "enabled"`, the agent needs `"mainnetEnabled": true` in `ops/x402/mainnet.json`, and `pay` runs only after a passing preflight. Nothing in `scripts/x402-mainnet.mjs` signs with the fund wallet: vault steps are built for Kay's wallet on the signing page (below) or printed unsigned. The fund wallet `9tcoiUim24CRXkuNNziNU8S9pF9oANA2uV5Xs1Lu1vQu` is the vault. This runbook is the first run, `b-rehearsal`; it was corrected after GPT-6 Astra's review (`ops/buildout/2026-12-12/RUNBOOK-REVIEW-gpt-6-astra.md`, triage in `TRIAGE-runbook.md`). Do not act on the real-bounty next steps `plan` prints.
-
-**K** = Kay does it. **A** = read-only or local, any agent may run it.
-
-### The rehearsal (decided 12 Dec 2026)
-
-The rehearsal is an operational self-test of the payout rail, not a bounty (`registry/fund-policy.md`, dated decision of 12 Dec 2026). Its settings:
-
-- **Amount** `R = 1000000` raw units, which is 1 $LDR (not 1,000,000 $LDR). The code refuses anything outside 1 to 1000000000.
-- **Recipient** `PAY_TO`: a fresh wallet Kay controls that has never held $LDR, so it has no $LDR account and the sponsor's account-creation step runs (about 767,350 lamports of rent plus fees).
-- **Matching buy-and-burn** of exactly `R`, as for any payout. Its rows are under `b-rehearsal` on /fund and its spend entries say "rehearsal (operational self-test)".
-- **Caps** `caps.perBounty` and `caps.perMonth` both `"1000000"` while only the rehearsal runs.
-- Still Kay's to fix before step 7: the most SOL the reward buy and the matching buy may cost, their slippage, and the sponsor's float (0.05 SOL suggested; preflight needs at least 0.01 SOL). The vault's SOL is not the sponsor's.
-
-### Shell, keys and state
-
-Every command runs in **one Git Bash window**, from the repository root, never PowerShell (it rewrites piped bytes) and never mixed with WSL (`~` is a different home there, so the agent state would split). Wrangler runs in a `( ... )` subshell so the shell stays at the root.
-
-```bash
-cd /c/Users/kaylu/Projects/leansvm
-export KEYS=/c/Users/kaylu/.lean-x402/keys      # outside the repo; make it readable by your account only
-export SOLANA_RPC_URL='<a reliable mainnet RPC>' # the same RPC as the Worker's secret
-export PAY_TO='<the fresh rehearsal wallet>'
-mkdir -p "$KEYS"
-(cd packages/x402-payout && npm install --workspaces=false)
-```
-
-`ops/x402/mainnet.json` `state` must be one absolute path that every `pay` and `reconcile` uses, for example `C:/Users/kaylu/lean-x402/agent-state.json`. Never delete or hand-edit it; back it up after each payout. Key paths are always quoted absolute paths (`"$KEYS/..."`). `solana-keygen` is not on the Windows PATH; it is installed in WSL, which only writes the files.
-
-### Steps
-
-1. **K. Keys.**
-   ```bash
-   node scripts/sign-verdict.mjs keygen "$KEYS/checker.key"
-   wsl -e bash -lc 'solana-keygen new --no-bip39-passphrase -o /mnt/c/Users/kaylu/.lean-x402/keys/payout.json'
-   wsl -e bash -lc 'solana-keygen new --no-bip39-passphrase -o /mnt/c/Users/kaylu/.lean-x402/keys/sponsor.json'
-   node scripts/sign-verdict.mjs pubkey "$KEYS/checker.key"
-   wsl -e bash -lc 'solana-keygen pubkey /mnt/c/Users/kaylu/.lean-x402/keys/payout.json; solana-keygen pubkey /mnt/c/Users/kaylu/.lean-x402/keys/sponsor.json'
-   ```
-   The payout key never gets SOL. Never load the vault key into anything here.
-2. **K. Public settings.** In `apps/workbench/wrangler.jsonc` vars: `X402_FEE_PAYER` (sponsor address), `X402_PAYOUT_PUBKEY` (payout address), `X402_CHECKER_PUBKEY` (checker key), checked against the pubkeys printed in step 1. In `ops/x402/mainnet.json`: both caps `"1000000"`, `state` absolute, `mainnetEnabled` stays `false`. Any agent can make these edits once Kay gives the values.
-3. **K. Sponsor secret and float.** Check the Cloudflare account first, then send the file (never its bytes through a pipe):
-   ```bash
-   (cd apps/workbench && unset CLOUDFLARE_API_TOKEN && CLOUDFLARE_ACCOUNT_ID=c02371785056e2f3ef4a77a7f872a325 npx wrangler whoami)
-   (cd apps/workbench && unset CLOUDFLARE_API_TOKEN && CLOUDFLARE_ACCOUNT_ID=c02371785056e2f3ef4a77a7f872a325 npx wrangler secret put X402_SPONSOR_KEY < "$KEYS/sponsor.json")
-   ```
-   Send the sponsor its float from the fund wallet; keep the signature (step 11).
-4. **A. Plan.** `node scripts/x402-mainnet.mjs plan` reads the mint, the vault, the sponsor and each bounty's accounts, and lists the settings still missing. Exit 0 means the reads worked, not that anything is ready.
-5. **A then K. Record, sign, publish: before any buy or open.**
-   ```bash
-   node scripts/x402-mainnet.mjs rehearsal --pay-to "$PAY_TO" --amount 1000000
-   node scripts/sign-verdict.mjs rehearsal ops/x402/rehearsal-record.json --key "$KEYS/checker.key" --reviewed rehearsal
-   ```
-   Read the address, raw amount, mint, network and hash it prints. Commit `registry/bounty-verdicts.json`, release it to the public mirror (`node scripts/release.mjs --sync-mirror`, then Kay's printed push steps) and check that `X402_VERDICTS_URL` answers 200 with the signed entry unchanged. From here the record is frozen: `rehearsal` refuses to replace it once the verdict is signed or the reward account exists (before that, only with `--reset`).
-6. **K. Turn the Worker on.** Add var `X402_MAINNET = "enabled"` and deploy:
-   ```bash
-   (cd apps/workbench && unset CLOUDFLARE_API_TOKEN && CLOUDFLARE_ACCOUNT_ID=c02371785056e2f3ef4a77a7f872a325 npx wrangler deploy)
-   ```
-   `https://lean.directory/x402/facilitator/supported` must name the sponsor as fee payer.
-7. **K. Buy the reward.** Swap at least `R` $LDR into the vault's own $LDR account from the fund wallet (it holds 1 raw unit today). Keep each swap signature. `tx open` never trades: when the vault is short it prints the order and stops.
-8. **K. Open `b-rehearsal` on the signing page** (below): type `b-rehearsal` (the page offers the first real bounty by default), step `open`, Build when ready to sign, read the reward account, the transfer of exactly `R` and the payout key's allowance of exactly `R`; the review must be clean and the simulation must pass. Approve promptly, keep the signature, check it succeeded.
-9. **A then K. Preflight, then pay once.** `node scripts/x402-mainnet.mjs preflight b-rehearsal`: every line must PASS (settings, mint, reward, reward account and allowance, payout key, sponsor balance, facilitator fee payer, verdict and policy winner, payTo a wallet, proof bytes, the Worker's 402, agent state). Then set `"mainnetEnabled": true` and:
-   ```bash
-   node scripts/x402-mainnet.mjs pay b-rehearsal --payout-key "$KEYS/payout.json" --sponsor-key "$KEYS/sponsor.json"
-   ```
-   Save its output. If it says "pending kept", run the same with `reconcile` before anything else. `paid`: continue. `pending`: wait and run `reconcile` again; it reads the chain, and if the signature was lost it finds the landed payout in the reward account's history by its memo. `cleared`: nothing landed; read why and run preflight before any retry. Never delete the state or reopen the bounty to force a payout. Check on chain: `PAY_TO` gained exactly `R`, the reward account lost `R`, the allowance is gone.
-10. **K. Switch off, then buy and burn the same amount.** Set `"mainnetEnabled": false` (`reconcile` still works). Buy `R` $LDR in swaps the fund wallet signs itself over 12 to 24 hours (not the reward buy, not a recurring order); keep each fill signature. On the signing page: `b-rehearsal`, `fund-burn`, the fill signatures, Build, read, sign; then `burn`, read, sign. Both burn steps take their amount from the confirmed payout in the agent state (checked against its transaction) and refuse before there is one. Building `fund-burn` reserves its fills in `registry/fund-spends.json` even if you cancel in Phantom; a rebuild reuses them. Check the burn landed and the burn account's close authority is the burned mark; never close or recreate it.
-11. **A then K. Ledger.** List every signature: sponsor float, reward swaps, open, the recipient account, the payout, matching fills, fund-burn, burn, and any failed transaction. Run `node scripts/fund-ledger.mjs`: it writes `registry/fund.json`, then exits 1 listing each `UNEXPLAINED` row. The rows it gives, from `fund-ledger.mjs`'s classifier: the sponsor float is `out`; the open (created and funded in one transaction) is `reward_buy`, not `bounty_account`; the recipient's $LDR account is `sponsor`; the payout is `payout` (fee payer the sponsor); the burn is `burn`; a failed transaction is `failed`; swaps take whatever kind the classifier gives, so read it from the row. Add a `registry/fund-spends.json` entry per row with `"bounty": "b-rehearsal"`, "rehearsal (operational self-test)" in `what`, and the proof hash as `receipt` where there is one; fill in the receipt of the `buy` entries `fund-burn` reserved (with `receipt: null`) without deleting them. Rerun until it exits 0. The sponsor float and the sponsor's later spending are one cost, not two. Publishing the ledger is Kay's release.
-12. **K. Close.** Stop the signing page, back up the state file, the signed verdict, the frozen record and every signature. Real bounties stay unopened and `mainnetEnabled` stays `false` until a separate go-live decision; each one then runs steps 5 to 11 with `tx open <id>`, `sign-verdict.mjs pr <n>` and its own `reward_ldr`.
-
-### Signing in Phantom
-
-Phantom cannot import a raw transaction, and a printed one expires within about a minute, so the vault steps (8 and 10) are signed from a local page. Run `ops/x402/sign/open-sign.cmd` (or `node ops/x402/sign/serve.mjs`, then open `http://127.0.0.1:4390` in the browser with Phantom). It listens on 127.0.0.1 only and uses the same RPC as the script (`SOLANA_RPC_URL`, else the public endpoint).
-
-Connect Phantom as the fund wallet, pick the bounty and `open`, `fund-burn` or `burn`, and press Build. The server builds the transaction at that moment with the same `stepInstructions` and `unsignedTx` as `tx`, decodes it from its own bytes (`ops/x402/sign/review.mjs`) and lists every instruction with its program, accounts and amounts, then simulates it. The sign button stays off if the connected wallet is not the fund wallet, the fee payer or signers differ, an instruction is unknown, extra or out of order for that step, an amount, account or delegate is wrong, the simulation fails, or the chain is within 20 blocks of the transaction's `lastValidBlockHeight` (the page reads the block height again just before opening Phantom). Phantom then signs and sends; the page shows the signature, its Solscan link and the chain status. A signature Phantom returned stays "submitted" even when a status check fails; "expired" means not seen and the chain is past that height, so it can no longer land. A Phantom error other than your rejection is "outcome unknown": check the fund wallet on Solscan and run `plan` before building again. The server never signs or broadcasts and holds no key; building `fund-burn` reserves its fills in `registry/fund-spends.json` (under a lock, so the page and the CLI never lose each other's entries). Tests: `node --test --test-concurrency=1 ops/x402/sign/review.test.mjs ops/x402/sign/page.test.mjs`.
-
-Fund-policy wording checked against the code (rules 2 to 10, beta cohort): no disagreement found.
+The rail made its first mainnet payout on 12 Dec 2026: an operational self-test (`b-rehearsal`) that paid 1 $LDR to a wallet the fund controls, followed by the matching buy and burn. Every transaction is listed on [/fund](https://lean.directory/fund). Mainnet payouts stay off between runs: the Worker routes, the payout agent and a passing preflight must all allow them. The fund wallet `9tcoiUim24CRXkuNNziNU8S9pF9oANA2uV5Xs1Lu1vQu` signs its own steps; no key that can move fund money runs unattended.
