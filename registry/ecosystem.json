@@ -1321,5 +1321,45 @@
       "status": "indexed-external",
       "note": "Pinned to 4e44fb2; the Lean package is in lean/ (lean-svm d27a8bf). The repository's axiom census checks 49 headline theorems and every LeanBunker declaration for sorry, native_decide, bv_decide and axioms beyond propext, Classical.choice and Quot.sound. SPEC invariants I1 to I3, I5 to I8 and I15 to I17 are proved about a state-machine model; no theorem relates the handlers to the model. On the handler code, in lean-svm's semantics: verifier CPIs target the pinned verifier, Execute makes no CPI without a pending, approved, hash-matching proposal, ExecuteWithSigs makes none below threshold (entry count only, not signature validity), and Execute bumps the nonce by one assuming the CPI callee leaves it alone. The stake CPI target is not proved. Falcon-512 is checked by a separate Rust program (7kU2N9ZLbjvFLBUnMD3PLQqsD65TAH8JUyzkz7utDymX) called by CPI. Devnet program DpYnhiu1auwMJtEYmefkSKDVw82aFmGSMArnG7XzEp55. On 10 Dec both devnet ELF hashes equalled those in docs/LEAN.md; Lean Directory compared hashes and did not rebuild. Both programs are upgradeable by one key. Not affiliated with toly; no third-party audit; devnet demo only."
     }
+  },
+  {
+    "slug": "foundra-mesh",
+    "packageName": "Foundra-Labs/foundra-mesh",
+    "version": "04c2da5dbbf183c16fd10bc9f35b46870e54a265",
+    "tier": "ecosystem",
+    "category": "cryptography",
+    "summary": "Lean 4 policies for ordered receipt delivery, failover and crash-safe redemption, with a LiteSVM example that seals a private stream checkpoint using Foundra Receipt Anchor.",
+    "license": "MIT",
+    "repository": {
+      "url": "https://github.com/Foundra-Labs/foundra-mesh",
+      "owner": "Foundra-Labs",
+      "repo": "foundra-mesh",
+      "defaultBranch": "main"
+    },
+    "github": {
+      "stars": 0,
+      "language": "JavaScript",
+      "pushedAt": "2026-12-12T07:28:19Z",
+      "indexedAt": "2026-12-12T07:28:57.447Z"
+    },
+    "lean": {
+      "toolchain": "leanprover/lean4:v4.36.0",
+      "rootModule": "PrivateStream",
+      "requiresMathlib": false
+    },
+    "solana": {
+      "programs": [
+        "Foundra Receipt Anchor"
+      ],
+      "useCase": "Verify a commitment to an off-chain SDK receipt stream in LiteSVM without putting the receipts themselves on Solana."
+    },
+    "install": {
+      "cli": "git clone https://github.com/Foundra-Labs/foundra-mesh.git && cd foundra-mesh && git checkout 04c2da5dbbf183c16fd10bc9f35b46870e54a265 && lake build",
+      "lakeRequire": "[[require]]\nname = \"foundra-mesh\"\ngit = \"https://github.com/Foundra-Labs/foundra-mesh\"\nrev = \"04c2da5dbbf183c16fd10bc9f35b46870e54a265\""
+    },
+    "verification": {
+      "status": "indexed-external",
+      "note": "Mesh v0.3.0-alpha.1. Lean checks ordered delivery, checkpoint comparison and redemption policy given trusted inputs. Cryptography, transport, SQLite and the separate Receipt Anchor program are outside these proofs."
+    }
   }
 ]
